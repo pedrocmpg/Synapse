@@ -1,0 +1,24 @@
+package dev.pedrocmpg.synapse.registry;
+
+import dev.pedrocmpg.synapse.Synapse;
+import dev.pedrocmpg.synapse.machine.base.MachineBlock;
+import dev.pedrocmpg.synapse.machine.generator.BasicGeneratorBlock;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class ModBlocks {
+    public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(Synapse.MODID);
+
+    public static final DeferredBlock<BasicGeneratorBlock> BASIC_GENERATOR = BLOCKS.registerBlock("basic_generator",
+            BasicGeneratorBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(3.5F)
+                    .sound(SoundType.METAL)
+                    .lightLevel(state -> state.getValue(MachineBlock.LIT) ? 13 : 0));
+
+    private ModBlocks() {}
+}

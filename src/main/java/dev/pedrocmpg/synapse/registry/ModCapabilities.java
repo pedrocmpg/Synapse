@@ -1,0 +1,20 @@
+package dev.pedrocmpg.synapse.registry;
+
+import dev.pedrocmpg.synapse.Synapse;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+
+@EventBusSubscriber(modid = Synapse.MODID)
+public final class ModCapabilities {
+    private ModCapabilities() {}
+
+    @SubscribeEvent
+    public static void register(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlockEntities.BASIC_GENERATOR.get(),
+                (generator, side) -> generator.getEnergyStorage());
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.BASIC_GENERATOR.get(),
+                (generator, side) -> generator.getInventory());
+    }
+}

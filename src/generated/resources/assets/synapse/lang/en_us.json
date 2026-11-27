@@ -1,0 +1,5 @@
+{
+  "block.synapse.basic_generator": "Basic Generator",
+  "gui.synapse.energy": "%s / %s FE",
+  "itemGroup.synapse": "Synapse"
+}

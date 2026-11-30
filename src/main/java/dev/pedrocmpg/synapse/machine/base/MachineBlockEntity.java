@@ -16,6 +16,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
 /**
@@ -33,6 +34,7 @@ public abstract class MachineBlockEntity extends BlockEntity implements MenuProv
 
     private final MachineEnergyStorage energy;
     private final ItemStackHandler inventory;
+    private final IItemHandler automationInventory;
     private final ContainerData dataAccess;
 
     protected MachineBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, int slotCount,
@@ -50,6 +52,7 @@ public abstract class MachineBlockEntity extends BlockEntity implements MenuProv
                 setChanged();
             }
         };
+        this.automationInventory = new AutomationItemHandler(inventory, this::canAutomationExtract);
         this.dataAccess = new ContainerData() {
             @Override
             public int get(int index) {
@@ -82,6 +85,9 @@ public abstract class MachineBlockEntity extends BlockEntity implements MenuProv
     /** Define quais itens cada slot aceita (usado pelo ItemStackHandler). */
     protected abstract boolean canPlaceItem(int slot, ItemStack stack);
 
+    /** Define o que a automação pode retirar de cada slot. Não afeta o jogador na GUI. */
+    protected abstract boolean canAutomationExtract(int slot, ItemStack stack);
+
     /** Quantidade de valores extras sincronizados com o menu, além dos de energia. */
     protected int getExtraDataCount() {
         return 0;
@@ -96,8 +102,14 @@ public abstract class MachineBlockEntity extends BlockEntity implements MenuProv
         return energy;
     }
 
+    /** Inventário sem restrição de extração: usado pela GUI e pela lógica da própria máquina. */
     public ItemStackHandler getInventory() {
         return inventory;
+    }
+
+    /** Inventário exposto pela capability a blocos vizinhos. */
+    public IItemHandler getAutomationInventory() {
+        return automationInventory;
     }
 
     public ContainerData getDataAccess() {

@@ -49,17 +49,24 @@ public class BasicGeneratorBlockEntity extends MachineBlockEntity {
         return slot == FUEL_SLOT && isFuel(stack);
     }
 
+    /** A automação só retira o que não é combustível (ex.: balde vazio). */
+    @Override
+    protected boolean canAutomationExtract(int slot, ItemStack stack) {
+        return !isFuel(stack);
+    }
+
     @Override
     public void serverTick(ServerLevel level, BlockPos pos, BlockState state) {
         boolean wasLit = burnTime > 0;
 
-        // O combustível só é consumido quando há espaço no buffer; com o buffer cheio a queima pausa.
-        if (getEnergyStorage().getFreeSpace() > 0) {
+        // Só queima quando a produção inteira do tick cabe no buffer; senão a queima (e o burnTime) pausa.
+        int energyPerTick = SynapseConfig.GENERATOR_FE_PER_TICK.get();
+        if (getEnergyStorage().getFreeSpace() >= energyPerTick) {
             if (burnTime <= 0) {
                 ignite(level, pos);
             }
             if (burnTime > 0) {
-                getEnergyStorage().generate(SynapseConfig.GENERATOR_FE_PER_TICK.get());
+                getEnergyStorage().generate(energyPerTick);
                 burnTime--;
             }
         }

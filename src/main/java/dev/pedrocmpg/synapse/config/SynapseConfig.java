@@ -14,7 +14,8 @@ public final class SynapseConfig {
             .defineInRange("basicGenerator.capacity", 100_000, 1, Integer.MAX_VALUE);
 
     public static final ModConfigSpec.IntValue GENERATOR_FE_PER_TICK = BUILDER
-            .comment("Energy produced per tick while burning (FE/t)")
+            .comment("Energy produced per tick while burning (FE/t).",
+                    "The generator only burns when this whole amount fits, so keep it at or below the capacity.")
             .defineInRange("basicGenerator.energyPerTick", 40, 1, 1_000_000);
 
     public static final ModConfigSpec.IntValue GENERATOR_MAX_OUTPUT = BUILDER

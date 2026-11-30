@@ -1,8 +1,8 @@
-# Perguntas em aberto (Etapa 1)
+# Perguntas em aberto
 
-1. **Extração pelo funil/cano.** O slot de combustível do gerador está exposto na capability `ItemHandler` em todos os lados, então um funil ao lado consegue tirar o combustível (e o balde vazio devolvido). Quer deixar o slot só de inserção? Isso entra na configuração de lados da Etapa 5, mas dá para fazer agora.
-2. **Queima com o buffer quase cheio.** O gerador queima enquanto houver qualquer espaço no buffer e gera só o que cabe naquele tick, então perde alguns FE na borda. A alternativa é só gerar quando cabem os 40 FE inteiros. Qual prefere?
-3. **Nome da pasta do AE2.** Mantive `referencias/Applied-Energistics-2` (na branch `1.21.1`) em vez de `AE2`, para não duplicar o clone. Tudo bem?
-4. **Vault do Obsidian.** O CLAUDE.md pede para registrar mudanças relevantes no vault (Visão Geral, Arquitetura, Decisões, Log de Mudanças), mas `segundo-cerebro\Projetos` só tem `Apps`, `Interno` e `Sites-de-Clientes`, sem pasta do Synapse. Em qual pasta registro (crio `Apps\Synapse`?). As decisões a registrar já estão prontas: split de 16 bits do `ContainerData`, burn time como porcentagem, `BlockCapabilityCache` no `EnergyTransfer` e config lida só em runtime.
-5. **Teste no jogo.** Não rodei o `runClient`: só `build` e `runData` passam. A GUI e o comportamento do gerador ainda precisam do seu teste (checklist na resposta).
-6. **Mod version.** Deixei `mod_version=0.1.0` no `gradle.properties`. Confirma ou quer outra?
+1. **ID do gerador.** O nome exibido agora é "Simple Generator", mas o ID continua `basic_generator`. Renomeio para `simple_generator`? Hoje custa pouco; depois que houver mundos de verdade, quebra os blocos colocados.
+2. **Início da progressão.** O primeiro cristal (Sparking) sai da câmara básica, que usa o Simple Generator. Então do que são feitos o Resonator Core, os pilares Sparking e o próprio gerador (hoje: ferro, fornalha e redstone)? E o que o Simple Generator dropa quando quebrado sem chave inglesa e sem silk touch, já que a receita não tem cristal?
+3. **Dados preservados x inventário.** Com a chave inglesa os dados são preservados, mas o conteúdo do inventário "sempre dropa". Confirma que a chave preserva energia e configuração, e que os itens caem no chão? Com silk touch, o bloco também mantém a energia?
+4. **Versão nas etapas 2a/2b/2c.** Cada uma sobe o minor, ou a Etapa 2 sobe uma vez só?
+5. **Roadmap.** A ordem proposta no CLAUDE.md está ok? Mudei duas coisas em relação à sua sugestão: o enum de tiers (só os dados) entra na 2a, e até a Etapa 5 quebrar sem ferramenta dropa o próprio bloco, porque os cristais ainda não existem.
+6. **Bloco aceso com o buffer cheio.** Quando a queima pausa, o gerador continua aceso (a chama fica parada na GUI), o que evita piscar quando um consumidor puxa devagar. Prefere que ele apague enquanto estiver pausado?

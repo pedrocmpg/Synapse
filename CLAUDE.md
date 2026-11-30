@@ -6,8 +6,13 @@
 
 ## Visão geral
 Mod técnico de Minecraft **para uso pessoal**, inspirado em Ender IO, Mekanism e Applied Energistics 2.
-Fase atual: **lado "Ender IO"**, com geradores, cabos de energia, máquinas de processamento e upgrades.
+Synapse é um mod **grande e desafiador**, com progressão longa que exige exploração e planejamento. "Simples" vale só para a **ordem de construção** (base sólida antes), não para o resultado.
+Fase atual: **lado "Ender IO"**, com geradores, conduits, tiers, minérios, Resonance Chamber, máquinas de processamento e upgrades.
 A logística estilo AE2 (rede de itens, storage, crafting automático) vem depois e **não deve ser iniciada agora**.
+
+- **Tema:** neural/bio-tech em nomes, materiais e mecânicas.
+- **Nomes:** máquinas e itens têm nomes originais; evitar copiar nomes de outros mods.
+- **Idioma:** conteúdo só em inglês por enquanto.
 
 Prioridades, nesta ordem: **funcionar → código limpo e extensível → performance → visual**.
 Não há balanceamento para servidor público. Valores de energia e tempo podem ser ajustados livremente.
@@ -42,12 +47,17 @@ Pontos que mudaram na 1.21 e costumam sair errados:
 dev.pedrocmpg.synapse
 ├── Synapse.java          # entrypoint, liga os registros ao event bus
 ├── registry/                # ModBlocks, ModItems, ModBlockEntities, ModMenus, ModRecipes, ModDataComponents
+├── config/                  # ModConfigSpec
 ├── energy/                  # implementação de IEnergyStorage, helpers de transferência
+├── tier/                    # enum/registro único de tiers
 ├── machine/
 │   ├── base/                # MachineBlock, MachineBlockEntity, MachineMenu, MachineScreen (genéricos)
 │   ├── generator/           # geradores
 │   └── processing/          # máquinas de processamento
-├── conduit/                 # cabos (bloco, block entity, lógica de conexão)
+├── conduit/                 # bundle, tipos, rede em grafo, conexões por face
+├── resonance/               # Resonance Chamber (multibloco)
+├── worldgen/                # minérios
+├── item/                    # itens com comportamento próprio (ex.: chave inglesa)
 ├── recipe/                  # tipos, serializers e inputs de receita
 ├── network/                 # payloads
 ├── client/                  # telas, renderers, registro client-side
@@ -58,15 +68,76 @@ Princípios:
 - **Toda máquina herda de `MachineBlockEntity`**, que já cuida de buffer de energia, inventário, progresso, save/load, sync com o menu e capabilities. Uma máquina nova deve ser majoritariamente configuração + lógica de receita.
 - **Lado do servidor manda.** Lógica de tick só no servidor; o cliente só renderiza.
 - **Receitas por datapack** (JSON gerado no datagen), nunca hardcoded em Java.
-- **Cabos v1:** cada cabo conecta aos vizinhos e repassa energia (push simples), **sem rede global**. Rede em grafo só se a performance pedir, e apenas quando eu solicitar.
+- **Conduits formam redes em grafo**, uma por tipo (ver Design: Conduits).
+- **Tiers vêm de um único enum/registro** (ver Design: Tiers).
+- **Automação:** a capability de itens de uma máquina expõe uma visão restrita (`AutomationItemHandler`); a GUI usa o inventário direto.
 - Constantes de balanceamento (capacidade, FE/tick, tempo de processo) centralizadas, idealmente em config (`ModConfigSpec`).
+
+## Design do jogo (decisões)
+O que está aqui é decisão tomada, mas **só é implementado na etapa correspondente do roadmap**.
+
+### Tiers (valem para TUDO: máquinas, geradores, conduits, pilares)
+- **Sparking → Pulsing → Surging → Cascading → Tempest**, mais **Epiphanic** (criativo).
+- Epiphanic existe desde o início do sistema de tiers, mas **sem receita** (só criativo).
+- Tempest fica **reservado no enum, sem implementação**: o minério dele só vai ser obtido por uma máquina mineradora específica no futuro.
+- Tiers centralizados num enum/registro único (cor, multiplicadores de capacidade e velocidade); tudo puxa dele.
+
+### Minérios e cristais
+- Um minério por tier, cada um num lugar mais difícil:
+
+| Tier | Onde |
+| --- | --- |
+| Sparking | Overworld, superfície e cavernas |
+| Pulsing | camada de deepslate |
+| Surging | Nether |
+| Cascading | End |
+| Tempest | futuro (mineradora específica, não implementar) |
+
+- Cadeia de cada tier: minerar o minério → material bruto → energizar na Resonance Chamber → **cristal do tier**.
+- Os cristais são o material central das receitas de cada tier.
+- **All The Ores:** TODAS as receitas usam tags comuns (`c:ingots/...`, `c:ores/...`, `c:raw_materials/...`). Os minérios do Synapse também são registrados nas tags `c:` correspondentes.
+- Não criar metais comuns (estanho, chumbo, prata etc.): eles vêm do ATO ou de outros mods pelas tags.
+
+### Resonance Chamber (multibloco de energização)
+- Núcleo: **Resonator Core**, onde entra o material a energizar.
+- Em volta, colunas de **Resonance Pylons**. O tier dos pilares define o tier máximo de cristal que a câmara produz.
+- **Trava de progressão:** os pilares de um tier são feitos com o cristal do tier anterior. Não dá para pular tier.
+- Energia entra por um bloco de input (compatível com os conduits). Quanto maior o tier, mais FE por operação.
+- O cristal Sparking é feito numa câmara básica alimentada pelo Simple Generator, para fechar o início da cadeia.
+- Receitas da câmara via `RecipeType` próprio + datagen.
+
+### Regra de drop (máquinas E conduits)
+- **Com a chave inglesa:** o bloco vai direto para o inventário, com dados preservados.
+- **Com silk touch:** dropa o próprio bloco.
+- **Sem nenhum dos dois:** não se perde tudo; dropa o material principal da receita (o cristal do tier do bloco).
+- O conteúdo do inventário da máquina **sempre** dropa.
+
+### Conduits (estilo Ender IO)
+- Um bloco de conduit (**bundle**) com vários tipos ao mesmo tempo; cada tipo tem sua rede independente.
+- 6 tipos: **energy** (FE), **fluid**, **gas**, **item**, **system** (rede estilo AE2, futura) e **automation** (sinal/redstone).
+- No máximo **4 tipos por bundle** (configurável, padrão 4). É uma restrição de gameplay.
+- Conduits têm tiers (os mesmos de máquinas, incluindo o criativo), que alteram capacidade e velocidade.
+- Cada tipo forma uma **rede em grafo**, sobre uma infraestrutura genérica reutilizável (`ConduitNetwork`/`ConduitGraph`): recálculo ao colocar/quebrar, save/load e cache das capabilities dos vizinhos com `BlockCapabilityCache`.
+- Por face: conectar/desconectar com a chave inglesa; modo input/output/ambos/desabilitado; canais por cor; GUI de configuração.
+- Renderização dinâmica com modelo baked + `ModelData` (cada tipo com offset no bundle, conexões por face). Guia principal: Ender IO 1.21.1 em `referencias/`.
+- **Gás:** o NeoForge não tem capability de gás. Criar uma `BlockCapability` própria do Synapse, sem depender do Mekanism. Compatibilidade com químicos do Mekanism só no futuro e só quando eu pedir.
+
+## Ideias em aberto (NÃO implementar sem decisão minha)
+- Rede system com largura de banda em vez dos canais do AE2; nós que amplificam ou roteiam o sinal.
+- Rede system consumindo FE por nó.
+- Falhas: sobrecarga e superaquecimento.
+- Máquina mineradora específica para o minério Tempest.
+- Reator de fissão multibloco (bem no futuro).
+- Nomes e lista das máquinas de processamento (nomes originais, a decidir junto).
 
 ## Convenções
 - Código e nomes em **inglês**; comentários e commits podem ser em português.
 - IDs de registro em `snake_case` (`basic_generator`, `energy_conduit`).
-- Toda string visível ao jogador vai pro lang (`en_us.json` e `pt_br.json`) via datagen.
+- Toda string visível ao jogador vai pro lang via datagen. **Só `en_us`**; não criar outros idiomas por enquanto.
 - Assets (texturas) em `src/main/resources/assets/synapse/textures/`. Se faltar textura, use placeholder simples e anote no TODO, sem bloquear a tarefa.
 - Commits pequenos e por feature, mensagem no formato `feat: ...`, `fix: ...`, `refactor: ...`.
+- **Versão** (`mod_version` em `gradle.properties`): `0.1.0` com as Etapas 0 e 1; sobe o **minor** a cada etapa concluída.
+- Fim de linha controlado pelo `.gitattributes`: LF em tudo (inclusive `gradlew`), CRLF em `*.bat`/`*.cmd`.
 
 ## Fluxo de trabalho
 - **Compilar:** `./gradlew build`
@@ -75,7 +146,20 @@ Princípios:
 - **Crash ou bug:** ler `run/logs/latest.log` (e `run/crash-reports/` se houver; o ModDevGradle usa `run/`, não `runs/client/`) **antes** de propor correção. Citar a linha do stack trace relevante.
 - Antes de cada etapa do roadmap: apresentar um **plano curto** (arquivos a criar/alterar) e esperar meu ok.
 - Ao terminar uma etapa: garantir que `build` passa, listar o que testar no jogo e **parar**. Não emendar a próxima etapa sozinho.
-- Mudanças relevantes devem ser registradas no meu vault Obsidian (pasta do projeto: Visão Geral, Arquitetura, Decisões, Log de Mudanças).
+- Mudanças relevantes devem ser registradas no meu vault Obsidian, em `segundo-cerebro/Projetos/Apps/Synapse/` (`Visao-Geral`, `Arquitetura`, `Decisoes`, `Log-de-Mudancas`). Seguir o `CONVENCOES.md` do vault. Caminho: `C:\Users\User\Documents\Projetos\segundo-cerebro` (Windows) ou `~/Projetos/segundo-cerebro` (Linux).
+
+## Mods de ambiente de dev (só `localRuntime`)
+Carregam no `runClient`/`runData` para testar compatibilidade. Versões em `gradle.properties`.
+
+| Mod | Coordenada no `build.gradle` | Origem |
+| --- | --- | --- |
+| JEI 19.64.0.455 | `maven.modrinth:jei:${jei_version_id}` | Modrinth Maven |
+| Mekanism 10.7.19.85 | `maven.modrinth:mekanism:${mekanism_version_id}` | Modrinth Maven |
+| All The Ores 3.2.0 (AllTheMods) | `curse.maven:ato-405593:${alltheores_file_id}` | CurseMaven |
+
+- Eles **não entram** no `neoforge.mods.toml`, no jar nem no POM, e o código do Synapse **não usa** as APIs deles.
+- No Modrinth, usar o **ID da versão**: o mesmo número de versão existe para vários loaders.
+- O "All The Ores" do Modrinth é outro projeto (um datapack); o oficial vem do CurseForge.
 
 ## Referências (somente leitura)
 Clonados em `./referencias/` (dentro do projeto, ignorados pelo git; não fazem parte do código, nunca editar). Todos em Minecraft 1.21.1:
@@ -84,24 +168,36 @@ Clonados em `./referencias/` (dentro do projeto, ignorados pelo git; não fazem 
 - `referencias/Applied-Energistics-2` (branch `1.21.1`): para a fase de logística
 - MDK / exemplos do NeoForge: não clonado; o MDK-1.21.1-ModDevGradle foi usado como base do projeto
 
+Use-os para **confirmar como a API é usada na prática**. Não copie classes inteiras: entenda o padrão e escreva uma versão enxuta.
+
 Ao reclonar, conferir `minecraft_version=1.21.1` no `gradle.properties` (no EnderIO está em `gradle/libs.versions.toml`).
 
 ## JDK
 Java 21 obrigatório. Se o `java` do PATH não for o 21, definir `JAVA_HOME` (ex.: Temurin 21 em `C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot`) antes de rodar o Gradle.
 
-Use-os para **confirmar como a API é usada na prática**. Não copie classes inteiras: entenda o padrão e escreva uma versão enxuta.
-
 ## Roadmap
+> **Proposta de ordem, aguardando meu ok.**
+
 - [ ] **Etapa 0:** setup do MDK, mod id, `build` e `runClient` funcionando
-- [ ] **Etapa 1:** base de máquina (`MachineBlockEntity`, menu e tela genéricos) + **Gerador simples** (queima combustível → FE, GUI com barra de energia e de queima)
-- [ ] **Etapa 2:** **Cabo de energia** (conexão visual com vizinhos, transferência push, capability exposta)
-- [ ] **Etapa 3:** **Máquina de processamento** (ex.: Alloy Smelter) com `RecipeType` próprio, receitas via datagen e GUI com progresso
-- [ ] **Etapa 4:** **Upgrades e tiers** (slots de upgrade, velocidade/eficiência, tiers de máquina e cabo)
-- [ ] **Etapa 5:** configuração de lados (input/output por face), redstone control
-- [ ] _Futuro (não iniciar):_ rede de itens / storage / terminal estilo AE2
+- [ ] **Etapa 1:** base de máquina (`MachineBlockEntity`, menu e tela genéricos) + **Simple Generator** (queima combustível → FE, GUI com barra de energia e de queima)
+- [ ] **Etapa 2a:** framework de conduits (bundle, grafo genérico, save/load, sync) + **energy conduit**. Inclui a definição do enum de tiers (só os dados), para o conduit já nascer puxando dele.
+- [ ] **Etapa 2b:** renderização do bundle + **chave inglesa** (retirada com dados preservados e silk touch). Até existirem os cristais, quebrar sem ferramenta dropa o próprio bloco (provisório).
+- [ ] **Etapa 2c:** GUI de configuração por face
+- [ ] **Etapa 3:** sistema de tiers completo (cores, multiplicadores) + minérios Sparking, Pulsing, Surging e Cascading (worldgen + tags `c:`)
+- [ ] **Etapa 4:** **Resonance Chamber** + cristais
+- [ ] **Etapa 5:** aplicar tiers ao gerador e aos conduits (inclui o Epiphanic) e completar a regra de drop (cristal do tier)
+- [ ] **Etapa 6:** **item conduit**
+- [ ] **Etapa 7:** configuração de lados e redstone control das máquinas (reaproveita a GUI por face da 2c)
+- [ ] **Etapa 8:** máquinas de processamento (lista e nomes a decidir junto)
+- [ ] **Etapa 9:** upgrades (slots, velocidade/eficiência)
+- [ ] **Etapa 10:** **fluid conduit**
+- [ ] **Etapa 11:** **automation conduit**
+- [ ] **Etapa 12:** **gas conduit** + capability de gás própria (precisa de algo no mod que produza ou consuma gás)
+- [ ] _Futuro (não iniciar):_ conduit system / rede de itens / storage / terminal estilo AE2, mineradora do Tempest, reator de fissão
 
 ## Não fazer
 - Não trocar versão do Minecraft, NeoForge, Java ou mappings.
-- Não adicionar dependências de outros mods (Mekanism, AE2, JEI etc.) sem eu pedir. Compatibilidade vem via capabilities padrão.
-- Não implementar rede em grafo, multiblocos ou renderização complexa antes da hora.
+- Não adicionar dependências de outros mods sem eu pedir. Exceção já aprovada: os mods de ambiente de dev em `localRuntime`. Compatibilidade vem via capabilities e tags padrão.
+- Não implementar rede em grafo ou renderização complexa **antes da etapa do roadmap que as prevê**.
+- Não implementar nada de "Ideias em aberto" sem decisão minha.
 - Não deixar código morto, TODOs sem explicação ou classes "Utils" genéricas.

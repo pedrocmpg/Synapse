@@ -95,13 +95,15 @@ O que está aqui é decisão tomada, mas **só é implementado na etapa correspo
 
 - Cadeia de cada tier: minerar o minério → material bruto → energizar na Resonance Chamber → **cristal do tier**.
 - Os cristais são o material central das receitas de cada tier.
+- **Tier zero:** o material bruto do minério Sparking é o início da cadeia, usado para montar a primeira câmara.
 - **All The Ores:** TODAS as receitas usam tags comuns (`c:ingots/...`, `c:ores/...`, `c:raw_materials/...`). Os minérios do Synapse também são registrados nas tags `c:` correspondentes.
 - Não criar metais comuns (estanho, chumbo, prata etc.): eles vêm do ATO ou de outros mods pelas tags.
 
 ### Resonance Chamber (multibloco de energização)
 - Núcleo: **Resonator Core**, onde entra o material a energizar.
 - Em volta, colunas de **Resonance Pylons**. O tier dos pilares define o tier máximo de cristal que a câmara produz.
-- **Trava de progressão:** os pilares de um tier são feitos com o cristal do tier anterior. Não dá para pular tier.
+- **Primeira câmara:** os pilares Sparking são feitos com Sparking bruto; o Resonator Core, com Sparking bruto + ferro + redstone (tags `c:`).
+- **Trava de progressão:** do Pulsing em diante, os pilares de um tier são feitos com o cristal do tier anterior. Não dá para pular tier.
 - Energia entra por um bloco de input (compatível com os conduits). Quanto maior o tier, mais FE por operação.
 - O cristal Sparking é feito numa câmara básica alimentada pelo Simple Generator, para fechar o início da cadeia.
 - Receitas da câmara via `RecipeType` próprio + datagen.
@@ -110,6 +112,7 @@ O que está aqui é decisão tomada, mas **só é implementado na etapa correspo
 - **Com a chave inglesa:** o bloco vai direto para o inventário, com dados preservados.
 - **Com silk touch:** dropa o próprio bloco.
 - **Sem nenhum dos dois:** não se perde tudo; dropa o material principal da receita (o cristal do tier do bloco).
+- **Exceção:** blocos **sem tier** (como o Simple Generator) dropam a si mesmos sem ferramenta.
 - O conteúdo do inventário da máquina **sempre** dropa.
 
 ### Conduits (estilo Ender IO)
@@ -176,7 +179,7 @@ Ao reclonar, conferir `minecraft_version=1.21.1` no `gradle.properties` (no Ende
 Java 21 obrigatório. Se o `java` do PATH não for o 21, definir `JAVA_HOME` (ex.: Temurin 21 em `C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot`) antes de rodar o Gradle.
 
 ## Roadmap
-> **Proposta de ordem, aguardando meu ok.**
+> Ordem aprovada em 2026-11-30.
 
 - [ ] **Etapa 0:** setup do MDK, mod id, `build` e `runClient` funcionando
 - [ ] **Etapa 1:** base de máquina (`MachineBlockEntity`, menu e tela genéricos) + **Simple Generator** (queima combustível → FE, GUI com barra de energia e de queima)

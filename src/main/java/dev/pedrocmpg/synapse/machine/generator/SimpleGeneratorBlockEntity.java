@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
 /** Gerador simples: queima combustível (burn time do vanilla) e produz FE, empurrando para os vizinhos. */
-public class BasicGeneratorBlockEntity extends MachineBlockEntity {
+public class SimpleGeneratorBlockEntity extends MachineBlockEntity {
     public static final int FUEL_SLOT = 0;
     public static final int SLOT_COUNT = 1;
 
@@ -34,8 +34,8 @@ public class BasicGeneratorBlockEntity extends MachineBlockEntity {
     // Criado no primeiro tick do servidor, pois precisa do ServerLevel.
     private EnergyTransfer energyTransfer;
 
-    public BasicGeneratorBlockEntity(BlockPos pos, BlockState state) {
-        super(ModBlockEntities.BASIC_GENERATOR.get(), pos, state, SLOT_COUNT,
+    public SimpleGeneratorBlockEntity(BlockPos pos, BlockState state) {
+        super(ModBlockEntities.SIMPLE_GENERATOR.get(), pos, state, SLOT_COUNT,
                 SynapseConfig.GENERATOR_CAPACITY, () -> 0, SynapseConfig.GENERATOR_MAX_OUTPUT);
     }
 
@@ -135,7 +135,7 @@ public class BasicGeneratorBlockEntity extends MachineBlockEntity {
 
     @Override
     public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player) {
-        return new BasicGeneratorMenu(containerId, playerInventory, getInventory(), getDataAccess(),
+        return new SimpleGeneratorMenu(containerId, playerInventory, getInventory(), getDataAccess(),
                 ContainerLevelAccess.create(level, worldPosition));
     }
 }

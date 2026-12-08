@@ -3,7 +3,7 @@ package dev.pedrocmpg.synapse.gametest;
 import dev.pedrocmpg.synapse.Synapse;
 import dev.pedrocmpg.synapse.conduit.ConduitKind;
 import dev.pedrocmpg.synapse.conduit.bundle.ConduitBundleBlockEntity;
-import dev.pedrocmpg.synapse.machine.generator.BasicGeneratorBlockEntity;
+import dev.pedrocmpg.synapse.machine.generator.SimpleGeneratorBlockEntity;
 import dev.pedrocmpg.synapse.registry.ModBlocks;
 import dev.pedrocmpg.synapse.registry.ModItems;
 import net.minecraft.core.BlockPos;
@@ -39,7 +39,7 @@ public class EnergyConduitGameTests {
     /** Gerador, dois axons, Energy Cube e Energized Smelter; depois quebra e recoloca o axon do meio. */
     @GameTest(template = TEMPLATE, timeoutTicks = 200)
     public static void generatorFeedsMekanismMachines(GameTestHelper helper) {
-        BasicGeneratorBlockEntity generator = fullGenerator(helper, new BlockPos(1, 1, 1));
+        SimpleGeneratorBlockEntity generator = fullGenerator(helper, new BlockPos(1, 1, 1));
         placeAxon(helper, new BlockPos(2, 1, 1));
         placeAxon(helper, new BlockPos(3, 1, 1));
         BlockPos cube = new BlockPos(4, 1, 1);
@@ -179,9 +179,9 @@ public class EnergyConduitGameTests {
         ((ConduitBundleBlockEntity) helper.getBlockEntity(pos)).add(ModItems.SPARKING_ENERGY_AXON.get());
     }
 
-    private static BasicGeneratorBlockEntity fullGenerator(GameTestHelper helper, BlockPos pos) {
-        helper.setBlock(pos, ModBlocks.BASIC_GENERATOR.get());
-        BasicGeneratorBlockEntity generator = (BasicGeneratorBlockEntity) helper.getBlockEntity(pos);
+    private static SimpleGeneratorBlockEntity fullGenerator(GameTestHelper helper, BlockPos pos) {
+        helper.setBlock(pos, ModBlocks.SIMPLE_GENERATOR.get());
+        SimpleGeneratorBlockEntity generator = (SimpleGeneratorBlockEntity) helper.getBlockEntity(pos);
         generator.getEnergyStorage().setEnergy(Integer.MAX_VALUE);
         return generator;
     }

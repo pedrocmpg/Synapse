@@ -13,7 +13,7 @@ public class ModItemModelProvider extends ItemModelProvider {
 
     @Override
     protected void registerModels() {
-        withExistingParent("basic_generator", modLoc("block/basic_generator"));
+        withExistingParent("simple_generator", modLoc("block/simple_generator"));
         basicItem(ModItems.SPARKING_ENERGY_AXON.get());
     }
 }

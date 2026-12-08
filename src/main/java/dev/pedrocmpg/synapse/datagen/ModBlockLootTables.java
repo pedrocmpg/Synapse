@@ -17,7 +17,7 @@ public class ModBlockLootTables extends BlockLootSubProvider {
 
     @Override
     protected void generate() {
-        dropSelf(ModBlocks.BASIC_GENERATOR.get());
+        dropSelf(ModBlocks.SIMPLE_GENERATOR.get());
     }
 
     @Override

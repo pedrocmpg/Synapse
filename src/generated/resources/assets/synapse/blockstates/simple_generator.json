@@ -1,33 +1,33 @@
 {
   "variants": {
     "facing=east,lit=false": {
-      "model": "synapse:block/basic_generator",
+      "model": "synapse:block/simple_generator",
       "y": 90
     },
     "facing=east,lit=true": {
-      "model": "synapse:block/basic_generator_on",
+      "model": "synapse:block/simple_generator_on",
       "y": 90
     },
     "facing=north,lit=false": {
-      "model": "synapse:block/basic_generator"
+      "model": "synapse:block/simple_generator"
     },
     "facing=north,lit=true": {
-      "model": "synapse:block/basic_generator_on"
+      "model": "synapse:block/simple_generator_on"
     },
     "facing=south,lit=false": {
-      "model": "synapse:block/basic_generator",
+      "model": "synapse:block/simple_generator",
       "y": 180
     },
     "facing=south,lit=true": {
-      "model": "synapse:block/basic_generator_on",
+      "model": "synapse:block/simple_generator_on",
       "y": 180
     },
     "facing=west,lit=false": {
-      "model": "synapse:block/basic_generator",
+      "model": "synapse:block/simple_generator",
       "y": 270
     },
     "facing=west,lit=true": {
-      "model": "synapse:block/basic_generator_on",
+      "model": "synapse:block/simple_generator_on",
       "y": 270
     }
   }

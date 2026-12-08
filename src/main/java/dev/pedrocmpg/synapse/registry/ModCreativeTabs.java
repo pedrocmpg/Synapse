@@ -14,9 +14,9 @@ public final class ModCreativeTabs {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAIN = TABS.register("main",
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup." + Synapse.MODID))
-                    .icon(() -> ModItems.BASIC_GENERATOR.get().getDefaultInstance())
+                    .icon(() -> ModItems.SIMPLE_GENERATOR.get().getDefaultInstance())
                     .displayItems((parameters, output) -> {
-                        output.accept(ModItems.BASIC_GENERATOR.get());
+                        output.accept(ModItems.SIMPLE_GENERATOR.get());
                         output.accept(ModItems.SPARKING_ENERGY_AXON.get());
                     })
                     .build());

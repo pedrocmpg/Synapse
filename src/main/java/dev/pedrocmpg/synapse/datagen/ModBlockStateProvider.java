@@ -17,7 +17,7 @@ public class ModBlockStateProvider extends BlockStateProvider {
 
     @Override
     protected void registerStatesAndModels() {
-        machine(ModBlocks.BASIC_GENERATOR.get(), "basic_generator");
+        machine(ModBlocks.SIMPLE_GENERATOR.get(), "simple_generator");
         conduitBundle();
     }
 

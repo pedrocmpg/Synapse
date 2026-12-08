@@ -88,6 +88,7 @@ O que está aqui é decisão tomada, mas **só é implementado na etapa correspo
 - Epiphanic existe desde o início do sistema de tiers, mas **sem receita** (só criativo).
 - Tempest fica **reservado no enum, sem implementação**: o minério dele só vai ser obtido por uma máquina mineradora específica no futuro.
 - Tiers centralizados num enum/registro único (cor, multiplicadores de capacidade e velocidade); tudo puxa dele.
+- **Conduits de tiers diferentes (Etapa 5):** conduits do mesmo tipo e de tiers diferentes **não se conectam**; cada tier é uma rede própria. Um bundle tem só um tier por tipo: colocar outro tier substitui o atual e devolve o antigo ao jogador.
 
 ### Minérios e cristais
 - Um minério por tier, cada um num lugar mais difícil:
@@ -151,6 +152,7 @@ O que está aqui é decisão tomada, mas **só é implementado na etapa correspo
 | system | duas linhas finas paralelas (barramento) |
 
 - **Máquinas:** neon forte quando trabalhando, fraco ou apagado quando paradas.
+- **Simple Generator pausado** (buffer cheio): o bloco continua aceso; no visual neon, o estado pausado tem neon mais fraco.
 
 ## Ideias em aberto (NÃO implementar sem decisão minha)
 - Fase AE2: rede **system** como um computador/servidor de estilo real (HD, SSD, RAM, CPU e GPU limitando a rede; calor exigindo cooling pelo fluid conduit). Falta decidir se os nomes têm toque neural ou são de hardware literal.
@@ -163,7 +165,7 @@ O que está aqui é decisão tomada, mas **só é implementado na etapa correspo
 
 ## Convenções
 - Código e nomes em **inglês**; comentários e commits podem ser em português.
-- IDs de registro em `snake_case` (`basic_generator`, `energy_conduit`).
+- IDs de registro em `snake_case` (`simple_generator`, `energy_conduit`).
 - Toda string visível ao jogador vai pro lang via datagen. **Só `en_us`**; não criar outros idiomas por enquanto.
 - Assets (texturas) em `src/main/resources/assets/synapse/textures/`. Se faltar textura, use placeholder simples e anote no TODO, sem bloquear a tarefa.
 - Commits pequenos e por feature, mensagem no formato `feat: ...`, `fix: ...`, `refactor: ...`.
@@ -210,14 +212,14 @@ Java 21 obrigatório. Se o `java` do PATH não for o 21, definir `JAVA_HOME` (ex
 ## Roadmap
 > Ordem aprovada em 2026-11-30.
 
-- [ ] **Etapa 0:** setup do MDK, mod id, `build` e `runClient` funcionando
-- [ ] **Etapa 1:** base de máquina (`MachineBlockEntity`, menu e tela genéricos) + **Simple Generator** (queima combustível → FE, GUI com barra de energia e de queima)
-- [ ] **Etapa 2a:** framework de conduits (bundle, grafo genérico, save/load, sync) + **energy conduit**. Inclui a definição do enum de tiers (só os dados), para o conduit já nascer puxando dele.
+- [x] **Etapa 0:** setup do MDK, mod id, `build` e `runClient` funcionando
+- [x] **Etapa 1:** base de máquina (`MachineBlockEntity`, menu e tela genéricos) + **Simple Generator** (queima combustível → FE, GUI com barra de energia e de queima)
+- [x] **Etapa 2a:** framework de conduits (bundle, grafo genérico, save/load, sync) + **energy conduit**. Inclui a definição do enum de tiers (só os dados), para o conduit já nascer puxando dele.
 - [ ] **Etapa 2b:** renderização do bundle + **Synaptic Wrench** (retirada com dados preservados e silk touch). Até existirem os cristais, quebrar sem ferramenta dropa o próprio bloco (provisório).
 - [ ] **Etapa 2c:** GUI de configuração por face
 - [ ] **Etapa 3:** sistema de tiers completo (cores, multiplicadores) + minérios Sparking, Pulsing, Surging e Cascading (worldgen + tags `c:`)
 - [ ] **Etapa 4:** **Resonance Chamber** + cristais
-- [ ] **Etapa 5:** geradores novos por tier (nomes originais, a decidir comigo; o Simple Generator continua **sem tier**, é o gerador inicial), aplicar tiers aos conduits (inclui o Epiphanic) e completar a regra de drop (cristal do tier)
+- [ ] **Etapa 5:** geradores novos por tier (nomes originais, a decidir comigo; o Simple Generator continua **sem tier**, é o gerador inicial), aplicar tiers aos conduits (inclui o Epiphanic; tiers diferentes não se conectam, ver Design: Tiers) e completar a regra de drop (cristal do tier)
 - [ ] **Etapa 6:** **item conduit**
 - [ ] **Etapa 7:** configuração de lados e redstone control das máquinas (reaproveita a GUI por face da 2c)
 - [ ] **Etapa 8:** máquinas de processamento (lista e nomes a decidir junto)

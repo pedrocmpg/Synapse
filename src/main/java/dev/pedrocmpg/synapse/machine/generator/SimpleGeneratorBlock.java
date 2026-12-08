@@ -10,25 +10,25 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class BasicGeneratorBlock extends MachineBlock {
-    public static final MapCodec<BasicGeneratorBlock> CODEC = simpleCodec(BasicGeneratorBlock::new);
+public class SimpleGeneratorBlock extends MachineBlock {
+    public static final MapCodec<SimpleGeneratorBlock> CODEC = simpleCodec(SimpleGeneratorBlock::new);
 
-    public BasicGeneratorBlock(Properties properties) {
+    public SimpleGeneratorBlock(Properties properties) {
         super(properties);
     }
 
     @Override
-    protected MapCodec<BasicGeneratorBlock> codec() {
+    protected MapCodec<SimpleGeneratorBlock> codec() {
         return CODEC;
     }
 
     @Override
     protected BlockEntityType<? extends MachineBlockEntity> blockEntityType() {
-        return ModBlockEntities.BASIC_GENERATOR.get();
+        return ModBlockEntities.SIMPLE_GENERATOR.get();
     }
 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new BasicGeneratorBlockEntity(pos, state);
+        return new SimpleGeneratorBlockEntity(pos, state);
     }
 }

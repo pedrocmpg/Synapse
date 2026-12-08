@@ -12,21 +12,21 @@ import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.items.SlotItemHandler;
 
-public class BasicGeneratorMenu extends MachineMenu {
+public class SimpleGeneratorMenu extends MachineMenu {
     /** Construtor do cliente: o conteúdo real dos slots e dos dados chega do servidor. */
-    public BasicGeneratorMenu(int containerId, Inventory playerInventory) {
-        this(containerId, playerInventory, new ItemStackHandler(BasicGeneratorBlockEntity.SLOT_COUNT),
-                new SimpleContainerData(BasicGeneratorBlockEntity.DATA_COUNT), ContainerLevelAccess.NULL);
+    public SimpleGeneratorMenu(int containerId, Inventory playerInventory) {
+        this(containerId, playerInventory, new ItemStackHandler(SimpleGeneratorBlockEntity.SLOT_COUNT),
+                new SimpleContainerData(SimpleGeneratorBlockEntity.DATA_COUNT), ContainerLevelAccess.NULL);
     }
 
-    public BasicGeneratorMenu(int containerId, Inventory playerInventory, IItemHandler fuel, ContainerData data,
+    public SimpleGeneratorMenu(int containerId, Inventory playerInventory, IItemHandler fuel, ContainerData data,
             ContainerLevelAccess access) {
-        super(ModMenus.BASIC_GENERATOR.get(), containerId, data, access, ModBlocks.BASIC_GENERATOR.get(),
-                BasicGeneratorBlockEntity.SLOT_COUNT);
-        addSlot(new SlotItemHandler(fuel, BasicGeneratorBlockEntity.FUEL_SLOT, 80, 53) {
+        super(ModMenus.SIMPLE_GENERATOR.get(), containerId, data, access, ModBlocks.SIMPLE_GENERATOR.get(),
+                SimpleGeneratorBlockEntity.SLOT_COUNT);
+        addSlot(new SlotItemHandler(fuel, SimpleGeneratorBlockEntity.FUEL_SLOT, 80, 53) {
             @Override
             public boolean mayPlace(ItemStack stack) {
-                return BasicGeneratorBlockEntity.isFuel(stack);
+                return SimpleGeneratorBlockEntity.isFuel(stack);
             }
         });
         addPlayerInventory(playerInventory, 8, 84);

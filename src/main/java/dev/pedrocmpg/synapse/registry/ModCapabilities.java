@@ -12,9 +12,9 @@ public final class ModCapabilities {
 
     @SubscribeEvent
     public static void register(RegisterCapabilitiesEvent event) {
-        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlockEntities.BASIC_GENERATOR.get(),
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlockEntities.SIMPLE_GENERATOR.get(),
                 (generator, side) -> generator.getEnergyStorage());
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.BASIC_GENERATOR.get(),
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.SIMPLE_GENERATOR.get(),
                 (generator, side) -> generator.getAutomationInventory());
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlockEntities.CONDUIT_BUNDLE.get(),
                 (bundle, side) -> bundle.energyCapability(side));

@@ -10,17 +10,17 @@ public final class SynapseConfig {
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
 
     public static final ModConfigSpec.IntValue GENERATOR_CAPACITY = BUILDER
-            .comment("Energy buffer of the Basic Generator (FE)")
-            .defineInRange("basicGenerator.capacity", 100_000, 1, Integer.MAX_VALUE);
+            .comment("Energy buffer of the Simple Generator (FE)")
+            .defineInRange("simpleGenerator.capacity", 100_000, 1, Integer.MAX_VALUE);
 
     public static final ModConfigSpec.IntValue GENERATOR_FE_PER_TICK = BUILDER
             .comment("Energy produced per tick while burning (FE/t).",
                     "The generator only burns when this whole amount fits, so keep it at or below the capacity.")
-            .defineInRange("basicGenerator.energyPerTick", 40, 1, 1_000_000);
+            .defineInRange("simpleGenerator.energyPerTick", 40, 1, 1_000_000);
 
     public static final ModConfigSpec.IntValue GENERATOR_MAX_OUTPUT = BUILDER
             .comment("Maximum energy pushed to each neighbouring block per tick (FE/t)")
-            .defineInRange("basicGenerator.maxOutput", 200, 1, 1_000_000);
+            .defineInRange("simpleGenerator.maxOutput", 200, 1, 1_000_000);
 
     public static final ModConfigSpec.IntValue CONDUIT_MAX_PER_BUNDLE = BUILDER
             .comment("Maximum number of different conduits in a single bundle")

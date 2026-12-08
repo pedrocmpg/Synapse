@@ -19,7 +19,7 @@ public class ModRecipeProvider extends RecipeProvider {
 
     @Override
     protected void buildRecipes(RecipeOutput output) {
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.BASIC_GENERATOR.get())
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.SIMPLE_GENERATOR.get())
                 .pattern("III")
                 .pattern("IFI")
                 .pattern("IRI")

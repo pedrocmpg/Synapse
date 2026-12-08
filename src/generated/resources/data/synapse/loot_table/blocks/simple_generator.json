@@ -11,11 +11,11 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "synapse:basic_generator"
+          "name": "synapse:simple_generator"
         }
       ],
       "rolls": 1.0
     }
   ],
-  "random_sequence": "synapse:blocks/basic_generator"
+  "random_sequence": "synapse:blocks/simple_generator"
 }

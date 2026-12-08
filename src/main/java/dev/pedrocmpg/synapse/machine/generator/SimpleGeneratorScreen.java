@@ -5,14 +5,14 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
-public class BasicGeneratorScreen extends MachineScreen<BasicGeneratorMenu> {
+public class SimpleGeneratorScreen extends MachineScreen<SimpleGeneratorMenu> {
     private static final int FLAME_EMPTY = 0xFF3A3A3A;
     private static final int FLAME_FULL = 0xFFFF8A00;
     private static final int FLAME_X = 81;
     private static final int FLAME_Y = 35;
     private static final int FLAME_SIZE = 14;
 
-    public BasicGeneratorScreen(BasicGeneratorMenu menu, Inventory inventory, Component title) {
+    public SimpleGeneratorScreen(SimpleGeneratorMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
     }
 

@@ -15,7 +15,7 @@ public class EnUsLanguageProvider extends LanguageProvider {
     @Override
     protected void addTranslations() {
         add("itemGroup." + Synapse.MODID, "Synapse");
-        add(ModBlocks.BASIC_GENERATOR.get(), "Simple Generator");
+        add(ModBlocks.SIMPLE_GENERATOR.get(), "Simple Generator");
         add(ModBlocks.CONDUIT_BUNDLE.get(), "Conduit Bundle");
         add(ModItems.SPARKING_ENERGY_AXON.get(), "Sparking Energy Axon");
         add(MachineScreen.ENERGY_TOOLTIP_KEY, "%s / %s FE");

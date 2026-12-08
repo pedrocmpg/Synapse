@@ -1,0 +1,216 @@
+package dev.pedrocmpg.synapse.gametest;
+
+import dev.pedrocmpg.synapse.Synapse;
+import dev.pedrocmpg.synapse.conduit.ConduitKind;
+import dev.pedrocmpg.synapse.conduit.bundle.ConduitBundleBlockEntity;
+import dev.pedrocmpg.synapse.machine.generator.BasicGeneratorBlockEntity;
+import dev.pedrocmpg.synapse.registry.ModBlocks;
+import dev.pedrocmpg.synapse.registry.ModItems;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/**
+ * Bundle e Sparking Energy Axon, usando blocos do Mekanism como consumidores e fontes (só pelo ID de
+ * registro). Os limites esperados são os padrões da config: 200 FE/t por conexão.
+ */
+@GameTestHolder(Synapse.MODID)
+@PrefixGameTestTemplate(false)
+public class EnergyConduitGameTests {
+    private static final String TEMPLATE = "empty_9x4x9";
+
+    /** Gerador, dois axons, Energy Cube e Energized Smelter; depois quebra e recoloca o axon do meio. */
+    @GameTest(template = TEMPLATE, timeoutTicks = 200)
+    public static void generatorFeedsMekanismMachines(GameTestHelper helper) {
+        BasicGeneratorBlockEntity generator = fullGenerator(helper, new BlockPos(1, 1, 1));
+        placeAxon(helper, new BlockPos(2, 1, 1));
+        placeAxon(helper, new BlockPos(3, 1, 1));
+        BlockPos cube = new BlockPos(4, 1, 1);
+        placeMekanism(helper, cube, "basic_energy_cube");
+        BlockPos smelter = new BlockPos(2, 1, 2);
+        placeMekanism(helper, smelter, "energized_smelter");
+
+        int[] before = new int[2];
+        helper.runAtTickTime(10, () -> {
+            before[0] = stored(helper, cube, Direction.WEST);
+            before[1] = generator.getEnergyStorage().getEnergyStored();
+        });
+        helper.runAtTickTime(20, () -> {
+            int gained = stored(helper, cube, Direction.WEST) - before[0];
+            int spent = before[1] - generator.getEnergyStorage().getEnergyStored();
+            helper.assertTrue(stored(helper, cube, Direction.WEST) > 0, "cube received nothing");
+            helper.assertTrue(stored(helper, smelter, Direction.NORTH) > 0, "smelter received nothing");
+            helper.assertTrue(gained <= 2000 && spent <= 2000,
+                    "more than 200 FE/t on one connection: gained " + gained + ", spent " + spent);
+            helper.setBlock(new BlockPos(3, 1, 1), Blocks.AIR);
+        });
+        helper.runAtTickTime(25, () -> before[0] = stored(helper, cube, Direction.WEST));
+        helper.runAtTickTime(35, () -> {
+            helper.assertTrue(stored(helper, cube, Direction.WEST) == before[0], "energy crossed a broken line");
+            placeAxon(helper, new BlockPos(3, 1, 1));
+        });
+        helper.runAtTickTime(45, () -> {
+            helper.assertTrue(stored(helper, cube, Direction.WEST) > before[0], "flow did not resume");
+            helper.succeed();
+        });
+    }
+
+    /** Uma fonte e três cubos: divisão igual. Depois, duas fontes e um cubo: limite por conexão. */
+    @GameTest(template = TEMPLATE, timeoutTicks = 200)
+    public static void splitsEvenlyAndLimitsEachConnection(GameTestHelper helper) {
+        fullGenerator(helper, new BlockPos(1, 1, 5));
+        BlockPos[] cubes = new BlockPos[3];
+        for (int i = 0; i < cubes.length; i++) {
+            BlockPos axon = new BlockPos(2 + i, 1, 5);
+            placeAxon(helper, axon);
+            // Em cima do axon: a face da frente do cubo (norte) é só saída.
+            cubes[i] = axon.above();
+            placeMekanism(helper, cubes[i], "basic_energy_cube");
+        }
+
+        int[] before = new int[3];
+        helper.runAtTickTime(10, () -> {
+            for (int i = 0; i < cubes.length; i++) {
+                before[i] = stored(helper, cubes[i], Direction.WEST);
+            }
+        });
+        helper.runAtTickTime(20, () -> {
+            int[] gained = new int[3];
+            for (int i = 0; i < cubes.length; i++) {
+                gained[i] = stored(helper, cubes[i], Direction.WEST) - before[i];
+            }
+            helper.assertTrue(Math.abs(gained[0] - gained[1]) <= 20 && Math.abs(gained[1] - gained[2]) <= 20
+                            && gained[0] > 500 && gained[0] + gained[1] + gained[2] <= 2000,
+                    "uneven split: " + gained[0] + " " + gained[1] + " " + gained[2]);
+            helper.setBlock(cubes[1], Blocks.AIR);
+            helper.setBlock(cubes[2], Blocks.AIR);
+            fullGenerator(helper, new BlockPos(3, 1, 4));
+        });
+        helper.runAtTickTime(25, () -> before[0] = stored(helper, cubes[0], Direction.WEST));
+        helper.runAtTickTime(35, () -> {
+            int gained = stored(helper, cubes[0], Direction.WEST) - before[0];
+            helper.assertTrue(gained > 1500 && gained <= 2000, "expected up to 200 FE/t, got in 10 ticks: " + gained);
+            helper.succeed();
+        });
+    }
+
+    /** A saída de um cubo alimenta outro pelo axon; NBT e drops do bundle. */
+    @GameTest(template = TEMPLATE, timeoutTicks = 200)
+    public static void cubeOutputSaveAndDrops(GameTestHelper helper) {
+        BlockPos source = new BlockPos(6, 1, 3);
+        placeMekanism(helper, source, "basic_energy_cube");
+        IEnergyStorage sourceInput = energy(helper, source, Direction.WEST);
+        for (int i = 0; i < 100; i++) {
+            sourceInput.receiveEnergy(1_000_000, false);
+        }
+        // Ao norte do cubo, ou seja, na face da frente (a de saída).
+        BlockPos axon = source.north();
+        placeAxon(helper, axon);
+        BlockPos target = axon.east();
+        placeMekanism(helper, target, "basic_energy_cube");
+
+        ConduitBundleBlockEntity bundle = (ConduitBundleBlockEntity) helper.getBlockEntity(axon);
+        helper.assertTrue(!bundle.canAdd(ModItems.SPARKING_ENERGY_AXON.get()), "accepted the same kind twice");
+
+        var registries = helper.getLevel().registryAccess();
+        BlockEntity loaded = BlockEntity.loadStatic(bundle.getBlockPos(), bundle.getBlockState(),
+                bundle.saveWithFullMetadata(registries), registries);
+        helper.assertTrue(loaded instanceof ConduitBundleBlockEntity copy
+                        && copy.conduit(ConduitKind.ENERGY) == ModItems.SPARKING_ENERGY_AXON.get(),
+                "conduit lost on save/load");
+
+        var drops = Block.getDrops(bundle.getBlockState(), helper.getLevel(), bundle.getBlockPos(), bundle);
+        helper.assertTrue(drops.size() == 1 && drops.get(0).is(ModItems.SPARKING_ENERGY_AXON.get()),
+                "wrong drops: " + drops);
+
+        helper.runAtTickTime(20, () -> {
+            helper.assertTrue(stored(helper, target, Direction.WEST) > 0, "cube output did not reach the other cube");
+            helper.succeed();
+        });
+    }
+
+    /** Colocação pelo item, como um jogador, e água encostada. */
+    @GameTest(template = TEMPLATE, timeoutTicks = 200)
+    public static void itemPlacesBundlesThatSurviveWater(GameTestHelper helper) {
+        BlockPos floor = new BlockPos(7, 1, 7);
+        helper.setBlock(floor, Blocks.STONE);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack stack = new ItemStack(ModItems.SPARKING_ENERGY_AXON.get(), 8);
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+
+        BlockPos first = floor.above();
+        useOnTop(helper, player, stack, floor);
+        helper.assertTrue(helper.getBlockEntity(first) instanceof ConduitBundleBlockEntity bundle
+                        && bundle.conduit(ConduitKind.ENERGY) != null && stack.getCount() == 7,
+                "item did not place a bundle with its conduit");
+        useOnTop(helper, player, stack, first);
+        helper.assertTrue(helper.getBlockEntity(first.above()) instanceof ConduitBundleBlockEntity
+                && stack.getCount() == 6, "using on a bundle did not place the next one");
+        useOnTop(helper, player, stack, floor);
+        helper.assertTrue(stack.getCount() == 6, "consumed an item without placing anything");
+
+        helper.setBlock(first.west(), Blocks.WATER);
+        helper.runAtTickTime(30, () -> {
+            helper.assertTrue(helper.getBlockState(first).is(ModBlocks.CONDUIT_BUNDLE.get()),
+                    "water washed the bundle away");
+            helper.succeed();
+        });
+    }
+
+    private static void placeAxon(GameTestHelper helper, BlockPos pos) {
+        helper.setBlock(pos, ModBlocks.CONDUIT_BUNDLE.get());
+        ((ConduitBundleBlockEntity) helper.getBlockEntity(pos)).add(ModItems.SPARKING_ENERGY_AXON.get());
+    }
+
+    private static BasicGeneratorBlockEntity fullGenerator(GameTestHelper helper, BlockPos pos) {
+        helper.setBlock(pos, ModBlocks.BASIC_GENERATOR.get());
+        BasicGeneratorBlockEntity generator = (BasicGeneratorBlockEntity) helper.getBlockEntity(pos);
+        generator.getEnergyStorage().setEnergy(Integer.MAX_VALUE);
+        return generator;
+    }
+
+    private static void placeMekanism(GameTestHelper helper, BlockPos pos, String name) {
+        Block block = BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("mekanism", name));
+        helper.assertTrue(block != Blocks.AIR, "Mekanism is not loaded: mekanism:" + name);
+        helper.setBlock(pos, block);
+        // O Mekanism só configura os lados pelos componentes do item, como na colocação por um jogador.
+        // Sem isto, todas as faces devolvem capability nula.
+        BlockEntity blockEntity = helper.getBlockEntity(pos);
+        blockEntity.applyComponentsFromItemStack(new ItemStack(block));
+        blockEntity.invalidateCapabilities();
+    }
+
+    private static IEnergyStorage energy(GameTestHelper helper, BlockPos pos, Direction side) {
+        IEnergyStorage storage = helper.getLevel()
+                .getCapability(Capabilities.EnergyStorage.BLOCK, helper.absolutePos(pos), side);
+        helper.assertTrue(storage != null, "no energy capability at " + pos + " " + side);
+        return storage;
+    }
+
+    private static int stored(GameTestHelper helper, BlockPos pos, Direction side) {
+        return energy(helper, pos, side).getEnergyStored();
+    }
+
+    private static void useOnTop(GameTestHelper helper, Player player, ItemStack stack, BlockPos pos) {
+        BlockPos absolute = helper.absolutePos(pos);
+        stack.useOn(new UseOnContext(helper.getLevel(), player, InteractionHand.MAIN_HAND, stack, new BlockHitResult(
+                Vec3.atCenterOf(absolute).relative(Direction.UP, 0.5), Direction.UP, absolute, false)));
+    }
+}

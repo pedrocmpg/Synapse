@@ -48,6 +48,14 @@ repositories {
     }
 }
 
+// GameTests: ficam num source set próprio, fora do jar. Só carregam nos runs de desenvolvimento.
+sourceSets {
+    gametest {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+
 base {
     archivesName = mod_id
 }
@@ -87,6 +95,9 @@ neoForge {
         // The gametest system is also enabled by default for other run configs under the /test command.
         gameTestServer {
             type = "gameTestServer"
+            sourceSet = sourceSets.gametest
+            // Pasta própria: não sobrescreve os logs do runClient nem depende da config alterada em run/.
+            gameDirectory = project.file('run-gametest')
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 
@@ -121,8 +132,11 @@ neoForge {
         // multi mod projects should define one per mod
         "${mod_id}" {
             sourceSet(sourceSets.main)
+            sourceSet(sourceSets.gametest)
         }
     }
+
+    addModdingDependenciesTo(sourceSets.gametest)
 }
 
 // Sets up a dependency configuration called 'localRuntime'.
@@ -131,6 +145,13 @@ neoForge {
 // "optional", meaning it will not be pulled by dependents of this mod.
 configurations {
     runtimeClasspath.extendsFrom localRuntime
+    // Os GameTests usam blocos do Mekanism (pelo ID de registro).
+    gametestRuntimeClasspath.extendsFrom localRuntime
+}
+
+// O build compila os testes (sem rodá-los), para que não quebrem sem ninguém notar.
+tasks.named('check') {
+    dependsOn tasks.named('compileGametestJava')
 }
 
 dependencies {

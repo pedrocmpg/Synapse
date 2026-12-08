@@ -1,9 +1,16 @@
 package dev.pedrocmpg.synapse.registry;
 
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.Map;
+import java.util.function.Function;
+
 import dev.pedrocmpg.synapse.Synapse;
 import dev.pedrocmpg.synapse.conduit.bundle.ConduitBundleBlock;
 import dev.pedrocmpg.synapse.machine.base.MachineBlock;
 import dev.pedrocmpg.synapse.machine.generator.SimpleGeneratorBlock;
+import dev.pedrocmpg.synapse.worldgen.SynapseOre;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -35,6 +42,30 @@ public final class ModBlocks {
                     .forceSolidOn()
                     // Os drops dependem do conteúdo e vêm do próprio bloco.
                     .noLootTable());
+
+    public static final Map<SynapseOre, DeferredBlock<Block>> ORES = perOre(ore -> BLOCKS.registerSimpleBlock(
+            ore.oreId(),
+            BlockBehaviour.Properties.of()
+                    .mapColor(ore.host().mapColor())
+                    .strength(ore.host().hardness(), 3.0F)
+                    .sound(ore.host().sound())
+                    .requiresCorrectToolForDrops()));
+
+    public static final Map<SynapseOre, DeferredBlock<Block>> RAW_BLOCKS = perOre(ore -> BLOCKS.registerSimpleBlock(
+            ore.rawBlockId(),
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(5.0F, 6.0F)
+                    .sound(SoundType.STONE)
+                    .requiresCorrectToolForDrops()));
+
+    private static <T> Map<SynapseOre, T> perOre(Function<SynapseOre, T> register) {
+        Map<SynapseOre, T> map = new EnumMap<>(SynapseOre.class);
+        for (SynapseOre ore : SynapseOre.values()) {
+            map.put(ore, register.apply(ore));
+        }
+        return Collections.unmodifiableMap(map);
+    }
 
     private ModBlocks() {}
 }

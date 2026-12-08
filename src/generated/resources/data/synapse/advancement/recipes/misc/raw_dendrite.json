@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_raw_dendrite_block": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:storage_blocks/raw_dendrite"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "synapse:raw_dendrite"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_raw_dendrite_block"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "synapse:raw_dendrite"
+    ]
+  }
+}

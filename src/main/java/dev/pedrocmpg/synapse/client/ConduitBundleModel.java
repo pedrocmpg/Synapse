@@ -59,7 +59,7 @@ public class ConduitBundleModel implements IDynamicBakedModel {
         List<BakedQuad> quads = new ArrayList<>();
         for (int i = 0; i < layout.segments().size(); i++) {
             BundleLayout.Segment segment = layout.segments().get(i);
-            ExtraFaceData glow = new ExtraFaceData(0xFF000000 | segment.conduit().tier().color(), 15, 15, false);
+            ExtraFaceData glow = new ExtraFaceData(segment.conduit().tier().argb(), 15, 15, false);
             bakeCore(quads, layout.core(i), segment, glow);
             for (Direction direction : Direction.values()) {
                 if (segment.connects(direction)) {

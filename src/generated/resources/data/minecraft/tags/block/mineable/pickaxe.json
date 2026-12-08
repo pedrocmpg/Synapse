@@ -1,6 +1,14 @@
 {
   "values": [
     "synapse:simple_generator",
-    "synapse:conduit_bundle"
+    "synapse:conduit_bundle",
+    "synapse:dendrite_ore",
+    "synapse:raw_dendrite_block",
+    "synapse:axonite_ore",
+    "synapse:raw_axonite_block",
+    "synapse:myelite_ore",
+    "synapse:raw_myelite_block",
+    "synapse:cortexite_ore",
+    "synapse:raw_cortexite_block"
   ]
 }

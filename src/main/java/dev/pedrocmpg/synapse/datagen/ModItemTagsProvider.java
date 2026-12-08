@@ -4,10 +4,12 @@ import java.util.concurrent.CompletableFuture;
 
 import dev.pedrocmpg.synapse.Synapse;
 import dev.pedrocmpg.synapse.registry.ModItems;
+import dev.pedrocmpg.synapse.worldgen.SynapseOre;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.ItemTagsProvider;
 import net.minecraft.data.tags.TagsProvider;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
@@ -21,5 +23,16 @@ public class ModItemTagsProvider extends ItemTagsProvider {
     @Override
     protected void addTags(HolderLookup.Provider provider) {
         tag(Tags.Items.TOOLS_WRENCH).add(ModItems.SYNAPTIC_WRENCH.get());
+        for (SynapseOre ore : SynapseOre.values()) {
+            tag(ore.rawTag()).add(ModItems.RAW_MATERIALS.get(ore).get());
+            tag(Tags.Items.RAW_MATERIALS).addTag(ore.rawTag());
+            copy(ore.oresBlockTag(), ore.oresItemTag());
+            copy(ore.storageBlockTag(), ore.storageItemTag());
+            tag(Tags.Items.ORES).addTag(ore.oresItemTag());
+            tag(Tags.Items.STORAGE_BLOCKS).addTag(ore.storageItemTag());
+            tag(Tags.Items.ORE_RATES_SINGULAR).add(ModItems.ORES.get(ore).get().asItem());
+            ore.host().groundTag().ifPresent(ground -> tag(ItemTags.create(ground.location()))
+                    .add(ModItems.ORES.get(ore).get().asItem()));
+        }
     }
 }

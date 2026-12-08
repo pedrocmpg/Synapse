@@ -27,6 +27,11 @@ public enum SynapseTier {
         return color;
     }
 
+    /** A cor opaca em 0xAARRGGBB, para modelos e GUI. */
+    public int argb() {
+        return 0xFF000000 | color;
+    }
+
     /** Aplica o multiplicador de capacidade, saturando em {@link Integer#MAX_VALUE}. */
     public int scaleCapacity(int base) {
         return scale(base);

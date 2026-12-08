@@ -1,0 +1,8 @@
+{
+  "values": [
+    "synapse:dendrite_ore",
+    "synapse:axonite_ore",
+    "synapse:myelite_ore",
+    "synapse:cortexite_ore"
+  ]
+}

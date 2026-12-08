@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_raw_axonite": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:raw_materials/axonite"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "synapse:raw_axonite_block"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_raw_axonite"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "synapse:raw_axonite_block"
+    ]
+  }
+}

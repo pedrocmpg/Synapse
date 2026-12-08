@@ -112,7 +112,7 @@ public class ConduitFaceScreen extends AbstractContainerScreen<ConduitFaceMenu> 
     }
 
     private int neon() {
-        return 0xFF000000 | menu.tier().color();
+        return menu.tier().argb();
     }
 
     /** Botão plano; o selecionado ganha contorno neon. */

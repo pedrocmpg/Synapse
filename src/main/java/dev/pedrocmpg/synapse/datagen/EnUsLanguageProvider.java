@@ -8,6 +8,7 @@ import dev.pedrocmpg.synapse.machine.base.MachineBlock;
 import dev.pedrocmpg.synapse.machine.base.MachineScreen;
 import dev.pedrocmpg.synapse.registry.ModBlocks;
 import dev.pedrocmpg.synapse.registry.ModItems;
+import dev.pedrocmpg.synapse.worldgen.SynapseOre;
 import net.minecraft.core.Direction;
 import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.common.data.LanguageProvider;
@@ -27,6 +28,11 @@ public class EnUsLanguageProvider extends LanguageProvider {
         add(MachineScreen.ENERGY_TOOLTIP_KEY, "%s / %s FE");
         add(MachineBlock.STORED_ENERGY_KEY, "Stored: %s FE");
         conduitGui();
+        for (SynapseOre ore : SynapseOre.values()) {
+            add(ModBlocks.ORES.get(ore).get(), ore.displayName() + " Ore");
+            add(ModItems.RAW_MATERIALS.get(ore).get(), "Raw " + ore.displayName());
+            add(ModBlocks.RAW_BLOCKS.get(ore).get(), "Block of Raw " + ore.displayName());
+        }
     }
 
     private void conduitGui() {

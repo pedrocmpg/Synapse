@@ -1,0 +1,18 @@
+{
+  "parent": "minecraft:item/generated",
+  "loader": "neoforge:item_layers",
+  "neoforge_data": {
+    "layers": {
+      "1": {
+        "block_light": 15,
+        "color": "ffec407a",
+        "sky_light": 15
+      }
+    }
+  },
+  "render_types": {},
+  "textures": {
+    "layer0": "synapse:item/raw_material_base",
+    "layer1": "synapse:item/raw_material_glow"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "synapse:block/raw_cortexite_block"
+    }
+  }
+}

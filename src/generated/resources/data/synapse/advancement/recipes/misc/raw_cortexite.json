@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_raw_cortexite_block": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:storage_blocks/raw_cortexite"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "synapse:raw_cortexite"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_raw_cortexite_block"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "synapse:raw_cortexite"
+    ]
+  }
+}

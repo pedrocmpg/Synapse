@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_raw_myelite": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:raw_materials/myelite"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "synapse:raw_myelite_block"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_raw_myelite"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "synapse:raw_myelite_block"
+    ]
+  }
+}

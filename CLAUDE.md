@@ -91,16 +91,19 @@ O que está aqui é decisão tomada, mas **só é implementado na etapa correspo
 - **Conduits de tiers diferentes (Etapa 5):** conduits do mesmo tipo e de tiers diferentes **não se conectam**; cada tier é uma rede própria. Um bundle tem só um tier por tipo: colocar outro tier substitui o atual e devolve o antigo ao jogador.
 
 ### Minérios e cristais
-- Um minério por tier, cada um num lugar mais difícil:
+- Um minério por tier, cada um num lugar mais difícil. Os nomes seguem o caminho de um sinal no neurônio: **dendrito → axônio → mielina → córtex**.
 
-| Tier | Onde |
-| --- | --- |
-| Sparking | Overworld, superfície e cavernas |
-| Pulsing | camada de deepslate |
-| Surging | Nether |
-| Cascading | End |
-| Tempest | futuro (mineradora específica, não implementar) |
+| Tier | Minério / bruto | Onde | Altura | Frequência | Picareta mínima |
+| --- | --- | --- | --- | --- | --- |
+| Sparking | Dendrite Ore / Raw Dendrite | Overworld, em pedra | Y 0 a 80 | comum (como cobre) | pedra |
+| Pulsing | Axonite Ore / Raw Axonite | Overworld, em deepslate | Y -64 a 0 | média (como ouro) | ferro |
+| Surging | Myelite Ore / Raw Myelite | Nether, em netherrack | toda | média-rara | diamante |
+| Cascading | Cortexite Ore / Raw Cortexite | End, só nas ilhas externas | toda | rara | netherite |
+| Tempest | futuro (mineradora específica, não implementar) | | | | |
 
+- Fonte única no código: `worldgen/SynapseOre`.
+- O minério dropa o bruto (com Fortune) e, com silk touch, o próprio minério.
+- O bruto **não tem receita de fundição**: só é usado energizado na Resonance Chamber (e nas receitas do tier zero). 9 brutos ↔ 1 bloco de bruto, que pede a mesma picareta do minério.
 - Cadeia de cada tier: minerar o minério → material bruto → energizar na Resonance Chamber → **cristal do tier**.
 - Os cristais são o material central das receitas de cada tier.
 - **Tier zero:** o material bruto do minério Sparking é o início da cadeia, usado para montar a primeira câmara.

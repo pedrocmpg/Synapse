@@ -1,6 +1,7 @@
 package dev.pedrocmpg.synapse.registry;
 
 import dev.pedrocmpg.synapse.Synapse;
+import dev.pedrocmpg.synapse.worldgen.SynapseOre;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -19,6 +20,11 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.SIMPLE_GENERATOR.get());
                         output.accept(ModItems.SPARKING_ENERGY_AXON.get());
                         output.accept(ModItems.SYNAPTIC_WRENCH.get());
+                        for (SynapseOre ore : SynapseOre.values()) {
+                            output.accept(ModItems.ORES.get(ore).get());
+                            output.accept(ModItems.RAW_MATERIALS.get(ore).get());
+                            output.accept(ModItems.RAW_BLOCKS.get(ore).get());
+                        }
                     })
                     .build());
 

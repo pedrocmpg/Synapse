@@ -5,6 +5,8 @@ import java.util.stream.Collectors;
 
 import dev.pedrocmpg.synapse.registry.ModBlocks;
 import dev.pedrocmpg.synapse.registry.ModDataComponents;
+import dev.pedrocmpg.synapse.registry.ModItems;
+import dev.pedrocmpg.synapse.worldgen.SynapseOre;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.loot.BlockLootSubProvider;
@@ -20,6 +22,12 @@ public class ModBlockLootTables extends BlockLootSubProvider {
     @Override
     protected void generate() {
         machine(ModBlocks.SIMPLE_GENERATOR.get());
+        for (SynapseOre ore : SynapseOre.values()) {
+            // Silk touch devolve o minério; sem ele, o material bruto, com Fortune.
+            Block block = ModBlocks.ORES.get(ore).get();
+            add(block, createOreDrop(block, ModItems.RAW_MATERIALS.get(ore).get()));
+            dropSelf(ModBlocks.RAW_BLOCKS.get(ore).get());
+        }
     }
 
     /** Máquina sem tier: dropa a si mesma e só mantém a energia com silk touch. */

@@ -3,10 +3,12 @@ package dev.pedrocmpg.synapse.datagen;
 import dev.pedrocmpg.synapse.Synapse;
 import dev.pedrocmpg.synapse.conduit.ConduitItem;
 import dev.pedrocmpg.synapse.registry.ModItems;
+import dev.pedrocmpg.synapse.worldgen.SynapseOre;
 import net.minecraft.core.Direction;
 import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.client.model.generators.ItemModelBuilder;
 import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
+import net.neoforged.neoforge.client.model.generators.loaders.ItemLayerModelBuilder;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.registries.DeferredItem;
 
@@ -19,13 +21,28 @@ public class ModItemModelProvider extends ItemModelProvider {
     protected void registerModels() {
         withExistingParent("simple_generator", modLoc("block/simple_generator"));
         conduit(ModItems.SPARKING_ENERGY_AXON);
+        for (SynapseOre ore : SynapseOre.values()) {
+            withExistingParent(ore.oreId(), modLoc("block/" + ore.oreId()));
+            withExistingParent(ore.rawBlockId(), modLoc("block/" + ore.rawBlockId()));
+            rawMaterial(ore);
+        }
         String wrench = ModItems.SYNAPTIC_WRENCH.getId().getPath();
         withExistingParent(wrench, mcLoc("item/handheld")).texture("layer0", modLoc("item/" + wrench));
     }
 
+    /** Torrão grafite com os veios emissivos na cor do tier. */
+    private void rawMaterial(SynapseOre ore) {
+        withExistingParent(ore.rawId(), mcLoc("item/generated"))
+                .texture("layer0", modLoc("item/raw_material_base"))
+                .texture("layer1", modLoc("item/raw_material_glow"))
+                .customLoader(ItemLayerModelBuilder::begin)
+                .color(ore.tier().argb(), 1)
+                .emissive(15, 15, 1);
+    }
+
     /** Um pedaço reto do conduit: tubo grafite com a linha neon emissiva na cor do tier. */
     private void conduit(DeferredItem<ConduitItem> item) {
-        int color = 0xFF000000 | item.get().tier().color();
+        int color = item.get().tier().argb();
         ItemModelBuilder model = withExistingParent(item.getId().getPath(), mcLoc("block/block"))
                 .texture("casing", modLoc("block/conduit_casing"))
                 .texture("neon", modLoc("block/conduit_neon"))

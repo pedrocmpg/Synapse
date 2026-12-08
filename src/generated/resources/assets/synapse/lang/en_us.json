@@ -1,5 +1,7 @@
 {
   "block.synapse.basic_generator": "Simple Generator",
+  "block.synapse.conduit_bundle": "Conduit Bundle",
   "gui.synapse.energy": "%s / %s FE",
+  "item.synapse.sparking_energy_axon": "Sparking Energy Axon",
   "itemGroup.synapse": "Synapse"
 }

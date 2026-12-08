@@ -1,5 +1,6 @@
 {
   "values": [
-    "synapse:basic_generator"
+    "synapse:basic_generator",
+    "synapse:conduit_bundle"
   ]
 }

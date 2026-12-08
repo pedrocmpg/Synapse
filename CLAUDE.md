@@ -139,7 +139,7 @@ O que está aqui é decisão tomada, mas **só é implementado na etapa correspo
 - Toda string visível ao jogador vai pro lang via datagen. **Só `en_us`**; não criar outros idiomas por enquanto.
 - Assets (texturas) em `src/main/resources/assets/synapse/textures/`. Se faltar textura, use placeholder simples e anote no TODO, sem bloquear a tarefa.
 - Commits pequenos e por feature, mensagem no formato `feat: ...`, `fix: ...`, `refactor: ...`.
-- **Versão** (`mod_version` em `gradle.properties`): `0.1.0` com as Etapas 0 e 1; sobe o **minor** a cada etapa concluída.
+- **Versão** (`mod_version` em `gradle.properties`): `0.1.0` com as Etapas 0 e 1; sobe o **minor** a cada etapa concluída. A Etapa 2 conta como uma só: sobe para `0.2.0` ao concluir a **2c**, não a cada subetapa.
 - Fim de linha controlado pelo `.gitattributes`: LF em tudo (inclusive `gradlew`), CRLF em `*.bat`/`*.cmd`.
 
 ## Fluxo de trabalho
@@ -188,7 +188,7 @@ Java 21 obrigatório. Se o `java` do PATH não for o 21, definir `JAVA_HOME` (ex
 - [ ] **Etapa 2c:** GUI de configuração por face
 - [ ] **Etapa 3:** sistema de tiers completo (cores, multiplicadores) + minérios Sparking, Pulsing, Surging e Cascading (worldgen + tags `c:`)
 - [ ] **Etapa 4:** **Resonance Chamber** + cristais
-- [ ] **Etapa 5:** aplicar tiers ao gerador e aos conduits (inclui o Epiphanic) e completar a regra de drop (cristal do tier)
+- [ ] **Etapa 5:** geradores novos por tier (nomes originais, a decidir comigo; o Simple Generator continua **sem tier**, é o gerador inicial), aplicar tiers aos conduits (inclui o Epiphanic) e completar a regra de drop (cristal do tier)
 - [ ] **Etapa 6:** **item conduit**
 - [ ] **Etapa 7:** configuração de lados e redstone control das máquinas (reaproveita a GUI por face da 2c)
 - [ ] **Etapa 8:** máquinas de processamento (lista e nomes a decidir junto)

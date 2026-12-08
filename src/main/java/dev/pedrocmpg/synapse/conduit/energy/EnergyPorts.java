@@ -39,12 +39,16 @@ public final class EnergyPorts {
         return inputs[side.ordinal()];
     }
 
-    /** A energia do vizinho naquela direção, ou {@code null}. */
+    /**
+     * A energia do vizinho naquela direção, ou {@code null}. Depois desta consulta, uma mudança no
+     * vizinho avisa o {@link ConduitNetworkManager}.
+     */
     IEnergyStorage neighbour(ServerLevel level, Direction direction) {
         int index = direction.ordinal();
         if (neighbours[index] == null) {
             neighbours[index] = BlockCapabilityCache.create(Capabilities.EnergyStorage.BLOCK, level,
-                    bundle.getBlockPos().relative(direction), direction.getOpposite());
+                    bundle.getBlockPos().relative(direction), direction.getOpposite(), () -> !bundle.isRemoved(),
+                    () -> ConduitNetworkManager.get(level).neighbourChanged(ConduitKind.ENERGY, bundle.getBlockPos()));
         }
         return neighbours[index].getCapability();
     }

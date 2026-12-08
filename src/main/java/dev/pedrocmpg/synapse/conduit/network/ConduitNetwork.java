@@ -25,4 +25,7 @@ public class ConduitNetwork {
     public Set<BlockPos> members() {
         return members;
     }
+
+    /** Algo mudou ao redor de um membro: descartar o que foi calculado a partir dos vizinhos. */
+    public void neighboursChanged() {}
 }

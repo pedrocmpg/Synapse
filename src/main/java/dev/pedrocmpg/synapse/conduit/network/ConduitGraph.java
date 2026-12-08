@@ -43,6 +43,11 @@ public class ConduitGraph {
         return networks.get(pos);
     }
 
+    /** Como {@link #networkAt}, mas sem recalcular: uma rede desatualizada ainda vai ser substituída. */
+    ConduitNetwork cachedNetworkAt(BlockPos pos) {
+        return networks.get(pos);
+    }
+
     private void rebuild() {
         networks.clear();
         Set<BlockPos> visited = new HashSet<>();

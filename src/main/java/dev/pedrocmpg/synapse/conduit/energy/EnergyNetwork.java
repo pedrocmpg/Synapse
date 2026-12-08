@@ -1,6 +1,7 @@
 package dev.pedrocmpg.synapse.conduit.energy;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
@@ -15,6 +16,7 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
 /** Rede de energia: divide igualmente o que entra entre os vizinhos que aceitam FE. */
 public class EnergyNetwork extends ConduitNetwork {
     private boolean distributing;
+    private List<Connection> connections;
 
     public EnergyNetwork(ServerLevel level, Set<BlockPos> members) {
         super(level, members);
@@ -56,31 +58,68 @@ public class EnergyNetwork extends ConduitNetwork {
         }
     }
 
-    private List<Consumer> findConsumers(BlockPos source, int amount) {
-        List<Consumer> consumers = new ArrayList<>();
+    /**
+     * As conexões da rede com blocos que têm energia. A lista é guardada e só é refeita quando um vizinho
+     * muda; mudanças nos próprios bundles já criam uma rede nova.
+     */
+    public List<Connection> connections() {
+        if (connections != null) {
+            return connections;
+        }
+        List<Connection> found = new ArrayList<>();
+        boolean complete = true;
         for (BlockPos member : members()) {
             if (!level().isLoaded(member)
                     || !(level().getBlockEntity(member) instanceof ConduitBundleBlockEntity bundle)) {
+                complete = false;
                 continue;
             }
-            EnergyPorts ports = bundle.energyPorts();
             for (Direction direction : Direction.values()) {
-                BlockPos neighbour = member.relative(direction);
-                if (members().contains(neighbour) || neighbour.equals(source)) {
-                    continue;
-                }
-                IEnergyStorage target = ports.neighbour(level(), direction);
-                if (target == null || !target.canReceive()) {
-                    continue;
-                }
-                int offer = Math.min(amount, ports.outputLeft(direction));
-                int demand = offer > 0 ? target.receiveEnergy(offer, true) : 0;
-                if (demand > 0) {
-                    consumers.add(new Consumer(ports, direction, target, demand));
+                if (!members().contains(member.relative(direction))
+                        && bundle.energyPorts().neighbour(level(), direction) != null) {
+                    found.add(new Connection(bundle, direction));
                 }
             }
         }
+        List<Connection> result = Collections.unmodifiableList(found);
+        // Com algum membro ainda indisponível, tenta de novo na próxima vez.
+        if (complete) {
+            connections = result;
+        }
+        return result;
+    }
+
+    @Override
+    public void neighboursChanged() {
+        connections = null;
+    }
+
+    private List<Consumer> findConsumers(BlockPos source, int amount) {
+        List<Consumer> consumers = new ArrayList<>();
+        for (Connection connection : connections()) {
+            if (connection.target().equals(source)) {
+                continue;
+            }
+            EnergyPorts ports = connection.bundle().energyPorts();
+            Direction direction = connection.direction();
+            IEnergyStorage target = ports.neighbour(level(), direction);
+            if (target == null || !target.canReceive()) {
+                continue;
+            }
+            int offer = Math.min(amount, ports.outputLeft(direction));
+            int demand = offer > 0 ? target.receiveEnergy(offer, true) : 0;
+            if (demand > 0) {
+                consumers.add(new Consumer(ports, direction, target, demand));
+            }
+        }
         return consumers;
+    }
+
+    /** Um vizinho com energia: o bundle e a face dele que o toca. */
+    public record Connection(ConduitBundleBlockEntity bundle, Direction direction) {
+        public BlockPos target() {
+            return bundle.getBlockPos().relative(direction);
+        }
     }
 
     private record Consumer(EnergyPorts ports, Direction direction, IEnergyStorage target, int demand) {}

@@ -33,6 +33,17 @@ public class ConduitNetworkManager {
         graphs.get(kind).remove(pos);
     }
 
+    /**
+     * A capability de um vizinho do bundle em {@code pos} mudou (bloco colocado ou quebrado, chunk
+     * carregado ou descarregado). Chamado pelos listeners das capabilities, que não podem acessar o mundo.
+     */
+    public void neighbourChanged(ConduitKind kind, BlockPos pos) {
+        ConduitNetwork network = graphs.get(kind).cachedNetworkAt(pos);
+        if (network != null) {
+            network.neighboursChanged();
+        }
+    }
+
     public ConduitNetwork networkAt(ConduitKind kind, BlockPos pos) {
         return graphs.get(kind).networkAt(pos);
     }

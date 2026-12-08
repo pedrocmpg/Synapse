@@ -1,8 +1,12 @@
 package dev.pedrocmpg.synapse.gametest;
 
+import java.util.List;
+
 import dev.pedrocmpg.synapse.Synapse;
 import dev.pedrocmpg.synapse.conduit.ConduitKind;
 import dev.pedrocmpg.synapse.conduit.bundle.ConduitBundleBlockEntity;
+import dev.pedrocmpg.synapse.conduit.energy.EnergyNetwork;
+import dev.pedrocmpg.synapse.conduit.network.ConduitNetworkManager;
 import dev.pedrocmpg.synapse.machine.generator.SimpleGeneratorBlockEntity;
 import dev.pedrocmpg.synapse.registry.ModBlocks;
 import dev.pedrocmpg.synapse.registry.ModItems;
@@ -172,6 +176,50 @@ public class EnergyConduitGameTests {
                     "water washed the bundle away");
             helper.succeed();
         });
+    }
+
+    /** A rede guarda a lista de conexões e só a refaz quando um vizinho ou um bundle muda. */
+    @GameTest(template = TEMPLATE, timeoutTicks = 200)
+    public static void connectionListIsCachedUntilSomethingChanges(GameTestHelper helper) {
+        BlockPos axon = new BlockPos(2, 1, 2);
+        placeAxon(helper, axon);
+        placeAxon(helper, axon.east());
+        BlockPos cube = axon.above();
+
+        List<?>[] seen = new List<?>[1];
+        helper.runAtTickTime(5, () -> {
+            seen[0] = connections(helper, axon);
+            helper.assertTrue(seen[0].isEmpty(), "connections without neighbours: " + seen[0]);
+        });
+        helper.runAtTickTime(10, () -> {
+            helper.assertTrue(connections(helper, axon) == seen[0], "list rebuilt without any change");
+            placeMekanism(helper, cube, "basic_energy_cube");
+        });
+        helper.runAtTickTime(15, () -> {
+            seen[0] = connections(helper, axon);
+            helper.assertTrue(seen[0].size() == 1, "new neighbour not listed: " + seen[0]);
+        });
+        helper.runAtTickTime(20, () -> {
+            helper.assertTrue(connections(helper, axon) == seen[0], "list rebuilt without any change");
+            helper.setBlock(cube, Blocks.AIR);
+        });
+        helper.runAtTickTime(25, () -> {
+            helper.assertTrue(connections(helper, axon).isEmpty(), "removed neighbour still listed");
+            placeMekanism(helper, axon.east().above(), "basic_energy_cube");
+        });
+        helper.runAtTickTime(30, () -> {
+            helper.assertTrue(connections(helper, axon).size() == 1, "neighbour of the other bundle not listed");
+            helper.setBlock(axon.east(), Blocks.AIR);
+        });
+        helper.runAtTickTime(35, () -> {
+            helper.assertTrue(connections(helper, axon).isEmpty(), "broken bundle still listed");
+            helper.succeed();
+        });
+    }
+
+    private static List<EnergyNetwork.Connection> connections(GameTestHelper helper, BlockPos pos) {
+        return ((EnergyNetwork) ConduitNetworkManager.get(helper.getLevel())
+                .networkAt(ConduitKind.ENERGY, helper.absolutePos(pos))).connections();
     }
 
     private static void placeAxon(GameTestHelper helper, BlockPos pos) {

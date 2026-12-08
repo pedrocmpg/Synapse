@@ -4,6 +4,7 @@
 - A GUI (`MachineScreen` e `SimpleGeneratorScreen`) é desenhada com retângulos, sem textura. Trocar por textura de GUI quando houver arte.
 - Simple Generator: ainda sem o visual neon. Quando tiver, o estado pausado (buffer cheio) usa neon mais fraco.
 - Texturas `block/conduit_casing`, `block/conduit_neon` e `item/synaptic_wrench` são provisórias, geradas por código. O bundle e o item do axon não têm detalhes de conector nas pontas.
-- Synaptic Wrench sem receita (só criativo).
+- Synaptic Wrench e Sparking Energy Axon sem receita (só criativo) até a Etapa 3.
+- Antes da Etapa 6: o `ConduitGraph` recalcula todas as redes da dimensão a cada conduit colocado ou quebrado; deve recalcular só a rede afetada.
 - Antes do segundo tipo de conduit (Etapa 6): a wrench hoje retira o bundle inteiro e precisa passar a retirar só o conduit clicado; o desenho do núcleo no `ConduitBundleModel` é o de energia; e o deslocamento dentro do bundle depende de quantos conduits há, então bundles vizinhos com conteúdos diferentes não alinham os braços.
 - Drop provisório: quebrar um conduit sem silk touch devolve o próprio conduit, até existirem os cristais.

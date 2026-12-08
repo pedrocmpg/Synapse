@@ -10,7 +10,7 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
 /**
  * Empurra energia de um {@link IEnergyStorage} para os 6 vizinhos de uma posição.
  * Cada vizinho tem um {@link BlockCapabilityCache}, que evita consultar a capability a cada tick e é
- * invalidado sozinho quando o bloco vizinho muda. A mesma classe serve de base para o cabo (Etapa 2).
+ * invalidado sozinho quando o bloco vizinho muda.
  * Só existe no servidor.
  */
 public final class EnergyTransfer {

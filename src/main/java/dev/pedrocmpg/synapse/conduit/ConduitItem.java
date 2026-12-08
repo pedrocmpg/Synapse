@@ -3,6 +3,7 @@ package dev.pedrocmpg.synapse.conduit;
 import java.util.Map;
 
 import dev.pedrocmpg.synapse.conduit.bundle.ConduitBundleBlockEntity;
+import dev.pedrocmpg.synapse.registry.ModDataComponents;
 import dev.pedrocmpg.synapse.tier.SynapseTier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundSource;
@@ -58,7 +59,7 @@ public class ConduitItem extends BlockItem {
             return InteractionResult.PASS;
         }
         if (!level.isClientSide) {
-            bundle.add(this);
+            bundle.add(this, sides(stack));
         }
         SoundType sound = level.getBlockState(pos).getSoundType(level, pos, player);
         level.playSound(player, pos, sound.getPlaceSound(), SoundSource.BLOCKS,
@@ -67,12 +68,16 @@ public class ConduitItem extends BlockItem {
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
+    private static SideConfig sides(ItemStack stack) {
+        return stack.getOrDefault(ModDataComponents.SIDE_CONFIG.get(), SideConfig.DEFAULT);
+    }
+
     /** Chamado logo depois de o bundle novo ser colocado. */
     @Override
     protected boolean updateCustomBlockEntityTag(BlockPos pos, Level level, Player player, ItemStack stack,
             BlockState state) {
         if (level.getBlockEntity(pos) instanceof ConduitBundleBlockEntity bundle && bundle.canAdd(this)) {
-            bundle.add(this);
+            bundle.add(this, sides(stack));
             return true;
         }
         return false;

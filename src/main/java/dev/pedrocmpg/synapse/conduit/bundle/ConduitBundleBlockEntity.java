@@ -5,20 +5,27 @@ import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
+import dev.pedrocmpg.synapse.Synapse;
 import dev.pedrocmpg.synapse.conduit.ConduitItem;
 import dev.pedrocmpg.synapse.conduit.ConduitKind;
+import dev.pedrocmpg.synapse.conduit.FaceConfig;
+import dev.pedrocmpg.synapse.conduit.FaceMode;
+import dev.pedrocmpg.synapse.conduit.SideConfig;
 import dev.pedrocmpg.synapse.conduit.energy.EnergyPorts;
 import dev.pedrocmpg.synapse.conduit.network.ConduitNetworkManager;
 import dev.pedrocmpg.synapse.config.SynapseConfig;
 import dev.pedrocmpg.synapse.item.WrenchRemovable;
 import dev.pedrocmpg.synapse.registry.ModBlockEntities;
+import dev.pedrocmpg.synapse.registry.ModDataComponents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.Packet;
@@ -30,6 +37,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import net.neoforged.neoforge.client.model.data.ModelProperty;
 import net.neoforged.neoforge.energy.IEnergyStorage;
@@ -43,10 +52,12 @@ public class ConduitBundleBlockEntity extends BlockEntity implements WrenchRemov
     public static final ModelProperty<BundleLayout> LAYOUT = new ModelProperty<>();
     private static final String CONDUITS_TAG = "conduits";
     private static final String CONNECTIONS_TAG = "connections";
+    private static final String SIDES_TAG = "sides";
 
     private final Map<ConduitKind, ConduitItem> conduits = new EnumMap<>(ConduitKind.class);
     private final EnergyPorts energyPorts = new EnergyPorts(this);
     private final Map<ConduitKind, Integer> connections = new EnumMap<>(ConduitKind.class);
+    private final Map<ConduitKind, SideConfig> sides = new EnumMap<>(ConduitKind.class);
     private BundleLayout layout;
 
     public ConduitBundleBlockEntity(BlockPos pos, BlockState state) {
@@ -58,17 +69,82 @@ public class ConduitBundleBlockEntity extends BlockEntity implements WrenchRemov
     }
 
     public void add(ConduitItem conduit) {
+        add(conduit, SideConfig.DEFAULT);
+    }
+
+    /** @param config configuração das faces que o item trazia */
+    public void add(ConduitItem conduit, SideConfig config) {
         conduits.put(conduit.kind(), conduit);
+        sides.put(conduit.kind(), config);
+        changed(conduit.kind());
+    }
+
+    public FaceConfig face(ConduitKind kind, Direction side) {
+        return sides.getOrDefault(kind, SideConfig.DEFAULT).face(side);
+    }
+
+    /** Muda uma face só deste bundle. Para ligar ou desligar dois conduits, use {@link #setConnected}. */
+    public void setFace(ConduitKind kind, Direction side, FaceConfig config) {
+        sides.put(kind, sides.getOrDefault(kind, SideConfig.DEFAULT).with(side, config));
+        changed(kind);
+    }
+
+    /** Se a face leva a outro bundle com um conduit do mesmo tipo. */
+    public boolean isLink(ConduitKind kind, Direction side) {
+        return linked(kind, side) != null;
+    }
+
+    /** Se nada nesta conexão (daqui ou do outro conduit) está desabilitado. */
+    public boolean isConnected(ConduitKind kind, Direction side) {
+        ConduitBundleBlockEntity other = linked(kind, side);
+        return !face(kind, side).disabled() && (other == null || !other.face(kind, side.getOpposite()).disabled());
+    }
+
+    /** Liga ou desliga a conexão. Entre dois conduits, os dois lados mudam juntos. */
+    public void setConnected(ConduitKind kind, Direction side, boolean connected) {
+        setEnabled(kind, side, connected);
+        ConduitBundleBlockEntity other = linked(kind, side);
+        if (other != null) {
+            other.setEnabled(kind, side.getOpposite(), connected);
+        }
+    }
+
+    // Reabilitar volta ao automático; um modo escolhido que já estava ativo fica como está.
+    private void setEnabled(ConduitKind kind, Direction side, boolean enabled) {
+        FaceConfig face = face(kind, side);
+        if (face.disabled() == enabled) {
+            setFace(kind, side, face.withMode(enabled ? Optional.empty() : Optional.of(FaceMode.DISABLED)));
+        }
+    }
+
+    private ConduitBundleBlockEntity linked(ConduitKind kind, Direction side) {
+        return level != null
+                && level.getBlockEntity(worldPosition.relative(side)) instanceof ConduitBundleBlockEntity other
+                && other.conduits.containsKey(kind) ? other : null;
+    }
+
+    private void changed(ConduitKind kind) {
         layout = null;
         setChanged();
         if (level instanceof ServerLevel serverLevel) {
             ConduitNetworkManager manager = ConduitNetworkManager.get(serverLevel);
-            manager.add(conduit.kind(), worldPosition);
+            register(manager, kind);
             manager.queueRefresh(worldPosition);
-            // As capabilities do bundle mudaram: caches dos vizinhos precisam consultar de novo.
+            // As capabilities do bundle podem ter mudado: caches dos vizinhos precisam consultar de novo.
             invalidateCapabilities();
             serverLevel.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
         }
+    }
+
+    private void register(ConduitNetworkManager manager, ConduitKind kind) {
+        manager.add(kind, worldPosition, sides.getOrDefault(kind, SideConfig.DEFAULT).disabledMask());
+    }
+
+    /** O modo que a face tem de fato, com o automático já resolvido. */
+    public FaceMode effectiveMode(ServerLevel serverLevel, ConduitKind kind, Direction side) {
+        return switch (kind) {
+            case ENERGY -> energyPorts.mode(serverLevel, side);
+        };
     }
 
     /** O conduit deste tipo, ou {@code null}. */
@@ -86,7 +162,8 @@ public class ConduitBundleBlockEntity extends BlockEntity implements WrenchRemov
 
     /** Capability de energia da face {@code side}; só existe se houver um conduit de energia. */
     public IEnergyStorage energyCapability(Direction side) {
-        return side != null && conduits.containsKey(ConduitKind.ENERGY) ? energyPorts.input(side) : null;
+        return side != null && conduits.containsKey(ConduitKind.ENERGY) && !face(ConduitKind.ENERGY, side).disabled()
+                ? energyPorts.input(side) : null;
     }
 
     /** O que o bundle mostra, usado pelo modelo e pela caixa de seleção. */
@@ -120,9 +197,35 @@ public class ConduitBundleBlockEntity extends BlockEntity implements WrenchRemov
         }
     }
 
+    /** O conduit e a face apontados por um clique, se ele acertou algum. */
+    public Optional<BundleLayout.Target> targetAt(BlockHitResult hit) {
+        Vec3 local = hit.getLocation().subtract(Vec3.atLowerCornerOf(worldPosition)).scale(16);
+        return layout().targetAt(local, hit.getDirection());
+    }
+
     @Override
     public List<ItemStack> wrenchItems() {
-        return conduits.values().stream().map(ItemStack::new).toList();
+        return conduitItems(true);
+    }
+
+    /** @param keepConfig se os itens levam a configuração das faces (wrench e silk touch) */
+    public List<ItemStack> conduitItems(boolean keepConfig) {
+        return conduits.entrySet().stream().map(entry -> {
+            ItemStack stack = new ItemStack(entry.getValue());
+            SideConfig config = sides.getOrDefault(entry.getKey(), SideConfig.DEFAULT);
+            if (keepConfig && !config.isDefault()) {
+                stack.set(ModDataComponents.SIDE_CONFIG.get(), config);
+            }
+            return stack;
+        }).toList();
+    }
+
+    // A configuração do item é aplicada pelo ConduitItem. Ler aqui evita que o vanilla guarde uma segunda
+    // cópia do componente no block entity.
+    @Override
+    protected void applyImplicitComponents(DataComponentInput input) {
+        super.applyImplicitComponents(input);
+        input.get(ModDataComponents.SIDE_CONFIG.get());
     }
 
     @Override
@@ -130,7 +233,7 @@ public class ConduitBundleBlockEntity extends BlockEntity implements WrenchRemov
         super.onLoad();
         if (level instanceof ServerLevel serverLevel) {
             ConduitNetworkManager manager = ConduitNetworkManager.get(serverLevel);
-            conduits.keySet().forEach(kind -> manager.add(kind, worldPosition));
+            conduits.keySet().forEach(kind -> register(manager, kind));
             manager.queueRefresh(worldPosition);
         }
     }
@@ -152,6 +255,10 @@ public class ConduitBundleBlockEntity extends BlockEntity implements WrenchRemov
         conduits.values().forEach(conduit ->
                 list.add(StringTag.valueOf(BuiltInRegistries.ITEM.getKey(conduit).toString())));
         tag.put(CONDUITS_TAG, list);
+        CompoundTag sidesTag = new CompoundTag();
+        sides.forEach((kind, config) -> sidesTag.put(kind.name(),
+                SideConfig.CODEC.encodeStart(NbtOps.INSTANCE, config).getOrThrow()));
+        tag.put(SIDES_TAG, sidesTag);
     }
 
     @Override
@@ -162,6 +269,15 @@ public class ConduitBundleBlockEntity extends BlockEntity implements WrenchRemov
             ResourceLocation id = ResourceLocation.tryParse(entry.getAsString());
             if (id != null && BuiltInRegistries.ITEM.get(id) instanceof ConduitItem conduit) {
                 conduits.put(conduit.kind(), conduit);
+            }
+        }
+        sides.clear();
+        CompoundTag sidesTag = tag.getCompound(SIDES_TAG);
+        for (ConduitKind kind : conduits.keySet()) {
+            if (sidesTag.contains(kind.name())) {
+                SideConfig.CODEC.parse(NbtOps.INSTANCE, sidesTag.get(kind.name()))
+                        .resultOrPartial(Synapse.LOGGER::error)
+                        .ifPresent(config -> sides.put(kind, config));
             }
         }
         CompoundTag masks = tag.getCompound(CONNECTIONS_TAG);

@@ -134,6 +134,11 @@ O que está aqui é decisão tomada, mas **só é implementado na etapa correspo
 - Cada tipo forma uma **rede em grafo**, sobre uma infraestrutura genérica reutilizável (`ConduitNetwork`/`ConduitGraph`): recálculo ao colocar/quebrar, save/load e cache das capabilities dos vizinhos com `BlockCapabilityCache`.
 - **Energy axon só recebe energia:** não puxa sozinho. Puxar de faces específicas vem com o modo input da 2c.
 - Por face: conectar/desconectar com a Synaptic Wrench; modo input/output/ambos/desabilitado; canais por cor; GUI de configuração.
+  - Mão vazia + clique direito abre a GUI da face. Um braço vale pela face dele; o centro, pela face clicada.
+  - Wrench sem shift desliga a conexão ou a religa no automático; entre dois conduits, os dois lados mudam juntos.
+  - **Automático** (padrão): puxa de quem não pode receber (input) e entrega a quem pode, inclusive baterias (output). O que o vizinho empurrar é sempre aceito; só um modo escolhido na GUI recusa. O Mekanism diz poder receber em todas as faces, então os blocos dele ficam como output.
+  - **Ambos:** o que entra por uma face "ambos" não sai por outra face "ambos".
+  - Canais: as 16 cores de corante, padrão branco. A configuração usa as direções do mundo e vai no item (wrench e silk touch).
 - Renderização dinâmica com modelo baked + `ModelData` (cada tipo com offset no bundle, conexões por face). Guia principal: Ender IO 1.21.1 em `referencias/`.
 - **Gás:** o NeoForge não tem capability de gás. Criar uma `BlockCapability` própria do Synapse, sem depender do Mekanism. Compatibilidade com químicos do Mekanism só no futuro e só quando eu pedir.
 

@@ -2,11 +2,13 @@ package dev.pedrocmpg.synapse.conduit.bundle;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 import dev.pedrocmpg.synapse.conduit.ConduitItem;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -27,7 +29,16 @@ public record BundleLayout(List<Segment> segments) {
         }
     }
 
+    /** Um conduit do bundle e uma face dele. */
+    public record Target(ConduitItem conduit, Direction side) {}
+
     public record Box(float minX, float minY, float minZ, float maxX, float maxY, float maxZ) {
+        boolean contains(Vec3 point) {
+            double margin = 0.01;
+            return point.x >= minX - margin && point.x <= maxX + margin && point.y >= minY - margin
+                    && point.y <= maxY + margin && point.z >= minZ - margin && point.z <= maxZ + margin;
+        }
+
         VoxelShape shape() {
             return Block.box(minX, minY, minZ, maxX, maxY, maxZ);
         }
@@ -51,6 +62,28 @@ public record BundleLayout(List<Segment> segments) {
             case WEST -> new Box(0, core.minY, core.minZ, core.minX, core.maxY, core.maxZ);
             case EAST -> new Box(core.maxX, core.minY, core.minZ, 16, core.maxY, core.maxZ);
         };
+    }
+
+    /**
+     * O que um clique acertou: um braço vale pela face para onde ele vai; o centro, pela face clicada (é assim
+     * que se configura uma face sem braço).
+     *
+     * @param point posição do clique dentro do bloco, em pixels
+     */
+    public Optional<Target> targetAt(Vec3 point, Direction clickedFace) {
+        for (int i = 0; i < segments.size(); i++) {
+            for (Direction direction : Direction.values()) {
+                if (segments.get(i).connects(direction) && arm(i, direction).contains(point)) {
+                    return Optional.of(new Target(segments.get(i).conduit(), direction));
+                }
+            }
+        }
+        for (int i = 0; i < segments.size(); i++) {
+            if (core(i).contains(point)) {
+                return Optional.of(new Target(segments.get(i).conduit(), clickedFace));
+            }
+        }
+        return Optional.empty();
     }
 
     public VoxelShape shape() {

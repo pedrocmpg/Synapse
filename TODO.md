@@ -7,4 +7,5 @@
 - Synaptic Wrench e Sparking Energy Axon sem receita (só criativo) até a Etapa 3.
 - Antes da Etapa 6: o `ConduitGraph` recalcula todas as redes da dimensão a cada conduit colocado ou quebrado; deve recalcular só a rede afetada.
 - Antes do segundo tipo de conduit (Etapa 6): a wrench hoje retira o bundle inteiro e precisa passar a retirar só o conduit clicado; o desenho do núcleo no `ConduitBundleModel` é o de energia; e o deslocamento dentro do bundle depende de quantos conduits há, então bundles vizinhos com conteúdos diferentes não alinham os braços.
+- O bundle não mostra no mundo o modo nem o canal de cada face; só a GUI.
 - Drop provisório: quebrar um conduit sem silk touch devolve o próprio conduit, até existirem os cristais.

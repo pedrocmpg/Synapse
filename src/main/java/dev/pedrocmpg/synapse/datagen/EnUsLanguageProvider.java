@@ -1,10 +1,14 @@
 package dev.pedrocmpg.synapse.datagen;
 
 import dev.pedrocmpg.synapse.Synapse;
+import dev.pedrocmpg.synapse.client.ConduitFaceScreen;
+import dev.pedrocmpg.synapse.conduit.FaceMode;
+import dev.pedrocmpg.synapse.conduit.gui.ConduitFaceMenu;
 import dev.pedrocmpg.synapse.machine.base.MachineBlock;
 import dev.pedrocmpg.synapse.machine.base.MachineScreen;
 import dev.pedrocmpg.synapse.registry.ModBlocks;
 import dev.pedrocmpg.synapse.registry.ModItems;
+import net.minecraft.core.Direction;
 import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.common.data.LanguageProvider;
 
@@ -22,5 +26,23 @@ public class EnUsLanguageProvider extends LanguageProvider {
         add(ModItems.SYNAPTIC_WRENCH.get(), "Synaptic Wrench");
         add(MachineScreen.ENERGY_TOOLTIP_KEY, "%s / %s FE");
         add(MachineBlock.STORED_ENERGY_KEY, "Stored: %s FE");
+        conduitGui();
+    }
+
+    private void conduitGui() {
+        add(ConduitFaceMenu.TITLE_KEY, "%s: %s");
+        add(ConduitFaceScreen.MODE_KEY, "Mode");
+        add(ConduitFaceScreen.AUTOMATIC_MODE_KEY, "Mode (automatic)");
+        add(ConduitFaceScreen.modeKey(FaceMode.INPUT), "Input");
+        add(ConduitFaceScreen.modeKey(FaceMode.OUTPUT), "Output");
+        add(ConduitFaceScreen.modeKey(FaceMode.BOTH), "Both");
+        add(ConduitFaceScreen.modeKey(FaceMode.DISABLED), "Off");
+        add(ConduitFaceScreen.CHANNEL_KEY, "Channel: %s");
+        add(ConduitFaceScreen.CONNECTED_KEY, "Connected");
+        add(ConduitFaceScreen.LINK_KEY, "Linked to another conduit");
+        for (Direction side : Direction.values()) {
+            String name = side.getSerializedName();
+            add(ConduitFaceMenu.directionKey(side), Character.toUpperCase(name.charAt(0)) + name.substring(1));
+        }
     }
 }

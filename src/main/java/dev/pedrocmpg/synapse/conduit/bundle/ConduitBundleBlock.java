@@ -1,13 +1,21 @@
 package dev.pedrocmpg.synapse.conduit.bundle;
 
+import dev.pedrocmpg.synapse.conduit.gui.ConduitFaceMenu;
+
 import java.util.List;
+import java.util.Optional;
 
 import com.mojang.serialization.MapCodec;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
@@ -16,6 +24,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -52,14 +61,35 @@ public class ConduitBundleBlock extends BaseEntityBlock {
                 : EMPTY_SHAPE;
     }
 
+    /** Mão vazia: abre a configuração da face apontada. */
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
+            BlockHitResult hit) {
+        if (!player.getMainHandItem().isEmpty()
+                || !(level.getBlockEntity(pos) instanceof ConduitBundleBlockEntity bundle)) {
+            return InteractionResult.PASS;
+        }
+        Optional<BundleLayout.Target> target = bundle.targetAt(hit);
+        if (target.isEmpty()) {
+            return InteractionResult.PASS;
+        }
+        if (player instanceof ServerPlayer serverPlayer) {
+            ConduitFaceMenu.open(serverPlayer, bundle, target.get().conduit(), target.get().side());
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
     /**
-     * Quebrar devolve os conduits contidos, com ou sem silk touch: eles ainda não guardam dados. Provisório
+     * Quebrar devolve os conduits contidos; com silk touch, eles levam a configuração das faces. Provisório
      * até existirem os cristais, quando quebrar sem silk touch passa a dropar o cristal do tier.
      */
     @Override
     protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
         if (params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof ConduitBundleBlockEntity bundle) {
-            return bundle.conduits().stream().map(ItemStack::new).toList();
+            ItemStack tool = params.getOptionalParameter(LootContextParams.TOOL);
+            boolean silkTouch = tool != null && tool.getEnchantmentLevel(params.getLevel().registryAccess()
+                    .lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH)) > 0;
+            return bundle.conduitItems(silkTouch);
         }
         return List.of();
     }

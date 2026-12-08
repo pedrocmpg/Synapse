@@ -36,8 +36,9 @@ public class ConduitNetworkManager {
         return level.getData(ModAttachments.CONDUIT_NETWORKS);
     }
 
-    public void add(ConduitKind kind, BlockPos pos) {
-        graphs.get(kind).add(pos);
+    /** Adiciona o nó ou atualiza as faces bloqueadas dele. */
+    public void add(ConduitKind kind, BlockPos pos, int blocked) {
+        graphs.get(kind).add(pos, blocked);
     }
 
     public void remove(ConduitKind kind, BlockPos pos) {
@@ -64,7 +65,9 @@ public class ConduitNetworkManager {
     @SubscribeEvent
     public static void onLevelTick(LevelTickEvent.Post event) {
         if (event.getLevel() instanceof ServerLevel level && level.hasData(ModAttachments.CONDUIT_NETWORKS)) {
-            get(level).refreshPending(level);
+            ConduitNetworkManager manager = get(level);
+            manager.refreshPending(level);
+            manager.graphs.values().forEach(graph -> graph.networks().forEach(ConduitNetwork::tick));
         }
     }
 

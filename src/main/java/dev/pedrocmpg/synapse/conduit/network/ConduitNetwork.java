@@ -26,6 +26,9 @@ public class ConduitNetwork {
         return members;
     }
 
+    /** Chamado uma vez por tick, no servidor. */
+    public void tick() {}
+
     /** Algo mudou ao redor de um membro: descartar o que foi calculado a partir dos vizinhos. */
     public void neighboursChanged() {}
 }

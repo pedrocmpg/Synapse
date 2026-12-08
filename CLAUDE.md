@@ -63,6 +63,7 @@ dev.pedrocmpg.synapse
 ├── client/                  # telas, renderers, registro client-side
 └── datagen/                 # providers
 ```
+Os GameTests ficam fora disso, em `src/gametest/` (pacote `dev.pedrocmpg.synapse.gametest`), e não entram no jar.
 
 Princípios:
 - **Toda máquina herda de `MachineBlockEntity`**, que já cuida de buffer de energia, inventário, progresso, save/load, sync com o menu e capabilities. Uma máquina nova deve ser majoritariamente configuração + lógica de receita.
@@ -72,6 +73,12 @@ Princípios:
 - **Tiers vêm de um único enum/registro** (ver Design: Tiers).
 - **Automação:** a capability de itens de uma máquina expõe uma visão restrita (`AutomationItemHandler`); a GUI usa o inventário direto.
 - Constantes de balanceamento (capacidade, FE/tick, tempo de processo) centralizadas, idealmente em config (`ModConfigSpec`).
+
+## Performance
+- Nenhuma lógica por axon individual; tudo passa pela rede.
+- Máquinas sem trabalho (sem input, sem espaço na saída ou sem energia) não processam nada no tick.
+- Preferir modelos baked a `BlockEntityRenderer`; renderização dinâmica só quando for inevitável.
+- Integrações com outros mods (JEI, Jade etc.) são sempre opcionais, nunca dependência obrigatória.
 
 ## Design do jogo (decisões)
 O que está aqui é decisão tomada, mas **só é implementado na etapa correspondente do roadmap**.
@@ -108,12 +115,15 @@ O que está aqui é decisão tomada, mas **só é implementado na etapa correspo
 - O cristal Sparking é feito numa câmara básica alimentada pelo Simple Generator, para fechar o início da cadeia.
 - Receitas da câmara via `RecipeType` próprio + datagen.
 
+### Synaptic Wrench
+- A chave inglesa do mod se chama **Synaptic Wrench** e entra também na tag `c:tools/wrench`.
+
 ### Regra de drop (máquinas E conduits)
-- **Com a chave inglesa:** o bloco vai direto para o inventário, com dados preservados.
-- **Com silk touch:** dropa o próprio bloco.
-- **Sem nenhum dos dois:** não se perde tudo; dropa o material principal da receita (o cristal do tier do bloco).
-- **Exceção:** blocos **sem tier** (como o Simple Generator) dropam a si mesmos sem ferramenta.
-- O conteúdo do inventário da máquina **sempre** dropa.
+- **Com a Synaptic Wrench ou com silk touch:** o bloco mantém a energia armazenada e as configurações (lados/modos), via data components.
+  - A wrench manda o bloco direto para o inventário.
+  - O silk touch dropa o bloco no chão.
+- **Sem nenhum dos dois:** dropa o cristal do tier do bloco; um bloco **sem tier** (como o Simple Generator) dropa a si mesmo.
+- O inventário de itens **sempre** cai no chão, em todos os casos.
 
 ### Conduits (estilo Ender IO)
 - Um bloco de conduit (**bundle**) com vários tipos ao mesmo tempo; cada tipo tem sua rede independente.
@@ -121,11 +131,29 @@ O que está aqui é decisão tomada, mas **só é implementado na etapa correspo
 - No máximo **4 tipos por bundle** (configurável, padrão 4). É uma restrição de gameplay.
 - Conduits têm tiers (os mesmos de máquinas, incluindo o criativo), que alteram capacidade e velocidade.
 - Cada tipo forma uma **rede em grafo**, sobre uma infraestrutura genérica reutilizável (`ConduitNetwork`/`ConduitGraph`): recálculo ao colocar/quebrar, save/load e cache das capabilities dos vizinhos com `BlockCapabilityCache`.
-- Por face: conectar/desconectar com a chave inglesa; modo input/output/ambos/desabilitado; canais por cor; GUI de configuração.
+- **Energy axon só recebe energia:** não puxa sozinho. Puxar de faces específicas vem com o modo input da 2c.
+- Por face: conectar/desconectar com a Synaptic Wrench; modo input/output/ambos/desabilitado; canais por cor; GUI de configuração.
 - Renderização dinâmica com modelo baked + `ModelData` (cada tipo com offset no bundle, conexões por face). Guia principal: Ender IO 1.21.1 em `referencias/`.
 - **Gás:** o NeoForge não tem capability de gás. Criar uma `BlockCapability` própria do Synapse, sem depender do Mekanism. Compatibilidade com químicos do Mekanism só no futuro e só quando eu pedir.
 
+### Estilo visual
+- Limpo/clean: carcaças em grafite ou branco fosco, detalhes em neon **emissivo** (brilham no escuro, via `neoforge_data`/`block_light` no modelo).
+- **Cor do neon = tier** (as cores do `SynapseTier`).
+- O **tipo de conduit** é identificado pelo formato do núcleo:
+
+| Tipo | Núcleo |
+| --- | --- |
+| energy | linha neon contínua |
+| item | linha tracejada |
+| fluid | tubo translúcido mostrando o líquido |
+| gas | tubo translúcido com brilho difuso |
+| automation | linha fina com pontos piscando |
+| system | duas linhas finas paralelas (barramento) |
+
+- **Máquinas:** neon forte quando trabalhando, fraco ou apagado quando paradas.
+
 ## Ideias em aberto (NÃO implementar sem decisão minha)
+- Fase AE2: rede **system** como um computador/servidor de estilo real (HD, SSD, RAM, CPU e GPU limitando a rede; calor exigindo cooling pelo fluid conduit). Falta decidir se os nomes têm toque neural ou são de hardware literal.
 - Rede system com largura de banda em vez dos canais do AE2; nós que amplificam ou roteiam o sinal.
 - Rede system consumindo FE por nó.
 - Falhas: sobrecarga e superaquecimento.
@@ -146,9 +174,10 @@ O que está aqui é decisão tomada, mas **só é implementado na etapa correspo
 - **Compilar:** `./gradlew build`
 - **Rodar o jogo:** `./gradlew runClient`
 - **Gerar dados:** `./gradlew runData`. Rodar sempre que mexer em receitas, modelos, loot, tags ou lang.
+- **GameTests:** `./gradlew runGameTestServer`. Sobe um servidor sem interface, roda os testes de `src/gametest/` e fecha; código de saída 0 significa que todos passaram. Usa a pasta `run-gametest/` (não toca em `run/`) e blocos do Mekanism, que vêm pelo `localRuntime`. O `build` compila os testes, mas não os roda. A estrutura vazia usada como template fica em `src/gametest/resources/data/synapse/structure/`.
 - **Crash ou bug:** ler `run/logs/latest.log` (e `run/crash-reports/` se houver; o ModDevGradle usa `run/`, não `runs/client/`) **antes** de propor correção. Citar a linha do stack trace relevante.
 - Antes de cada etapa do roadmap: apresentar um **plano curto** (arquivos a criar/alterar) e esperar meu ok.
-- Ao terminar uma etapa: garantir que `build` passa, listar o que testar no jogo e **parar**. Não emendar a próxima etapa sozinho.
+- Ao terminar uma etapa: rodar `runData`, `build` e os GameTests (`runGameTestServer`), listar o que testar no jogo e **parar**. Não emendar a próxima etapa sozinho.
 - Mudanças relevantes devem ser registradas no meu vault Obsidian, em `segundo-cerebro/Projetos/Apps/Synapse/` (`Visao-Geral`, `Arquitetura`, `Decisoes`, `Log-de-Mudancas`). Seguir o `CONVENCOES.md` do vault. Caminho: `C:\Users\User\Documents\Projetos\segundo-cerebro` (Windows) ou `~/Projetos/segundo-cerebro` (Linux).
 
 ## Mods de ambiente de dev (só `localRuntime`)
@@ -184,7 +213,7 @@ Java 21 obrigatório. Se o `java` do PATH não for o 21, definir `JAVA_HOME` (ex
 - [ ] **Etapa 0:** setup do MDK, mod id, `build` e `runClient` funcionando
 - [ ] **Etapa 1:** base de máquina (`MachineBlockEntity`, menu e tela genéricos) + **Simple Generator** (queima combustível → FE, GUI com barra de energia e de queima)
 - [ ] **Etapa 2a:** framework de conduits (bundle, grafo genérico, save/load, sync) + **energy conduit**. Inclui a definição do enum de tiers (só os dados), para o conduit já nascer puxando dele.
-- [ ] **Etapa 2b:** renderização do bundle + **chave inglesa** (retirada com dados preservados e silk touch). Até existirem os cristais, quebrar sem ferramenta dropa o próprio bloco (provisório).
+- [ ] **Etapa 2b:** renderização do bundle + **Synaptic Wrench** (retirada com dados preservados e silk touch). Até existirem os cristais, quebrar sem ferramenta dropa o próprio bloco (provisório).
 - [ ] **Etapa 2c:** GUI de configuração por face
 - [ ] **Etapa 3:** sistema de tiers completo (cores, multiplicadores) + minérios Sparking, Pulsing, Surging e Cascading (worldgen + tags `c:`)
 - [ ] **Etapa 4:** **Resonance Chamber** + cristais

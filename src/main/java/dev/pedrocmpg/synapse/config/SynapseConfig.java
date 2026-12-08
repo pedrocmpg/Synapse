@@ -26,6 +26,11 @@ public final class SynapseConfig {
             .comment("Maximum number of different conduits in a single bundle")
             .defineInRange("conduit.maxPerBundle", 4, 1, 6);
 
+    public static final ModConfigSpec.IntValue ENERGY_CONDUIT_RATE = BUILDER
+            .comment("Energy a Sparking energy conduit moves through each connection per tick (FE/t).",
+                    "Higher tiers multiply this value.")
+            .defineInRange("conduit.energy.sparkingRate", 200, 1, 1_000_000);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private SynapseConfig() {}

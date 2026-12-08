@@ -7,10 +7,12 @@ import java.util.Map;
 
 import dev.pedrocmpg.synapse.conduit.ConduitItem;
 import dev.pedrocmpg.synapse.conduit.ConduitKind;
+import dev.pedrocmpg.synapse.conduit.energy.EnergyPorts;
 import dev.pedrocmpg.synapse.conduit.network.ConduitNetworkManager;
 import dev.pedrocmpg.synapse.config.SynapseConfig;
 import dev.pedrocmpg.synapse.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -25,6 +27,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.energy.IEnergyStorage;
 
 /**
  * Guarda os conduits do bundle (no máximo um por tipo), salva, sincroniza com o cliente e avisa o
@@ -35,6 +38,7 @@ public class ConduitBundleBlockEntity extends BlockEntity {
     private static final String CONDUITS_TAG = "conduits";
 
     private final Map<ConduitKind, ConduitItem> conduits = new EnumMap<>(ConduitKind.class);
+    private final EnergyPorts energyPorts = new EnergyPorts(this);
 
     public ConduitBundleBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.CONDUIT_BUNDLE.get(), pos, state);
@@ -62,6 +66,15 @@ public class ConduitBundleBlockEntity extends BlockEntity {
 
     public Collection<ConduitItem> conduits() {
         return Collections.unmodifiableCollection(conduits.values());
+    }
+
+    public EnergyPorts energyPorts() {
+        return energyPorts;
+    }
+
+    /** Capability de energia da face {@code side}; só existe se houver um conduit de energia. */
+    public IEnergyStorage energyCapability(Direction side) {
+        return side != null && conduits.containsKey(ConduitKind.ENERGY) ? energyPorts.input(side) : null;
     }
 
     @Override

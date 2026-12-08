@@ -3,6 +3,7 @@ package dev.pedrocmpg.synapse.conduit;
 import java.util.Set;
 import java.util.function.BiFunction;
 
+import dev.pedrocmpg.synapse.conduit.energy.EnergyNetwork;
 import dev.pedrocmpg.synapse.conduit.network.ConduitNetwork;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -12,7 +13,7 @@ import net.minecraft.server.level.ServerLevel;
  * Os demais tipos entram nas etapas deles.
  */
 public enum ConduitKind {
-    ENERGY(ConduitNetwork::new);
+    ENERGY(EnergyNetwork::new);
 
     private final BiFunction<ServerLevel, Set<BlockPos>, ConduitNetwork> networkFactory;
 

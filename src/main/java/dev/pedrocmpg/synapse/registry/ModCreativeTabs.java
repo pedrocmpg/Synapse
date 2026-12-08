@@ -15,7 +15,10 @@ public final class ModCreativeTabs {
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup." + Synapse.MODID))
                     .icon(() -> ModItems.BASIC_GENERATOR.get().getDefaultInstance())
-                    .displayItems((parameters, output) -> output.accept(ModItems.BASIC_GENERATOR.get()))
+                    .displayItems((parameters, output) -> {
+                        output.accept(ModItems.BASIC_GENERATOR.get());
+                        output.accept(ModItems.SPARKING_ENERGY_AXON.get());
+                    })
                     .build());
 
     private ModCreativeTabs() {}

@@ -5,6 +5,7 @@ import org.slf4j.Logger;
 import com.mojang.logging.LogUtils;
 
 import dev.pedrocmpg.synapse.config.SynapseConfig;
+import dev.pedrocmpg.synapse.registry.ModAttachments;
 import dev.pedrocmpg.synapse.registry.ModBlockEntities;
 import dev.pedrocmpg.synapse.registry.ModBlocks;
 import dev.pedrocmpg.synapse.registry.ModCreativeTabs;
@@ -26,6 +27,7 @@ public class Synapse {
         ModBlockEntities.BLOCK_ENTITIES.register(modEventBus);
         ModMenus.MENUS.register(modEventBus);
         ModCreativeTabs.TABS.register(modEventBus);
+        ModAttachments.ATTACHMENTS.register(modEventBus);
 
         modContainer.registerConfig(ModConfig.Type.COMMON, SynapseConfig.SPEC);
     }

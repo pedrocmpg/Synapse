@@ -1,6 +1,7 @@
 package dev.pedrocmpg.synapse.registry;
 
 import dev.pedrocmpg.synapse.Synapse;
+import dev.pedrocmpg.synapse.conduit.bundle.ConduitBundleBlock;
 import dev.pedrocmpg.synapse.machine.base.MachineBlock;
 import dev.pedrocmpg.synapse.machine.generator.BasicGeneratorBlock;
 import net.minecraft.world.level.block.SoundType;
@@ -19,6 +20,19 @@ public final class ModBlocks {
                     .strength(3.5F)
                     .sound(SoundType.METAL)
                     .lightLevel(state -> state.getValue(MachineBlock.LIT) ? 13 : 0));
+
+    /** Sem item próprio: é colocado pelos itens de conduit. */
+    public static final DeferredBlock<ConduitBundleBlock> CONDUIT_BUNDLE = BLOCKS.registerBlock("conduit_bundle",
+            ConduitBundleBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(1.0F)
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+                    // Sem isto o cubo pequeno contaria como não sólido e a água o levaria embora.
+                    .forceSolidOn()
+                    // Os drops dependem do conteúdo e vêm do próprio bloco.
+                    .noLootTable());
 
     private ModBlocks() {}
 }

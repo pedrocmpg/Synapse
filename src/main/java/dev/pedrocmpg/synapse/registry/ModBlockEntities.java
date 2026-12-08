@@ -1,6 +1,7 @@
 package dev.pedrocmpg.synapse.registry;
 
 import dev.pedrocmpg.synapse.Synapse;
+import dev.pedrocmpg.synapse.conduit.bundle.ConduitBundleBlockEntity;
 import dev.pedrocmpg.synapse.machine.generator.BasicGeneratorBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -14,6 +15,11 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BasicGeneratorBlockEntity>> BASIC_GENERATOR =
             BLOCK_ENTITIES.register("basic_generator", () -> BlockEntityType.Builder
                     .of(BasicGeneratorBlockEntity::new, ModBlocks.BASIC_GENERATOR.get())
+                    .build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ConduitBundleBlockEntity>> CONDUIT_BUNDLE =
+            BLOCK_ENTITIES.register("conduit_bundle", () -> BlockEntityType.Builder
+                    .of(ConduitBundleBlockEntity::new, ModBlocks.CONDUIT_BUNDLE.get())
                     .build(null));
 
     private ModBlockEntities() {}

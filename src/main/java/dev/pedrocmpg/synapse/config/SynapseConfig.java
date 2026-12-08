@@ -22,6 +22,10 @@ public final class SynapseConfig {
             .comment("Maximum energy pushed to each neighbouring block per tick (FE/t)")
             .defineInRange("basicGenerator.maxOutput", 200, 1, 1_000_000);
 
+    public static final ModConfigSpec.IntValue CONDUIT_MAX_PER_BUNDLE = BUILDER
+            .comment("Maximum number of different conduits in a single bundle")
+            .defineInRange("conduit.maxPerBundle", 4, 1, 6);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private SynapseConfig() {}

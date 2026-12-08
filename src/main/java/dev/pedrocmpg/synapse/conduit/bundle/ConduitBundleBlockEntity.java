@@ -3,6 +3,7 @@ package dev.pedrocmpg.synapse.conduit.bundle;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 
 import dev.pedrocmpg.synapse.conduit.ConduitItem;
@@ -10,6 +11,7 @@ import dev.pedrocmpg.synapse.conduit.ConduitKind;
 import dev.pedrocmpg.synapse.conduit.energy.EnergyPorts;
 import dev.pedrocmpg.synapse.conduit.network.ConduitNetworkManager;
 import dev.pedrocmpg.synapse.config.SynapseConfig;
+import dev.pedrocmpg.synapse.item.WrenchRemovable;
 import dev.pedrocmpg.synapse.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -24,6 +26,7 @@ import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -36,7 +39,7 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
  * {@link ConduitNetworkManager} quando entra ou sai do mundo. As redes não são salvas: são remontadas
  * a partir dos bundles carregados. As faces com braço são calculadas no servidor e só vão para o cliente.
  */
-public class ConduitBundleBlockEntity extends BlockEntity {
+public class ConduitBundleBlockEntity extends BlockEntity implements WrenchRemovable {
     public static final ModelProperty<BundleLayout> LAYOUT = new ModelProperty<>();
     private static final String CONDUITS_TAG = "conduits";
     private static final String CONNECTIONS_TAG = "connections";
@@ -115,6 +118,11 @@ public class ConduitBundleBlockEntity extends BlockEntity {
             layout = null;
             serverLevel.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
         }
+    }
+
+    @Override
+    public List<ItemStack> wrenchItems() {
+        return conduits.values().stream().map(ItemStack::new).toList();
     }
 
     @Override

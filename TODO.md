@@ -2,4 +2,8 @@
 
 - Texturas `simple_generator_{side,top,front,front_on}` em `src/main/resources/assets/synapse/textures/block/` são placeholders 16x16 gerados por código. Substituir por arte própria.
 - A GUI (`MachineScreen` e `SimpleGeneratorScreen`) é desenhada com retângulos, sem textura. Trocar por textura de GUI quando houver arte.
-- Texturas `block/conduit_bundle` e `item/sparking_energy_axon` são placeholders. O bundle é só um cubo central até a Etapa 2b.
+- Simple Generator: ainda sem o visual neon. Quando tiver, o estado pausado (buffer cheio) usa neon mais fraco.
+- Texturas `block/conduit_casing`, `block/conduit_neon` e `item/synaptic_wrench` são provisórias, geradas por código. O bundle e o item do axon não têm detalhes de conector nas pontas.
+- Synaptic Wrench sem receita (só criativo).
+- Antes do segundo tipo de conduit (Etapa 6): a wrench hoje retira o bundle inteiro e precisa passar a retirar só o conduit clicado; o desenho do núcleo no `ConduitBundleModel` é o de energia; e o deslocamento dentro do bundle depende de quantos conduits há, então bundles vizinhos com conteúdos diferentes não alinham os braços.
+- Drop provisório: quebrar um conduit sem silk touch devolve o próprio conduit, até existirem os cristais.

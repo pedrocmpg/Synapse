@@ -1,10 +1,14 @@
 package dev.pedrocmpg.synapse.machine.base;
 
+import java.util.List;
 import java.util.function.IntSupplier;
 
 import dev.pedrocmpg.synapse.energy.MachineEnergyStorage;
+import dev.pedrocmpg.synapse.item.WrenchRemovable;
+import dev.pedrocmpg.synapse.registry.ModDataComponents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -23,7 +27,7 @@ import net.neoforged.neoforge.items.ItemStackHandler;
  * Base de toda máquina: buffer de energia, inventário, save/load, dados sincronizados com o menu
  * e abertura da GUI. As subclasses implementam só {@link #serverTick} e a validação de itens.
  */
-public abstract class MachineBlockEntity extends BlockEntity implements MenuProvider {
+public abstract class MachineBlockEntity extends BlockEntity implements MenuProvider, WrenchRemovable {
     // ContainerData sincroniza como short (16 bits): valores int são divididos em duas metades.
     public static final int DATA_ENERGY_LOW = 0;
     public static final int DATA_ENERGY_HIGH = 1;
@@ -120,6 +124,34 @@ public abstract class MachineBlockEntity extends BlockEntity implements MenuProv
         for (int slot = 0; slot < inventory.getSlots(); slot++) {
             Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), inventory.getStackInSlot(slot));
         }
+    }
+
+    @Override
+    public List<ItemStack> wrenchItems() {
+        ItemStack stack = new ItemStack(getBlockState().getBlock());
+        stack.applyComponents(collectComponents());
+        return List.of(stack);
+    }
+
+    // O que o item do bloco preserva. A wrench sempre copia; ao quebrar, a loot table só copia com silk touch.
+    @Override
+    protected void collectImplicitComponents(DataComponentMap.Builder components) {
+        super.collectImplicitComponents(components);
+        if (energy.getEnergyStored() > 0) {
+            components.set(ModDataComponents.ENERGY.get(), energy.getEnergyStored());
+        }
+    }
+
+    @Override
+    protected void applyImplicitComponents(DataComponentInput input) {
+        super.applyImplicitComponents(input);
+        energy.setEnergy(input.getOrDefault(ModDataComponents.ENERGY.get(), 0));
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override
+    public void removeComponentsFromTag(CompoundTag tag) {
+        tag.remove("energy");
     }
 
     @Override

@@ -1,10 +1,19 @@
 package dev.pedrocmpg.synapse.machine.base;
 
+import dev.pedrocmpg.synapse.registry.ModDataComponents;
+
+import java.util.List;
+
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
@@ -24,6 +33,7 @@ import net.minecraft.world.phys.BlockHitResult;
 public abstract class MachineBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
+    public static final String STORED_ENERGY_KEY = "tooltip.synapse.stored_energy";
 
     protected MachineBlock(Properties properties) {
         super(properties);
@@ -46,6 +56,14 @@ public abstract class MachineBlock extends BaseEntityBlock {
     @Override
     protected RenderShape getRenderShape(BlockState state) {
         return RenderShape.MODEL;
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        Integer energy = stack.get(ModDataComponents.ENERGY.get());
+        if (energy != null) {
+            tooltip.add(Component.translatable(STORED_ENERGY_KEY, energy).withStyle(ChatFormatting.GRAY));
+        }
     }
 
     @Override

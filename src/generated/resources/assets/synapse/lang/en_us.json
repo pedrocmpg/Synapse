@@ -3,5 +3,7 @@
   "block.synapse.simple_generator": "Simple Generator",
   "gui.synapse.energy": "%s / %s FE",
   "item.synapse.sparking_energy_axon": "Sparking Energy Axon",
-  "itemGroup.synapse": "Synapse"
+  "item.synapse.synaptic_wrench": "Synaptic Wrench",
+  "itemGroup.synapse": "Synapse",
+  "tooltip.synapse.stored_energy": "Stored: %s FE"
 }

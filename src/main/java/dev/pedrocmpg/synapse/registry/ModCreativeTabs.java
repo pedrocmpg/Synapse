@@ -18,6 +18,7 @@ public final class ModCreativeTabs {
                     .displayItems((parameters, output) -> {
                         output.accept(ModItems.SIMPLE_GENERATOR.get());
                         output.accept(ModItems.SPARKING_ENERGY_AXON.get());
+                        output.accept(ModItems.SYNAPTIC_WRENCH.get());
                     })
                     .build());
 

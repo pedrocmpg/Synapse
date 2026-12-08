@@ -179,7 +179,8 @@ public class EnergyConduitGameTests {
     }
 
     /** A rede guarda a lista de conexões e só a refaz quando um vizinho ou um bundle muda. */
-    @GameTest(template = TEMPLATE, timeoutTicks = 200)
+    // Batch próprio: o grafo é da dimensão inteira, e um axon colocado por outro teste recria as redes.
+    @GameTest(template = TEMPLATE, timeoutTicks = 200, batch = "connectionList")
     public static void connectionListIsCachedUntilSomethingChanges(GameTestHelper helper) {
         BlockPos axon = new BlockPos(2, 1, 2);
         placeAxon(helper, axon);

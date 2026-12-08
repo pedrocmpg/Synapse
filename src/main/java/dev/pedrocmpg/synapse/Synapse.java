@@ -9,6 +9,7 @@ import dev.pedrocmpg.synapse.registry.ModAttachments;
 import dev.pedrocmpg.synapse.registry.ModBlockEntities;
 import dev.pedrocmpg.synapse.registry.ModBlocks;
 import dev.pedrocmpg.synapse.registry.ModCreativeTabs;
+import dev.pedrocmpg.synapse.registry.ModDataComponents;
 import dev.pedrocmpg.synapse.registry.ModItems;
 import dev.pedrocmpg.synapse.registry.ModMenus;
 import net.neoforged.bus.api.IEventBus;
@@ -25,6 +26,7 @@ public class Synapse {
         ModBlocks.BLOCKS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
         ModBlockEntities.BLOCK_ENTITIES.register(modEventBus);
+        ModDataComponents.COMPONENTS.register(modEventBus);
         ModMenus.MENUS.register(modEventBus);
         ModCreativeTabs.TABS.register(modEventBus);
         ModAttachments.ATTACHMENTS.register(modEventBus);

@@ -19,6 +19,8 @@ public class ModItemModelProvider extends ItemModelProvider {
     protected void registerModels() {
         withExistingParent("simple_generator", modLoc("block/simple_generator"));
         conduit(ModItems.SPARKING_ENERGY_AXON);
+        String wrench = ModItems.SYNAPTIC_WRENCH.getId().getPath();
+        withExistingParent(wrench, mcLoc("item/handheld")).texture("layer0", modLoc("item/" + wrench));
     }
 
     /** Um pedaço reto do conduit: tubo grafite com a linha neon emissiva na cor do tier. */

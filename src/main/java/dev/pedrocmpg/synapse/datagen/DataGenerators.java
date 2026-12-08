@@ -34,6 +34,9 @@ public final class DataGenerators {
         generator.addProvider(event.includeServer(), new LootTableProvider(output, Set.of(),
                 List.of(new LootTableProvider.SubProviderEntry(ModBlockLootTables::new, LootContextParamSets.BLOCK)), lookup));
         generator.addProvider(event.includeServer(), new ModRecipeProvider(output, lookup));
-        generator.addProvider(event.includeServer(), new ModBlockTagsProvider(output, lookup, existingFileHelper));
+        ModBlockTagsProvider blockTags = new ModBlockTagsProvider(output, lookup, existingFileHelper);
+        generator.addProvider(event.includeServer(), blockTags);
+        generator.addProvider(event.includeServer(),
+                new ModItemTagsProvider(output, lookup, blockTags.contentsGetter(), existingFileHelper));
     }
 }

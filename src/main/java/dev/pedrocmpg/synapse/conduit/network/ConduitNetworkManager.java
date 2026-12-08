@@ -1,19 +1,30 @@
 package dev.pedrocmpg.synapse.conduit.network;
 
 import java.util.EnumMap;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
+import dev.pedrocmpg.synapse.Synapse;
 import dev.pedrocmpg.synapse.conduit.ConduitKind;
+import dev.pedrocmpg.synapse.conduit.bundle.ConduitBundleBlockEntity;
 import dev.pedrocmpg.synapse.registry.ModAttachments;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 /**
  * Um grafo por tipo de conduit, para uma dimensão. Fica preso ao próprio {@link ServerLevel} como
  * attachment não serializado, então some junto com ele e não vaza entre mundos.
  */
+@EventBusSubscriber(modid = Synapse.MODID)
 public class ConduitNetworkManager {
     private final Map<ConduitKind, ConduitGraph> graphs = new EnumMap<>(ConduitKind.class);
+    /** Bundles que precisam recalcular as faces com braço no fim do tick. */
+    private final Set<BlockPos> pendingRefresh = new LinkedHashSet<>();
 
     public ConduitNetworkManager(ServerLevel level) {
         for (ConduitKind kind : ConduitKind.values()) {
@@ -41,6 +52,32 @@ public class ConduitNetworkManager {
         ConduitNetwork network = graphs.get(kind).cachedNetworkAt(pos);
         if (network != null) {
             network.neighboursChanged();
+        }
+        queueRefresh(pos);
+    }
+
+    public void queueRefresh(BlockPos pos) {
+        pendingRefresh.add(pos.immutable());
+    }
+
+    // No fim do tick: os listeners e o carregamento de chunk não podem consultar os vizinhos na hora.
+    @SubscribeEvent
+    public static void onLevelTick(LevelTickEvent.Post event) {
+        if (event.getLevel() instanceof ServerLevel level && level.hasData(ModAttachments.CONDUIT_NETWORKS)) {
+            get(level).refreshPending(level);
+        }
+    }
+
+    private void refreshPending(ServerLevel level) {
+        if (pendingRefresh.isEmpty()) {
+            return;
+        }
+        List<BlockPos> positions = List.copyOf(pendingRefresh);
+        pendingRefresh.clear();
+        for (BlockPos pos : positions) {
+            if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof ConduitBundleBlockEntity bundle) {
+                bundle.refreshConnections(level);
+            }
         }
     }
 

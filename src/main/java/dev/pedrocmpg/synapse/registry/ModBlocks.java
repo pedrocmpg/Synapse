@@ -29,6 +29,8 @@ public final class ModBlocks {
                     .strength(1.0F)
                     .sound(SoundType.METAL)
                     .noOcclusion()
+                    // A forma depende das conexões guardadas no block entity.
+                    .dynamicShape()
                     // Sem isto o cubo pequeno contaria como não sólido e a água o levaria embora.
                     .forceSolidOn()
                     // Os drops dependem do conteúdo e vêm do próprio bloco.

@@ -20,10 +20,11 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Bloco que carrega um ou mais conduits. Visual provisório (um cubo central) até a Etapa 2b. */
+/** Bloco que carrega um ou mais conduits. O modelo e a forma seguem o {@link BundleLayout}. */
 public class ConduitBundleBlock extends BaseEntityBlock {
     public static final MapCodec<ConduitBundleBlock> CODEC = simpleCodec(ConduitBundleBlock::new);
-    private static final VoxelShape SHAPE = Block.box(5, 5, 5, 11, 11, 11);
+    /** Usada enquanto o bundle ainda não tem conteúdo (por exemplo, na hora de colocar). */
+    private static final VoxelShape EMPTY_SHAPE = Block.box(6, 6, 6, 10, 10, 10);
 
     public ConduitBundleBlock(Properties properties) {
         super(properties);
@@ -46,10 +47,15 @@ public class ConduitBundleBlock extends BaseEntityBlock {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return level.getBlockEntity(pos) instanceof ConduitBundleBlockEntity bundle && !bundle.conduits().isEmpty()
+                ? bundle.layout().shape()
+                : EMPTY_SHAPE;
     }
 
-    /** Provisório (até a 2b): quebrar, com ou sem ferramenta, devolve os conduits contidos. */
+    /**
+     * Quebrar devolve os conduits contidos, com ou sem silk touch: eles ainda não guardam dados. Provisório
+     * até existirem os cristais, quando quebrar sem silk touch passa a dropar o cristal do tier.
+     */
     @Override
     protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
         if (params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof ConduitBundleBlockEntity bundle) {

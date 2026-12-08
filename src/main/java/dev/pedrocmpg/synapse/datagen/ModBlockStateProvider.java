@@ -21,17 +21,10 @@ public class ModBlockStateProvider extends BlockStateProvider {
         conduitBundle();
     }
 
-    /** Provisório (até a 2b): um cubo central, do mesmo tamanho da caixa de seleção. */
+    /** O modelo real é montado em código (ConduitBundleModel); este só fornece as partículas. */
     private void conduitBundle() {
-        ModelFile core = models().withExistingParent("conduit_bundle", "block/block")
-                .texture("all", modLoc("block/conduit_bundle"))
-                .texture("particle", "#all")
-                .element()
-                .from(5, 5, 5)
-                .to(11, 11, 11)
-                .allFaces((direction, face) -> face.texture("#all"))
-                .end();
-        simpleBlock(ModBlocks.CONDUIT_BUNDLE.get(), core);
+        simpleBlock(ModBlocks.CONDUIT_BUNDLE.get(),
+                models().getBuilder("conduit_bundle").texture("particle", modLoc("block/conduit_casing")));
     }
 
     /** Máquina com frente, lados e topo; a frente muda quando LIT e o bloco gira com FACING. */

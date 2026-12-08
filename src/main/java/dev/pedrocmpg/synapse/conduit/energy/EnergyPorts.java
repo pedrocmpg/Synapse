@@ -39,6 +39,17 @@ public final class EnergyPorts {
         return inputs[side.ordinal()];
     }
 
+    /** Um bit por {@link Direction} cujo vizinho tem energia (inclusive outro bundle com conduit de energia). */
+    public int connections(ServerLevel level) {
+        int mask = 0;
+        for (Direction direction : Direction.values()) {
+            if (neighbour(level, direction) != null) {
+                mask |= 1 << direction.ordinal();
+            }
+        }
+        return mask;
+    }
+
     /**
      * A energia do vizinho naquela direção, ou {@code null}. Depois desta consulta, uma mudança no
      * vizinho avisa o {@link ConduitNetworkManager}.

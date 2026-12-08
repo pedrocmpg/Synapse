@@ -1,6 +1,216 @@
 {
-  "parent": "minecraft:item/generated",
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#casing",
+          "uv": [
+            6.0,
+            6.0,
+            10.0,
+            10.0
+          ]
+        },
+        "east": {
+          "texture": "#casing",
+          "uv": [
+            6.0,
+            6.0,
+            10.0,
+            10.0
+          ]
+        },
+        "north": {
+          "texture": "#casing",
+          "uv": [
+            6.0,
+            6.0,
+            10.0,
+            10.0
+          ]
+        },
+        "south": {
+          "texture": "#casing",
+          "uv": [
+            6.0,
+            6.0,
+            10.0,
+            10.0
+          ]
+        },
+        "up": {
+          "texture": "#casing",
+          "uv": [
+            6.0,
+            6.0,
+            10.0,
+            10.0
+          ]
+        },
+        "west": {
+          "texture": "#casing",
+          "uv": [
+            6.0,
+            6.0,
+            10.0,
+            10.0
+          ]
+        }
+      },
+      "from": [
+        5,
+        5,
+        0
+      ],
+      "to": [
+        11,
+        11,
+        16
+      ]
+    },
+    {
+      "faces": {
+        "up": {
+          "texture": "#neon"
+        }
+      },
+      "from": [
+        7,
+        11.02,
+        0
+      ],
+      "neoforge_data": {
+        "ambient_occlusion": false,
+        "block_light": 15,
+        "color": "ffffd54f",
+        "sky_light": 15
+      },
+      "to": [
+        9,
+        11.02,
+        16
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#neon"
+        }
+      },
+      "from": [
+        7,
+        4.98,
+        0
+      ],
+      "neoforge_data": {
+        "ambient_occlusion": false,
+        "block_light": 15,
+        "color": "ffffd54f",
+        "sky_light": 15
+      },
+      "to": [
+        9,
+        4.98,
+        16
+      ]
+    },
+    {
+      "faces": {
+        "east": {
+          "texture": "#neon"
+        }
+      },
+      "from": [
+        11.02,
+        7,
+        0
+      ],
+      "neoforge_data": {
+        "ambient_occlusion": false,
+        "block_light": 15,
+        "color": "ffffd54f",
+        "sky_light": 15
+      },
+      "to": [
+        11.02,
+        9,
+        16
+      ]
+    },
+    {
+      "faces": {
+        "west": {
+          "texture": "#neon"
+        }
+      },
+      "from": [
+        4.98,
+        7,
+        0
+      ],
+      "neoforge_data": {
+        "ambient_occlusion": false,
+        "block_light": 15,
+        "color": "ffffd54f",
+        "sky_light": 15
+      },
+      "to": [
+        4.98,
+        9,
+        16
+      ]
+    },
+    {
+      "faces": {
+        "north": {
+          "texture": "#neon"
+        }
+      },
+      "from": [
+        7,
+        7,
+        -0.02
+      ],
+      "neoforge_data": {
+        "ambient_occlusion": false,
+        "block_light": 15,
+        "color": "ffffd54f",
+        "sky_light": 15
+      },
+      "to": [
+        9,
+        9,
+        -0.02
+      ]
+    },
+    {
+      "faces": {
+        "south": {
+          "texture": "#neon"
+        }
+      },
+      "from": [
+        7,
+        7,
+        16.02
+      ],
+      "neoforge_data": {
+        "ambient_occlusion": false,
+        "block_light": 15,
+        "color": "ffffd54f",
+        "sky_light": 15
+      },
+      "to": [
+        9,
+        9,
+        16.02
+      ]
+    }
+  ],
   "textures": {
-    "layer0": "synapse:item/sparking_energy_axon"
+    "casing": "synapse:block/conduit_casing",
+    "neon": "synapse:block/conduit_neon",
+    "particle": "#casing"
   }
 }

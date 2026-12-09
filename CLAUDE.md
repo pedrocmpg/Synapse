@@ -236,7 +236,7 @@ Java 21 obrigatório. Se o `java` do PATH não for o 21, definir `JAVA_HOME` (ex
 - [x] **Etapa 2b:** renderização do bundle + **Synaptic Wrench** (retirada com dados preservados e silk touch). Até a Etapa 5, quebrar sem ferramenta dropa o próprio bloco (provisório).
 - [x] **Etapa 2c:** GUI de configuração por face
 - [x] **Etapa 3:** sistema de tiers completo (cores, multiplicadores) + minérios Sparking, Pulsing, Surging e Cascading (worldgen + tags `c:`). Inclui as receitas do Sparking Energy Axon (Sparking bruto) e da Synaptic Wrench (ferro + Sparking bruto), por tags `c:`.
-- [ ] **Etapa 4:** **Resonance Chamber** + Engrams
+- [x] **Etapa 4:** **Resonance Chamber** + Engrams
 - [ ] **Etapa 5:** geradores novos por tier (nomes originais, a decidir comigo; o Simple Generator continua **sem tier**, é o gerador inicial), aplicar tiers aos conduits (inclui o Epiphanic; tiers diferentes não se conectam, ver Design: Tiers) e completar a regra de drop (Engram do tier)
 - [ ] **Etapa 6:** **item conduit**. **Antes dele:** colocar ou quebrar um conduit passa a recalcular só a rede afetada, não todas as redes da dimensão.
 - [ ] **Etapa 7:** configuração de lados e redstone control das máquinas (reaproveita a GUI por face da 2c)

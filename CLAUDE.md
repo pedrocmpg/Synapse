@@ -225,7 +225,7 @@ Java 21 obrigatório. Se o `java` do PATH não for o 21, definir `JAVA_HOME` (ex
 - [x] **Etapa 2a:** framework de conduits (bundle, grafo genérico, save/load, sync) + **energy conduit**. Inclui a definição do enum de tiers (só os dados), para o conduit já nascer puxando dele.
 - [x] **Etapa 2b:** renderização do bundle + **Synaptic Wrench** (retirada com dados preservados e silk touch). Até existirem os cristais, quebrar sem ferramenta dropa o próprio bloco (provisório).
 - [x] **Etapa 2c:** GUI de configuração por face
-- [ ] **Etapa 3:** sistema de tiers completo (cores, multiplicadores) + minérios Sparking, Pulsing, Surging e Cascading (worldgen + tags `c:`). Inclui as receitas do Sparking Energy Axon (Sparking bruto) e da Synaptic Wrench (ferro + Sparking bruto), por tags `c:`.
+- [x] **Etapa 3:** sistema de tiers completo (cores, multiplicadores) + minérios Sparking, Pulsing, Surging e Cascading (worldgen + tags `c:`). Inclui as receitas do Sparking Energy Axon (Sparking bruto) e da Synaptic Wrench (ferro + Sparking bruto), por tags `c:`.
 - [ ] **Etapa 4:** **Resonance Chamber** + cristais
 - [ ] **Etapa 5:** geradores novos por tier (nomes originais, a decidir comigo; o Simple Generator continua **sem tier**, é o gerador inicial), aplicar tiers aos conduits (inclui o Epiphanic; tiers diferentes não se conectam, ver Design: Tiers) e completar a regra de drop (cristal do tier)
 - [ ] **Etapa 6:** **item conduit**. **Antes dele:** colocar ou quebrar um conduit passa a recalcular só a rede afetada, não todas as redes da dimensão.

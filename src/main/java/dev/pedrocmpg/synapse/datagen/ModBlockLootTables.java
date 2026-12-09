@@ -22,6 +22,9 @@ public class ModBlockLootTables extends BlockLootSubProvider {
     @Override
     protected void generate() {
         machine(ModBlocks.SIMPLE_GENERATOR.get());
+        machine(ModBlocks.RESONATOR_CORE.get());
+        // Provisório até a regra de drop por tier (Etapa 5): o pilar dropa a si mesmo.
+        ModBlocks.PYLONS.values().forEach(pylon -> dropSelf(pylon.get()));
         for (SynapseOre ore : SynapseOre.values()) {
             // Silk touch devolve o minério; sem ele, o material bruto, com Fortune.
             Block block = ModBlocks.ORES.get(ore).get();

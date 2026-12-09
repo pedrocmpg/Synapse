@@ -2,6 +2,11 @@
   "values": [
     "synapse:simple_generator",
     "synapse:conduit_bundle",
+    "synapse:resonator_core",
+    "synapse:sparking_resonance_pylon",
+    "synapse:pulsing_resonance_pylon",
+    "synapse:surging_resonance_pylon",
+    "synapse:cascading_resonance_pylon",
     "synapse:dendrite_ore",
     "synapse:raw_dendrite_block",
     "synapse:axonite_ore",

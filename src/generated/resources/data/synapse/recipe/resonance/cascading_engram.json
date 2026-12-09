@@ -1,0 +1,14 @@
+{
+  "type": "synapse:resonance",
+  "base": {
+    "tag": "c:raw_materials/cortexite"
+  },
+  "catalyst": {
+    "tag": "c:gems/surging_engram"
+  },
+  "result": {
+    "count": 1,
+    "id": "synapse:cascading_engram"
+  },
+  "tier": "cascading"
+}

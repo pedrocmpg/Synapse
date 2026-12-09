@@ -1,13 +1,20 @@
 package dev.pedrocmpg.synapse.datagen;
 
+import java.util.Locale;
+
 import dev.pedrocmpg.synapse.Synapse;
 import dev.pedrocmpg.synapse.client.ConduitFaceScreen;
+import dev.pedrocmpg.synapse.client.ResonatorCoreScreen;
+import dev.pedrocmpg.synapse.client.jei.ResonanceCategory;
 import dev.pedrocmpg.synapse.conduit.FaceMode;
 import dev.pedrocmpg.synapse.conduit.gui.ConduitFaceMenu;
 import dev.pedrocmpg.synapse.machine.base.MachineBlock;
 import dev.pedrocmpg.synapse.machine.base.MachineScreen;
 import dev.pedrocmpg.synapse.registry.ModBlocks;
 import dev.pedrocmpg.synapse.registry.ModItems;
+import dev.pedrocmpg.synapse.resonance.ChamberStatus;
+import dev.pedrocmpg.synapse.resonance.ChamberStructure;
+import dev.pedrocmpg.synapse.tier.SynapseTier;
 import dev.pedrocmpg.synapse.worldgen.SynapseOre;
 import net.minecraft.core.Direction;
 import net.minecraft.data.PackOutput;
@@ -28,11 +35,47 @@ public class EnUsLanguageProvider extends LanguageProvider {
         add(MachineScreen.ENERGY_TOOLTIP_KEY, "%s / %s FE");
         add(MachineBlock.STORED_ENERGY_KEY, "Stored: %s FE");
         conduitGui();
+        resonance();
         for (SynapseOre ore : SynapseOre.values()) {
             add(ModBlocks.ORES.get(ore).get(), ore.displayName() + " Ore");
             add(ModItems.RAW_MATERIALS.get(ore).get(), "Raw " + ore.displayName());
             add(ModBlocks.RAW_BLOCKS.get(ore).get(), "Block of Raw " + ore.displayName());
         }
+    }
+
+    private void resonance() {
+        add(ModBlocks.RESONATOR_CORE.get(), "Resonator Core");
+        for (SynapseTier tier : SynapseTier.values()) {
+            add(tier.translationKey(), capitalize(tier.getSerializedName()));
+        }
+        ModBlocks.PYLONS.forEach((tier, pylon) ->
+                add(pylon.get(), capitalize(tier.getSerializedName()) + " Resonance Pylon"));
+        ModItems.ENGRAMS.forEach((tier, engram) ->
+                add(engram.get(), capitalize(tier.getSerializedName()) + " Engram"));
+
+        status(ChamberStatus.INCOMPLETE, "Structure incomplete");
+        status(ChamberStatus.IDLE, "Idle: no valid ingredients");
+        status(ChamberStatus.TIER_TOO_LOW, "Needs a %s chamber");
+        status(ChamberStatus.OUTPUT_FULL, "Output is full");
+        status(ChamberStatus.NO_ENERGY, "Not enough energy");
+        status(ChamberStatus.WORKING, "Resonating");
+        add(ResonatorCoreScreen.TIER_KEY, "Chamber tier: %s");
+        add(ResonatorCoreScreen.LIMITED_KEY, "Limited by: %s");
+        add(ResonatorCoreScreen.MISSING_KEY, "%s column: %s missing");
+        for (Direction side : ChamberStructure.SIDES) {
+            add(ResonatorCoreScreen.SIDE_KEY + side.getSerializedName(), capitalize(side.getSerializedName()));
+        }
+        add(ResonanceCategory.TITLE_KEY, "Resonance Chamber");
+        add(ResonanceCategory.COST_KEY, "%s FE, at least %s ticks");
+        add(ResonanceCategory.TIER_KEY, "%s chamber or better");
+    }
+
+    private void status(ChamberStatus status, String text) {
+        add(ResonatorCoreScreen.STATUS_KEY + status.name().toLowerCase(Locale.ROOT), text);
+    }
+
+    private static String capitalize(String word) {
+        return Character.toUpperCase(word.charAt(0)) + word.substring(1);
     }
 
     private void conduitGui() {

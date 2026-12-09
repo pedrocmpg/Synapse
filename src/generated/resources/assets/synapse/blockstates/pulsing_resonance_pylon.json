@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "synapse:block/pulsing_resonance_pylon"
+    },
+    "active=true": {
+      "model": "synapse:block/pulsing_resonance_pylon_active"
+    }
+  }
+}

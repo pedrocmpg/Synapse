@@ -20,6 +20,9 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.SIMPLE_GENERATOR.get());
                         output.accept(ModItems.SPARKING_ENERGY_AXON.get());
                         output.accept(ModItems.SYNAPTIC_WRENCH.get());
+                        output.accept(ModItems.RESONATOR_CORE.get());
+                        ModItems.PYLONS.values().forEach(pylon -> output.accept(pylon.get()));
+                        ModItems.ENGRAMS.values().forEach(engram -> output.accept(engram.get()));
                         for (SynapseOre ore : SynapseOre.values()) {
                             output.accept(ModItems.ORES.get(ore).get());
                             output.accept(ModItems.RAW_MATERIALS.get(ore).get());

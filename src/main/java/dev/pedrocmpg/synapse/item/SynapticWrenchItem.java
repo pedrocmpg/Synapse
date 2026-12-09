@@ -34,8 +34,11 @@ public class SynapticWrenchItem extends Item {
         Player player = context.getPlayer();
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
+        Object target = level.getBlockEntity(pos) != null
+                ? level.getBlockEntity(pos)
+                : level.getBlockState(pos).getBlock();
         if (player == null
-                || !(level.getBlockEntity(pos) instanceof WrenchRemovable removable)
+                || !(target instanceof WrenchRemovable removable)
                 || !level.mayInteract(player, pos)
                 || !player.mayUseItemAt(pos, context.getClickedFace(), context.getItemInHand())) {
             return InteractionResult.PASS;

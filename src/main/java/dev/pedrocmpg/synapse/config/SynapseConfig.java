@@ -1,5 +1,10 @@
 package dev.pedrocmpg.synapse.config;
 
+import dev.pedrocmpg.synapse.tier.SynapseTier;
+
+import java.util.EnumMap;
+import java.util.Map;
+
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
@@ -31,6 +36,49 @@ public final class SynapseConfig {
                     "Higher tiers multiply this value.")
             .defineInRange("conduit.energy.sparkingRate", 200, 1, 1_000_000);
 
+    public static final ModConfigSpec.IntValue RESONATOR_CAPACITY = BUILDER
+            .comment("Energy buffer of the Resonator Core (FE)")
+            .defineInRange("resonanceChamber.capacity", 100_000, 1, Integer.MAX_VALUE);
+
+    public static final ModConfigSpec.IntValue RESONATOR_MAX_INPUT = BUILDER
+            .comment("Maximum energy the Resonator Core accepts per transfer (FE).",
+                    "Keep it above energy / ticks of the biggest recipe.")
+            .defineInRange("resonanceChamber.maxInput", 10_000, 1, Integer.MAX_VALUE);
+
+    /** Custo e tempo mínimo das receitas da câmara, pelo tier delas. */
+    private record ResonanceValues(ModConfigSpec.IntValue energy, ModConfigSpec.IntValue ticks) {}
+
+    private static final Map<SynapseTier, ResonanceValues> RESONANCE = new EnumMap<>(SynapseTier.class);
+
+    static {
+        defineResonance(SynapseTier.SPARKING, 20_000, 200);
+        defineResonance(SynapseTier.PULSING, 100_000, 300);
+        defineResonance(SynapseTier.SURGING, 500_000, 400);
+        defineResonance(SynapseTier.CASCADING, 2_500_000, 600);
+    }
+
+    private static void defineResonance(SynapseTier tier, int energy, int ticks) {
+        String path = "resonanceChamber." + tier.getSerializedName() + ".";
+        RESONANCE.put(tier, new ResonanceValues(
+                BUILDER.comment("Total energy of a " + tier.getSerializedName() + " recipe (FE)")
+                        .defineInRange(path + "energy", energy, 1, Integer.MAX_VALUE),
+                BUILDER.comment("Minimum duration of a " + tier.getSerializedName() + " recipe (ticks)")
+                        .defineInRange(path + "ticks", ticks, 1, 1_000_000)));
+    }
+
+    public static boolean hasResonanceValues(SynapseTier tier) {
+        return RESONANCE.containsKey(tier);
+    }
+
+    public static int resonanceEnergy(SynapseTier tier) {
+        return RESONANCE.get(tier).energy().get();
+    }
+
+    public static int resonanceTicks(SynapseTier tier) {
+        return RESONANCE.get(tier).ticks().get();
+    }
+
+    // Precisa ficar depois de todas as definições.
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private SynapseConfig() {}

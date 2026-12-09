@@ -9,6 +9,9 @@ import dev.pedrocmpg.synapse.conduit.ConduitKind;
 import dev.pedrocmpg.synapse.item.SynapticWrenchItem;
 import dev.pedrocmpg.synapse.tier.SynapseTier;
 import dev.pedrocmpg.synapse.worldgen.SynapseOre;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -37,6 +40,25 @@ public final class ModItems {
             RAW_MATERIALS.put(ore, ITEMS.registerSimpleItem(ore.rawId()));
             RAW_BLOCKS.put(ore, ITEMS.registerSimpleBlockItem(ore.rawBlockId(), ModBlocks.RAW_BLOCKS.get(ore)));
         }
+    }
+
+    public static final DeferredItem<BlockItem> RESONATOR_CORE =
+            ITEMS.registerSimpleBlockItem(ModBlocks.RESONATOR_CORE);
+    public static final Map<SynapseTier, DeferredItem<BlockItem>> PYLONS = new EnumMap<>(SynapseTier.class);
+    /** Os cristais de tier. */
+    public static final Map<SynapseTier, DeferredItem<Item>> ENGRAMS = new EnumMap<>(SynapseTier.class);
+
+    static {
+        for (SynapseOre ore : SynapseOre.values()) {
+            SynapseTier tier = ore.tier();
+            PYLONS.put(tier, ITEMS.registerSimpleBlockItem(ModBlocks.PYLONS.get(tier)));
+            ENGRAMS.put(tier, ITEMS.registerSimpleItem(tier.getSerializedName() + "_engram"));
+        }
+    }
+
+    public static TagKey<Item> engramTag(SynapseTier tier) {
+        return ItemTags.create(ResourceLocation.fromNamespaceAndPath("c",
+                "gems/" + tier.getSerializedName() + "_engram"));
     }
 
     private ModItems() {}

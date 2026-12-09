@@ -9,6 +9,9 @@ import dev.pedrocmpg.synapse.Synapse;
 import dev.pedrocmpg.synapse.conduit.bundle.ConduitBundleBlock;
 import dev.pedrocmpg.synapse.machine.base.MachineBlock;
 import dev.pedrocmpg.synapse.machine.generator.SimpleGeneratorBlock;
+import dev.pedrocmpg.synapse.resonance.ResonancePylonBlock;
+import dev.pedrocmpg.synapse.resonance.ResonatorCoreBlock;
+import dev.pedrocmpg.synapse.tier.SynapseTier;
 import dev.pedrocmpg.synapse.worldgen.SynapseOre;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -58,6 +61,31 @@ public final class ModBlocks {
                     .strength(5.0F, 6.0F)
                     .sound(SoundType.STONE)
                     .requiresCorrectToolForDrops()));
+
+    public static final DeferredBlock<ResonatorCoreBlock> RESONATOR_CORE = BLOCKS.registerBlock("resonator_core",
+            ResonatorCoreBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(3.5F)
+                    .sound(SoundType.METAL)
+                    .lightLevel(state -> state.getValue(MachineBlock.LIT) ? 13 : 0));
+
+    /** Um pilar por tier que tem minério (Sparking a Cascading). */
+    public static final Map<SynapseTier, DeferredBlock<ResonancePylonBlock>> PYLONS = new EnumMap<>(SynapseTier.class);
+
+    static {
+        for (SynapseOre ore : SynapseOre.values()) {
+            SynapseTier tier = ore.tier();
+            PYLONS.put(tier, BLOCKS.registerBlock(tier.getSerializedName() + "_resonance_pylon",
+                    properties -> new ResonancePylonBlock(tier, properties),
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .strength(3.0F)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+                            .lightLevel(state -> state.getValue(ResonancePylonBlock.ACTIVE) ? 10 : 0)));
+        }
+    }
 
     private static <T> Map<SynapseOre, T> perOre(Function<SynapseOre, T> register) {
         Map<SynapseOre, T> map = new EnumMap<>(SynapseOre.class);

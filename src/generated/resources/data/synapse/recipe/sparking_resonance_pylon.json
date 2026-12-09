@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "M": {
+      "tag": "c:raw_materials/dendrite"
+    }
+  },
+  "pattern": [
+    "M",
+    "M",
+    "M"
+  ],
+  "result": {
+    "count": 1,
+    "id": "synapse:sparking_resonance_pylon"
+  }
+}

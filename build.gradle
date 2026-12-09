@@ -156,7 +156,9 @@ tasks.named('check') {
 
 dependencies {
     // Mods de ambiente de dev: carregam no runClient/runData, mas ficam fora do jar, do POM e do
-    // neoforge.mods.toml. O código do Synapse não pode usar as APIs deles. Versões em gradle.properties.
+    // neoforge.mods.toml. O código do Synapse não pode usar as APIs deles, exceto o plugin opcional do JEI
+    // (client/jei). Versões em gradle.properties.
+    compileOnly "maven.modrinth:jei:${jei_version_id}"
     localRuntime "maven.modrinth:jei:${jei_version_id}"
     localRuntime "maven.modrinth:mekanism:${mekanism_version_id}"
     localRuntime "curse.maven:ato-405593:${alltheores_file_id}"

@@ -1,0 +1,11 @@
+{
+  "type": "synapse:resonance",
+  "base": {
+    "tag": "c:raw_materials/dendrite"
+  },
+  "result": {
+    "count": 1,
+    "id": "synapse:sparking_engram"
+  },
+  "tier": "sparking"
+}

@@ -90,7 +90,7 @@ O que está aqui é decisão tomada, mas **só é implementado na etapa correspo
 - Tiers centralizados num enum/registro único (cor, multiplicadores de capacidade e velocidade); tudo puxa dele.
 - **Conduits de tiers diferentes (Etapa 5):** conduits do mesmo tipo e de tiers diferentes **não se conectam**; cada tier é uma rede própria. Um bundle tem só um tier por tipo: colocar outro tier substitui o atual e devolve o antigo ao jogador.
 
-### Minérios e cristais
+### Minérios e Engrams
 - Um minério por tier, cada um num lugar mais difícil. Os nomes seguem o caminho de um sinal no neurônio: **dendrito → axônio → mielina → córtex**.
 
 | Tier | Minério / bruto | Onde | Altura | Frequência | Picareta mínima |
@@ -104,20 +104,30 @@ O que está aqui é decisão tomada, mas **só é implementado na etapa correspo
 - Fonte única no código: `worldgen/SynapseOre`.
 - O minério dropa o bruto (com Fortune) e, com silk touch, o próprio minério.
 - O bruto **não tem receita de fundição**: só é usado energizado na Resonance Chamber (e nas receitas do tier zero). 9 brutos ↔ 1 bloco de bruto, que pede a mesma picareta do minério.
-- Cadeia de cada tier: minerar o minério → material bruto → energizar na Resonance Chamber → **cristal do tier**.
-- Os cristais são o material central das receitas de cada tier.
+- Cadeia de cada tier: minerar o minério → material bruto → energizar na Resonance Chamber → **Engram do tier**.
+- Os cristais de tier se chamam **Engrams** (Sparking, Pulsing, Surging e Cascading Engram) e são o material central das receitas de cada tier. Tags `c:gems/<tier>_engram`.
 - **Tier zero:** o material bruto do minério Sparking é o início da cadeia, usado para montar a primeira câmara.
 - **All The Ores:** TODAS as receitas usam tags comuns (`c:ingots/...`, `c:ores/...`, `c:raw_materials/...`). Os minérios do Synapse também são registrados nas tags `c:` correspondentes.
 - Não criar metais comuns (estanho, chumbo, prata etc.): eles vêm do ATO ou de outros mods pelas tags.
 
 ### Resonance Chamber (multibloco de energização)
-- Núcleo: **Resonator Core**, onde entra o material a energizar.
-- Em volta, colunas de **Resonance Pylons**. O tier dos pilares define o tier máximo de cristal que a câmara produz.
-- **Primeira câmara:** os pilares Sparking são feitos com Sparking bruto; o Resonator Core, com Sparking bruto + ferro + redstone (tags `c:`).
-- **Trava de progressão:** do Pulsing em diante, os pilares de um tier são feitos com o cristal do tier anterior. Não dá para pular tier.
-- Energia entra por um bloco de input (compatível com os conduits). Quanto maior o tier, mais FE por operação.
-- O cristal Sparking é feito numa câmara básica alimentada pelo Simple Generator, para fechar o início da cadeia.
-- Receitas da câmara via `RecipeType` próprio + datagen.
+- **Estrutura:** o **Resonator Core** no centro e 4 colunas de 3 **Resonance Pylons**, a 2 blocos dele nas direções cardeais (área 5x5), com a base no nível do Core.
+- Tiers misturados formam a câmara, mas vale o **menor** tier entre os pilares. A GUI mostra o tier efetivo e a coluna que limita; incompleta, diz o que falta em cada coluna.
+- A estrutura só é relida quando um bloco dela muda, nunca por tick.
+- Pilares com neon emissivo na cor do tier, mais forte com a câmara trabalhando.
+- O Core recebe FE por qualquer face e tem buffer próprio. Itens pela GUI e por automação: entram só ingredientes válidos e sai só o resultado.
+- Faltando energia o processo fica mais lento; nada trava nem perde progresso.
+- Receitas por `RecipeType` próprio (`synapse:resonance`) e datagen; FE e tempo mínimo por tier ficam na config:
+
+| Resultado | Ingredientes | FE | Tempo mínimo | Câmara mínima |
+| --- | --- | --- | --- | --- |
+| Sparking Engram | Raw Dendrite | 20.000 | 200 ticks | Sparking |
+| Pulsing Engram | Raw Axonite + Sparking Engram | 100.000 | 300 ticks | Pulsing |
+| Surging Engram | Raw Myelite + Pulsing Engram | 500.000 | 400 ticks | Surging |
+| Cascading Engram | Raw Cortexite + Surging Engram | 2.500.000 | 600 ticks | Cascading |
+
+- **Primeira câmara:** pilares Sparking feitos de Raw Dendrite; Resonator Core de Raw Dendrite + ferro + redstone (tags `c:`).
+- **Trava de progressão:** do Pulsing em diante, os pilares de um tier são feitos com o Engram do tier anterior. Não dá para pular tier.
 
 ### Synaptic Wrench
 - A chave inglesa do mod se chama **Synaptic Wrench** e entra também na tag `c:tools/wrench`.
@@ -126,7 +136,7 @@ O que está aqui é decisão tomada, mas **só é implementado na etapa correspo
 - **Com a Synaptic Wrench ou com silk touch:** o bloco mantém a energia armazenada e as configurações (lados/modos), via data components.
   - A wrench manda o bloco direto para o inventário.
   - O silk touch dropa o bloco no chão.
-- **Sem nenhum dos dois:** dropa o cristal do tier do bloco; um bloco **sem tier** (como o Simple Generator) dropa a si mesmo.
+- **Sem nenhum dos dois:** dropa o Engram do tier do bloco; um bloco **sem tier** (como o Simple Generator) dropa a si mesmo.
 - O inventário de itens **sempre** cai no chão, em todos os casos.
 
 ### Conduits (estilo Ender IO)
@@ -199,7 +209,7 @@ Carregam no `runClient`/`runData` para testar compatibilidade. Versões em `grad
 | Mekanism 10.7.19.85 | `maven.modrinth:mekanism:${mekanism_version_id}` | Modrinth Maven |
 | All The Ores 3.2.0 (AllTheMods) | `curse.maven:ato-405593:${alltheores_file_id}` | CurseMaven |
 
-- Eles **não entram** no `neoforge.mods.toml`, no jar nem no POM, e o código do Synapse **não usa** as APIs deles.
+- Eles **não entram** no `neoforge.mods.toml`, no jar nem no POM, e o código do Synapse **não usa** as APIs deles. Exceção: o plugin opcional do JEI (`client/jei`), com o JEI também em `compileOnly`.
 - No Modrinth, usar o **ID da versão**: o mesmo número de versão existe para vários loaders.
 - O "All The Ores" do Modrinth é outro projeto (um datapack); o oficial vem do CurseForge.
 
@@ -223,11 +233,11 @@ Java 21 obrigatório. Se o `java` do PATH não for o 21, definir `JAVA_HOME` (ex
 - [x] **Etapa 0:** setup do MDK, mod id, `build` e `runClient` funcionando
 - [x] **Etapa 1:** base de máquina (`MachineBlockEntity`, menu e tela genéricos) + **Simple Generator** (queima combustível → FE, GUI com barra de energia e de queima)
 - [x] **Etapa 2a:** framework de conduits (bundle, grafo genérico, save/load, sync) + **energy conduit**. Inclui a definição do enum de tiers (só os dados), para o conduit já nascer puxando dele.
-- [x] **Etapa 2b:** renderização do bundle + **Synaptic Wrench** (retirada com dados preservados e silk touch). Até existirem os cristais, quebrar sem ferramenta dropa o próprio bloco (provisório).
+- [x] **Etapa 2b:** renderização do bundle + **Synaptic Wrench** (retirada com dados preservados e silk touch). Até a Etapa 5, quebrar sem ferramenta dropa o próprio bloco (provisório).
 - [x] **Etapa 2c:** GUI de configuração por face
 - [x] **Etapa 3:** sistema de tiers completo (cores, multiplicadores) + minérios Sparking, Pulsing, Surging e Cascading (worldgen + tags `c:`). Inclui as receitas do Sparking Energy Axon (Sparking bruto) e da Synaptic Wrench (ferro + Sparking bruto), por tags `c:`.
-- [ ] **Etapa 4:** **Resonance Chamber** + cristais
-- [ ] **Etapa 5:** geradores novos por tier (nomes originais, a decidir comigo; o Simple Generator continua **sem tier**, é o gerador inicial), aplicar tiers aos conduits (inclui o Epiphanic; tiers diferentes não se conectam, ver Design: Tiers) e completar a regra de drop (cristal do tier)
+- [ ] **Etapa 4:** **Resonance Chamber** + Engrams
+- [ ] **Etapa 5:** geradores novos por tier (nomes originais, a decidir comigo; o Simple Generator continua **sem tier**, é o gerador inicial), aplicar tiers aos conduits (inclui o Epiphanic; tiers diferentes não se conectam, ver Design: Tiers) e completar a regra de drop (Engram do tier)
 - [ ] **Etapa 6:** **item conduit**. **Antes dele:** colocar ou quebrar um conduit passa a recalcular só a rede afetada, não todas as redes da dimensão.
 - [ ] **Etapa 7:** configuração de lados e redstone control das máquinas (reaproveita a GUI por face da 2c)
 - [ ] **Etapa 8:** máquinas de processamento (lista e nomes a decidir junto)

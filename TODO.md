@@ -8,4 +8,6 @@
 - Antes da Etapa 6: o `ConduitGraph` recalcula todas as redes da dimensão a cada conduit colocado ou quebrado; deve recalcular só a rede afetada.
 - Antes do segundo tipo de conduit (Etapa 6): a wrench hoje retira o bundle inteiro e precisa passar a retirar só o conduit clicado; o desenho do núcleo no `ConduitBundleModel` é o de energia; e o deslocamento dentro do bundle depende de quantos conduits há, então bundles vizinhos com conteúdos diferentes não alinham os braços.
 - O bundle não mostra no mundo o modo nem o canal de cada face; só a GUI.
-- Drop provisório: quebrar um conduit sem silk touch devolve o próprio conduit, até existirem os cristais.
+- Drop provisório: quebrar um conduit ou um pilar sem silk touch devolve o próprio bloco; a Etapa 5 passa a dropar o Engram do tier.
+- Texturas `block/resonator_core_glow` e `item/engram_{base,glow}` são provisórias; o Core reaproveita a base do bloco de bruto e os pilares, as texturas do conduit.
+- Não há Resonance Pylon Epiphanic (criativo); decidir se entra junto com o resto do Epiphanic na Etapa 5.

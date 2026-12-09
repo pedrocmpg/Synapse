@@ -1,0 +1,14 @@
+{
+  "type": "synapse:resonance",
+  "base": {
+    "tag": "c:raw_materials/axonite"
+  },
+  "catalyst": {
+    "tag": "c:gems/sparking_engram"
+  },
+  "result": {
+    "count": 1,
+    "id": "synapse:pulsing_engram"
+  },
+  "tier": "pulsing"
+}

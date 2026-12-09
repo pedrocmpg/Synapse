@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "M": {
+      "tag": "c:gems/pulsing_engram"
+    }
+  },
+  "pattern": [
+    "M",
+    "M",
+    "M"
+  ],
+  "result": {
+    "count": 1,
+    "id": "synapse:surging_resonance_pylon"
+  }
+}

@@ -23,6 +23,10 @@ public class ModItemTagsProvider extends ItemTagsProvider {
     @Override
     protected void addTags(HolderLookup.Provider provider) {
         tag(Tags.Items.TOOLS_WRENCH).add(ModItems.SYNAPTIC_WRENCH.get());
+        ModItems.ENGRAMS.forEach((tier, engram) -> {
+            tag(ModItems.engramTag(tier)).add(engram.get());
+            tag(Tags.Items.GEMS).addTag(ModItems.engramTag(tier));
+        });
         for (SynapseOre ore : SynapseOre.values()) {
             tag(ore.rawTag()).add(ModItems.RAW_MATERIALS.get(ore).get());
             tag(Tags.Items.RAW_MATERIALS).addTag(ore.rawTag());

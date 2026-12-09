@@ -1,0 +1,14 @@
+{
+  "type": "synapse:resonance",
+  "base": {
+    "tag": "c:raw_materials/myelite"
+  },
+  "catalyst": {
+    "tag": "c:gems/pulsing_engram"
+  },
+  "result": {
+    "count": 1,
+    "id": "synapse:surging_engram"
+  },
+  "tier": "surging"
+}

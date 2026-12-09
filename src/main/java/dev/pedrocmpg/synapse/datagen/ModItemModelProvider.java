@@ -3,6 +3,7 @@ package dev.pedrocmpg.synapse.datagen;
 import dev.pedrocmpg.synapse.Synapse;
 import dev.pedrocmpg.synapse.conduit.ConduitItem;
 import dev.pedrocmpg.synapse.registry.ModItems;
+import dev.pedrocmpg.synapse.tier.SynapseTier;
 import dev.pedrocmpg.synapse.worldgen.SynapseOre;
 import net.minecraft.core.Direction;
 import net.minecraft.data.PackOutput;
@@ -25,18 +26,28 @@ public class ModItemModelProvider extends ItemModelProvider {
             withExistingParent(ore.oreId(), modLoc("block/" + ore.oreId()));
             withExistingParent(ore.rawBlockId(), modLoc("block/" + ore.rawBlockId()));
             rawMaterial(ore);
+            engram(ore.tier());
         }
         String wrench = ModItems.SYNAPTIC_WRENCH.getId().getPath();
         withExistingParent(wrench, mcLoc("item/handheld")).texture("layer0", modLoc("item/" + wrench));
     }
 
+    private void engram(SynapseTier tier) {
+        glowingItem(tier.getSerializedName() + "_engram", "engram", tier);
+    }
+
     /** Torrão grafite com os veios emissivos na cor do tier. */
     private void rawMaterial(SynapseOre ore) {
-        withExistingParent(ore.rawId(), mcLoc("item/generated"))
-                .texture("layer0", modLoc("item/raw_material_base"))
-                .texture("layer1", modLoc("item/raw_material_glow"))
+        glowingItem(ore.rawId(), "raw_material", ore.tier());
+    }
+
+    /** Item em duas camadas: a base e, por cima, o brilho emissivo na cor do tier. */
+    private void glowingItem(String name, String texture, SynapseTier tier) {
+        withExistingParent(name, mcLoc("item/generated"))
+                .texture("layer0", modLoc("item/" + texture + "_base"))
+                .texture("layer1", modLoc("item/" + texture + "_glow"))
                 .customLoader(ItemLayerModelBuilder::begin)
-                .color(ore.tier().argb(), 1)
+                .color(tier.argb(), 1)
                 .emissive(15, 15, 1);
     }
 

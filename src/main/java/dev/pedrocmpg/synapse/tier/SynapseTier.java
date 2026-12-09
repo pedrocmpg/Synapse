@@ -1,10 +1,16 @@
 package dev.pedrocmpg.synapse.tier;
 
+import java.util.Locale;
+
+import com.mojang.serialization.Codec;
+
+import net.minecraft.util.StringRepresentable;
+
 /**
  * Fonte única dos tiers do mod. Máquinas, geradores, conduits e pilares puxam cor e multiplicadores daqui.
  * Os valores base ficam em cada conteúdo (config); o tier só os multiplica.
  */
-public enum SynapseTier {
+public enum SynapseTier implements StringRepresentable {
     SPARKING(0xFFD54F, 1),
     PULSING(0xEC407A, 4),
     SURGING(0xFF7043, 16),
@@ -14,12 +20,23 @@ public enum SynapseTier {
     /** Criativo, sem receita. O multiplicador máximo satura qualquer valor base, ou seja, é ilimitado. */
     EPIPHANIC(0xFFFFFF, Integer.MAX_VALUE);
 
+    public static final Codec<SynapseTier> CODEC = StringRepresentable.fromEnum(SynapseTier::values);
+
     private final int color;
     private final int multiplier;
 
     SynapseTier(int color, int multiplier) {
         this.color = color;
         this.multiplier = multiplier;
+    }
+
+    @Override
+    public String getSerializedName() {
+        return name().toLowerCase(Locale.ROOT);
+    }
+
+    public String translationKey() {
+        return "tier.synapse." + getSerializedName();
     }
 
     /** Cor do tier em 0xRRGGBB. */

@@ -21,7 +21,9 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
 
     @Override
     protected void addTags(HolderLookup.Provider provider) {
-        tag(BlockTags.MINEABLE_WITH_PICKAXE).add(ModBlocks.SIMPLE_GENERATOR.get(), ModBlocks.CONDUIT_BUNDLE.get());
+        tag(BlockTags.MINEABLE_WITH_PICKAXE).add(ModBlocks.SIMPLE_GENERATOR.get(), ModBlocks.CONDUIT_BUNDLE.get(),
+                ModBlocks.RESONATOR_CORE.get());
+        ModBlocks.PYLONS.values().forEach(pylon -> tag(BlockTags.MINEABLE_WITH_PICKAXE).add(pylon.get()));
         for (SynapseOre ore : SynapseOre.values()) {
             Block oreBlock = ModBlocks.ORES.get(ore).get();
             Block rawBlock = ModBlocks.RAW_BLOCKS.get(ore).get();

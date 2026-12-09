@@ -18,5 +18,9 @@ public final class ModCapabilities {
                 (generator, side) -> generator.getAutomationInventory());
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlockEntities.CONDUIT_BUNDLE.get(),
                 (bundle, side) -> bundle.energyCapability(side));
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlockEntities.RESONATOR_CORE.get(),
+                (core, side) -> core.getEnergyStorage());
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.RESONATOR_CORE.get(),
+                (core, side) -> core.getAutomationInventory());
     }
 }

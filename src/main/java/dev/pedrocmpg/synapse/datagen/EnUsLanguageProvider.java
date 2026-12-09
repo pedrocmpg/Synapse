@@ -10,6 +10,8 @@ import dev.pedrocmpg.synapse.conduit.FaceMode;
 import dev.pedrocmpg.synapse.conduit.gui.ConduitFaceMenu;
 import dev.pedrocmpg.synapse.machine.base.MachineBlock;
 import dev.pedrocmpg.synapse.machine.base.MachineScreen;
+import dev.pedrocmpg.synapse.machine.generator.GeneratorScreen;
+import dev.pedrocmpg.synapse.machine.generator.GeneratorType;
 import dev.pedrocmpg.synapse.registry.ModBlocks;
 import dev.pedrocmpg.synapse.registry.ModItems;
 import dev.pedrocmpg.synapse.resonance.ChamberStatus;
@@ -30,7 +32,9 @@ public class EnUsLanguageProvider extends LanguageProvider {
         add("itemGroup." + Synapse.MODID, "Synapse");
         add(ModBlocks.SIMPLE_GENERATOR.get(), "Simple Generator");
         add(ModBlocks.CONDUIT_BUNDLE.get(), "Conduit Bundle");
-        add(ModItems.SPARKING_ENERGY_AXON.get(), "Sparking Energy Axon");
+        ModItems.ENERGY_AXONS.forEach((tier, axon) ->
+                add(axon.get(), capitalize(tier.getSerializedName()) + " Energy Axon"));
+        generators();
         add(ModItems.SYNAPTIC_WRENCH.get(), "Synaptic Wrench");
         add(MachineScreen.ENERGY_TOOLTIP_KEY, "%s / %s FE");
         add(MachineBlock.STORED_ENERGY_KEY, "Stored: %s FE");
@@ -41,6 +45,17 @@ public class EnUsLanguageProvider extends LanguageProvider {
             add(ModItems.RAW_MATERIALS.get(ore).get(), "Raw " + ore.displayName());
             add(ModBlocks.RAW_BLOCKS.get(ore).get(), "Block of Raw " + ore.displayName());
         }
+    }
+
+    private void generators() {
+        ModBlocks.GENERATORS.forEach((type, byTier) -> byTier.forEach((tier, block) ->
+                add(block.get(), capitalize(tier.getSerializedName()) + " " + type.displayName())));
+        add(GeneratorScreen.RATE_KEY, "Output: %s FE/t");
+        add(GeneratorScreen.infoKey(GeneratorType.SCULK_TRANSDUCER), "Last vibration: %s%%");
+        add(GeneratorScreen.infoKey(GeneratorType.NERVE_SIPHON), "Draining: %s mobs");
+        add(GeneratorScreen.infoKey(GeneratorType.ENGRAM_BURNER), "Stored XP: %s");
+        add("death.attack.synapse.nerve_siphon", "%1$s was drained by a Nerve Siphon");
+        add("death.attack.synapse.nerve_siphon.player", "%1$s was drained by a Nerve Siphon");
     }
 
     private void resonance() {

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "E": {
+      "tag": "c:gems/surging_engram"
+    },
+    "G": {
+      "item": "synapse:pulsing_sculk_transducer"
+    }
+  },
+  "pattern": [
+    " E ",
+    "EGE",
+    " E "
+  ],
+  "result": {
+    "count": 1,
+    "id": "synapse:surging_sculk_transducer"
+  }
+}

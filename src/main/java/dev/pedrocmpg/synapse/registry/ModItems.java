@@ -7,6 +7,7 @@ import dev.pedrocmpg.synapse.Synapse;
 import dev.pedrocmpg.synapse.conduit.ConduitItem;
 import dev.pedrocmpg.synapse.conduit.ConduitKind;
 import dev.pedrocmpg.synapse.item.SynapticWrenchItem;
+import dev.pedrocmpg.synapse.machine.generator.GeneratorType;
 import dev.pedrocmpg.synapse.tier.SynapseTier;
 import dev.pedrocmpg.synapse.worldgen.SynapseOre;
 import net.minecraft.resources.ResourceLocation;
@@ -23,9 +24,27 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> SIMPLE_GENERATOR = ITEMS.registerSimpleBlockItem("simple_generator",
             ModBlocks.SIMPLE_GENERATOR);
 
-    public static final DeferredItem<ConduitItem> SPARKING_ENERGY_AXON = ITEMS.registerItem("sparking_energy_axon",
-            properties -> new ConduitItem(ModBlocks.CONDUIT_BUNDLE.get(), ConduitKind.ENERGY, SynapseTier.SPARKING,
-                    properties));
+    public static final Map<SynapseTier, DeferredItem<ConduitItem>> ENERGY_AXONS = new EnumMap<>(SynapseTier.class);
+
+    static {
+        for (SynapseTier tier : SynapseTier.WITH_CONTENT) {
+            ENERGY_AXONS.put(tier, ITEMS.registerItem(tier.getSerializedName() + "_energy_axon",
+                    properties -> new ConduitItem(ModBlocks.CONDUIT_BUNDLE.get(), ConduitKind.ENERGY, tier,
+                            properties)));
+        }
+    }
+
+    public static final Map<GeneratorType, Map<SynapseTier, DeferredItem<BlockItem>>> GENERATORS =
+            new EnumMap<>(GeneratorType.class);
+
+    static {
+        for (GeneratorType type : GeneratorType.values()) {
+            Map<SynapseTier, DeferredItem<BlockItem>> byTier = new EnumMap<>(SynapseTier.class);
+            ModBlocks.GENERATORS.get(type).forEach((tier, block) ->
+                    byTier.put(tier, ITEMS.registerSimpleBlockItem(block)));
+            GENERATORS.put(type, byTier);
+        }
+    }
 
     public static final DeferredItem<SynapticWrenchItem> SYNAPTIC_WRENCH = ITEMS.registerItem("synaptic_wrench",
             SynapticWrenchItem::new, new Item.Properties().stacksTo(1));

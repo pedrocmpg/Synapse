@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "facing=east,lit=false": {
+      "model": "synapse:block/epiphanic_nerve_siphon"
+    },
+    "facing=east,lit=true": {
+      "model": "synapse:block/epiphanic_nerve_siphon_on"
+    },
+    "facing=north,lit=false": {
+      "model": "synapse:block/epiphanic_nerve_siphon"
+    },
+    "facing=north,lit=true": {
+      "model": "synapse:block/epiphanic_nerve_siphon_on"
+    },
+    "facing=south,lit=false": {
+      "model": "synapse:block/epiphanic_nerve_siphon"
+    },
+    "facing=south,lit=true": {
+      "model": "synapse:block/epiphanic_nerve_siphon_on"
+    },
+    "facing=west,lit=false": {
+      "model": "synapse:block/epiphanic_nerve_siphon"
+    },
+    "facing=west,lit=true": {
+      "model": "synapse:block/epiphanic_nerve_siphon_on"
+    }
+  }
+}

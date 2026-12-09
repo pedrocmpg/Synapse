@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "facing=east,lit=false": {
+      "model": "synapse:block/sparking_sculk_transducer"
+    },
+    "facing=east,lit=true": {
+      "model": "synapse:block/sparking_sculk_transducer_on"
+    },
+    "facing=north,lit=false": {
+      "model": "synapse:block/sparking_sculk_transducer"
+    },
+    "facing=north,lit=true": {
+      "model": "synapse:block/sparking_sculk_transducer_on"
+    },
+    "facing=south,lit=false": {
+      "model": "synapse:block/sparking_sculk_transducer"
+    },
+    "facing=south,lit=true": {
+      "model": "synapse:block/sparking_sculk_transducer_on"
+    },
+    "facing=west,lit=false": {
+      "model": "synapse:block/sparking_sculk_transducer"
+    },
+    "facing=west,lit=true": {
+      "model": "synapse:block/sparking_sculk_transducer_on"
+    }
+  }
+}

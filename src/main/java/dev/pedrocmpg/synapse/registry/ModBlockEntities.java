@@ -2,9 +2,15 @@ package dev.pedrocmpg.synapse.registry;
 
 import dev.pedrocmpg.synapse.Synapse;
 import dev.pedrocmpg.synapse.conduit.bundle.ConduitBundleBlockEntity;
+import dev.pedrocmpg.synapse.machine.generator.EngramBurnerBlockEntity;
+import dev.pedrocmpg.synapse.machine.generator.GeneratorType;
+import dev.pedrocmpg.synapse.machine.generator.NerveSiphonBlockEntity;
+import dev.pedrocmpg.synapse.machine.generator.SculkTransducerBlockEntity;
 import dev.pedrocmpg.synapse.machine.generator.SimpleGeneratorBlockEntity;
 import dev.pedrocmpg.synapse.resonance.ResonatorCoreBlockEntity;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -27,6 +33,24 @@ public final class ModBlockEntities {
             BLOCK_ENTITIES.register("resonator_core", () -> BlockEntityType.Builder
                     .of(ResonatorCoreBlockEntity::new, ModBlocks.RESONATOR_CORE.get())
                     .build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SculkTransducerBlockEntity>> SCULK_TRANSDUCER =
+            generator(GeneratorType.SCULK_TRANSDUCER, SculkTransducerBlockEntity::new);
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<NerveSiphonBlockEntity>> NERVE_SIPHON =
+            generator(GeneratorType.NERVE_SIPHON, NerveSiphonBlockEntity::new);
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EngramBurnerBlockEntity>> ENGRAM_BURNER =
+            generator(GeneratorType.ENGRAM_BURNER, EngramBurnerBlockEntity::new);
+
+    /** Um tipo de block entity por gerador, válido para os blocos de todos os tiers dele. */
+    private static <T extends BlockEntity> DeferredHolder<BlockEntityType<?>, BlockEntityType<T>> generator(
+            GeneratorType type, BlockEntityType.BlockEntitySupplier<T> factory) {
+        return BLOCK_ENTITIES.register(type.id(), () -> BlockEntityType.Builder
+                .of(factory, ModBlocks.GENERATORS.get(type).values().stream()
+                        .map(block -> block.get()).toArray(Block[]::new))
+                .build(null));
+    }
 
     private ModBlockEntities() {}
 }

@@ -1,6 +1,7 @@
 package dev.pedrocmpg.synapse.client;
 
 import dev.pedrocmpg.synapse.Synapse;
+import dev.pedrocmpg.synapse.machine.generator.GeneratorScreen;
 import dev.pedrocmpg.synapse.machine.generator.SimpleGeneratorScreen;
 import dev.pedrocmpg.synapse.registry.ModBlocks;
 import dev.pedrocmpg.synapse.registry.ModMenus;
@@ -24,6 +25,7 @@ public final class ClientSetup {
     public static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(ModMenus.SIMPLE_GENERATOR.get(), SimpleGeneratorScreen::new);
         event.register(ModMenus.CONDUIT_FACE.get(), ConduitFaceScreen::new);
+        event.register(ModMenus.GENERATOR.get(), GeneratorScreen::new);
         event.register(ModMenus.RESONATOR_CORE.get(), ResonatorCoreScreen::new);
     }
 

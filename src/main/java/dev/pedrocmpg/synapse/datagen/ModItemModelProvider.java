@@ -21,7 +21,7 @@ public class ModItemModelProvider extends ItemModelProvider {
     @Override
     protected void registerModels() {
         withExistingParent("simple_generator", modLoc("block/simple_generator"));
-        conduit(ModItems.SPARKING_ENERGY_AXON);
+        ModItems.ENERGY_AXONS.values().forEach(this::conduit);
         for (SynapseOre ore : SynapseOre.values()) {
             withExistingParent(ore.oreId(), modLoc("block/" + ore.oreId()));
             withExistingParent(ore.rawBlockId(), modLoc("block/" + ore.rawBlockId()));

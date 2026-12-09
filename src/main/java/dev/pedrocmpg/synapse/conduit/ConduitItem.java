@@ -20,7 +20,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Um conduit de um tipo e tier. Colocado no mundo, vira um bundle; usado num bundle que ainda não tem
- * o tipo dele, entra nesse bundle.
+ * o tipo dele, entra nesse bundle; se o bundle tiver o tipo em outro tier, substitui e devolve o antigo.
  */
 public class ConduitItem extends BlockItem {
     private final ConduitKind kind;
@@ -58,13 +58,22 @@ public class ConduitItem extends BlockItem {
                 || (player != null && !player.mayUseItemAt(pos, context.getClickedFace(), stack))) {
             return InteractionResult.PASS;
         }
+        ConduitItem replaced = bundle.conduit(kind);
+        // Na troca de tier a configuração das faces fica, a não ser que o item novo traga a dele.
+        SideConfig config = replaced != null && !stack.has(ModDataComponents.SIDE_CONFIG.get())
+                ? bundle.sideConfig(kind)
+                : sides(stack);
         if (!level.isClientSide) {
-            bundle.add(this, sides(stack));
+            bundle.add(this, config);
         }
         SoundType sound = level.getBlockState(pos).getSoundType(level, pos, player);
         level.playSound(player, pos, sound.getPlaceSound(), SoundSource.BLOCKS,
                 (sound.getVolume() + 1.0F) / 2.0F, sound.getPitch() * 0.8F);
         stack.consume(1, player);
+        // Depois de consumir, para o antigo poder entrar no espaço que abriu.
+        if (replaced != null && player != null && !level.isClientSide) {
+            player.getInventory().placeItemBackInInventory(new ItemStack(replaced));
+        }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 

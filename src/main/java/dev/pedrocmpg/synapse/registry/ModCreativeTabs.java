@@ -18,7 +18,9 @@ public final class ModCreativeTabs {
                     .icon(() -> ModItems.SIMPLE_GENERATOR.get().getDefaultInstance())
                     .displayItems((parameters, output) -> {
                         output.accept(ModItems.SIMPLE_GENERATOR.get());
-                        output.accept(ModItems.SPARKING_ENERGY_AXON.get());
+                        ModItems.ENERGY_AXONS.values().forEach(axon -> output.accept(axon.get()));
+                        ModItems.GENERATORS.values().forEach(byTier ->
+                                byTier.values().forEach(generator -> output.accept(generator.get())));
                         output.accept(ModItems.SYNAPTIC_WRENCH.get());
                         output.accept(ModItems.RESONATOR_CORE.get());
                         ModItems.PYLONS.values().forEach(pylon -> output.accept(pylon.get()));

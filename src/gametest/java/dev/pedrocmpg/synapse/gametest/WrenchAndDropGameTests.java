@@ -9,6 +9,7 @@ import dev.pedrocmpg.synapse.machine.generator.SimpleGeneratorBlockEntity;
 import dev.pedrocmpg.synapse.registry.ModBlocks;
 import dev.pedrocmpg.synapse.registry.ModDataComponents;
 import dev.pedrocmpg.synapse.registry.ModItems;
+import dev.pedrocmpg.synapse.tier.SynapseTier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -99,9 +100,9 @@ public class WrenchAndDropGameTests {
 
         useOnTop(helper, player, wrench, pos);
         helper.assertBlockPresent(Blocks.AIR, pos);
-        helper.assertTrue(player.getInventory().countItem(ModItems.SPARKING_ENERGY_AXON.get()) == 1,
+        helper.assertTrue(player.getInventory().countItem(ModItems.ENERGY_AXONS.get(SynapseTier.SPARKING).get()) == 1,
                 "axon not in the inventory");
-        helper.assertItemEntityNotPresent(ModItems.SPARKING_ENERGY_AXON.get(), pos, 2.0);
+        helper.assertItemEntityNotPresent(ModItems.ENERGY_AXONS.get(SynapseTier.SPARKING).get(), pos, 2.0);
         helper.succeed();
     }
 
@@ -163,7 +164,7 @@ public class WrenchAndDropGameTests {
 
     private static void placeAxon(GameTestHelper helper, BlockPos pos) {
         helper.setBlock(pos, ModBlocks.CONDUIT_BUNDLE.get());
-        ((ConduitBundleBlockEntity) helper.getBlockEntity(pos)).add(ModItems.SPARKING_ENERGY_AXON.get());
+        ((ConduitBundleBlockEntity) helper.getBlockEntity(pos)).add(ModItems.ENERGY_AXONS.get(SynapseTier.SPARKING).get());
     }
 
     private static void useOnTop(GameTestHelper helper, Player player, ItemStack stack, BlockPos pos) {

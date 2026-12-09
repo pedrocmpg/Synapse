@@ -2,6 +2,7 @@ package dev.pedrocmpg.synapse.datagen;
 
 import dev.pedrocmpg.synapse.Synapse;
 import dev.pedrocmpg.synapse.machine.base.MachineBlock;
+import dev.pedrocmpg.synapse.machine.generator.GeneratorType;
 import dev.pedrocmpg.synapse.registry.ModBlocks;
 import dev.pedrocmpg.synapse.resonance.ResonancePylonBlock;
 import dev.pedrocmpg.synapse.tier.SynapseTier;
@@ -26,6 +27,8 @@ public class ModBlockStateProvider extends BlockStateProvider {
         machine(ModBlocks.SIMPLE_GENERATOR.get(), "simple_generator");
         conduitBundle();
         resonatorCore();
+        ModBlocks.GENERATORS.forEach((type, byTier) ->
+                byTier.forEach((tier, block) -> generator(type, tier, block.get())));
         ModBlocks.PYLONS.forEach((tier, pylon) -> pylon(tier, pylon.get()));
         for (SynapseOre ore : SynapseOre.values()) {
             simpleBlock(ModBlocks.ORES.get(ore).get(), glowing(ore.oreId(), ore.tier(),
@@ -50,11 +53,27 @@ public class ModBlockStateProvider extends BlockStateProvider {
                 modLoc("block/resonator_core_glow"), color, light);
     }
 
+    private void generator(GeneratorType type, SynapseTier tier, Block block) {
+        String name = type.blockId(tier);
+        ResourceLocation base = modLoc("block/raw_block_base");
+        ResourceLocation glow = modLoc("block/" + type.id() + "_glow");
+        ModelFile idle = layered(name, base, base, glow, dim(tier), 5);
+        ModelFile working = layered(name + "_on", base, base, glow, tier.argb(), 15);
+        getVariantBuilder(block).forAllStates(state -> ConfiguredModel.builder()
+                .modelFile(state.getValue(MachineBlock.LIT) ? working : idle)
+                .build());
+        itemModels().withExistingParent(name, modLoc("block/" + name));
+    }
+
+    /** A cor do tier mais escura, para o neon de uma máquina parada. */
+    private static int dim(SynapseTier tier) {
+        return 0xFF000000 | (tier.color() >> 1 & 0x7F7F7F);
+    }
+
     private void pylon(SynapseTier tier, ResonancePylonBlock block) {
         String name = tier.getSerializedName() + "_resonance_pylon";
         // Parado: o mesmo neon, mais escuro e com pouca luz própria.
-        int dim = 0xFF000000 | (tier.color() >> 1 & 0x7F7F7F);
-        ModelFile idle = pylonModel(name, dim, 6);
+        ModelFile idle = pylonModel(name, dim(tier), 6);
         ModelFile active = pylonModel(name + "_active", tier.argb(), 15);
         getVariantBuilder(block).forAllStates(state -> ConfiguredModel.builder()
                 .modelFile(state.getValue(ResonancePylonBlock.ACTIVE) ? active : idle)

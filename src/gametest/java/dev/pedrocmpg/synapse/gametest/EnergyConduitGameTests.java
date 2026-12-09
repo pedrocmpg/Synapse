@@ -10,6 +10,7 @@ import dev.pedrocmpg.synapse.conduit.network.ConduitNetworkManager;
 import dev.pedrocmpg.synapse.machine.generator.SimpleGeneratorBlockEntity;
 import dev.pedrocmpg.synapse.registry.ModBlocks;
 import dev.pedrocmpg.synapse.registry.ModItems;
+import dev.pedrocmpg.synapse.tier.SynapseTier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -131,17 +132,17 @@ public class EnergyConduitGameTests {
         placeMekanism(helper, target, "basic_energy_cube");
 
         ConduitBundleBlockEntity bundle = (ConduitBundleBlockEntity) helper.getBlockEntity(axon);
-        helper.assertTrue(!bundle.canAdd(ModItems.SPARKING_ENERGY_AXON.get()), "accepted the same kind twice");
+        helper.assertTrue(!bundle.canAdd(ModItems.ENERGY_AXONS.get(SynapseTier.SPARKING).get()), "accepted the same kind twice");
 
         var registries = helper.getLevel().registryAccess();
         BlockEntity loaded = BlockEntity.loadStatic(bundle.getBlockPos(), bundle.getBlockState(),
                 bundle.saveWithFullMetadata(registries), registries);
         helper.assertTrue(loaded instanceof ConduitBundleBlockEntity copy
-                        && copy.conduit(ConduitKind.ENERGY) == ModItems.SPARKING_ENERGY_AXON.get(),
+                        && copy.conduit(ConduitKind.ENERGY) == ModItems.ENERGY_AXONS.get(SynapseTier.SPARKING).get(),
                 "conduit lost on save/load");
 
         var drops = Block.getDrops(bundle.getBlockState(), helper.getLevel(), bundle.getBlockPos(), bundle);
-        helper.assertTrue(drops.size() == 1 && drops.get(0).is(ModItems.SPARKING_ENERGY_AXON.get()),
+        helper.assertTrue(drops.size() == 1 && drops.get(0).is(ModItems.ENERGY_AXONS.get(SynapseTier.SPARKING).get()),
                 "wrong drops: " + drops);
 
         helper.runAtTickTime(20, () -> {
@@ -156,7 +157,7 @@ public class EnergyConduitGameTests {
         BlockPos floor = new BlockPos(7, 1, 7);
         helper.setBlock(floor, Blocks.STONE);
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        ItemStack stack = new ItemStack(ModItems.SPARKING_ENERGY_AXON.get(), 8);
+        ItemStack stack = new ItemStack(ModItems.ENERGY_AXONS.get(SynapseTier.SPARKING).get(), 8);
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
 
         BlockPos first = floor.above();
@@ -225,7 +226,7 @@ public class EnergyConduitGameTests {
 
     private static void placeAxon(GameTestHelper helper, BlockPos pos) {
         helper.setBlock(pos, ModBlocks.CONDUIT_BUNDLE.get());
-        ((ConduitBundleBlockEntity) helper.getBlockEntity(pos)).add(ModItems.SPARKING_ENERGY_AXON.get());
+        ((ConduitBundleBlockEntity) helper.getBlockEntity(pos)).add(ModItems.ENERGY_AXONS.get(SynapseTier.SPARKING).get());
     }
 
     private static SimpleGeneratorBlockEntity fullGenerator(GameTestHelper helper, BlockPos pos) {

@@ -6,12 +6,15 @@ import java.util.stream.Collectors;
 import dev.pedrocmpg.synapse.registry.ModBlocks;
 import dev.pedrocmpg.synapse.registry.ModDataComponents;
 import dev.pedrocmpg.synapse.registry.ModItems;
+import dev.pedrocmpg.synapse.tier.SynapseTier;
 import dev.pedrocmpg.synapse.worldgen.SynapseOre;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.loot.BlockLootSubProvider;
 import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction;
 
 public class ModBlockLootTables extends BlockLootSubProvider {
@@ -23,8 +26,15 @@ public class ModBlockLootTables extends BlockLootSubProvider {
     protected void generate() {
         machine(ModBlocks.SIMPLE_GENERATOR.get());
         machine(ModBlocks.RESONATOR_CORE.get());
-        // Provisório até a regra de drop por tier (Etapa 5): o pilar dropa a si mesmo.
-        ModBlocks.PYLONS.values().forEach(pylon -> dropSelf(pylon.get()));
+        ModBlocks.PYLONS.forEach((tier, pylon) -> tiered(pylon.get(), MainMaterial.pylon(tier).item()));
+        ModBlocks.GENERATORS.values().forEach(byTier -> byTier.forEach((tier, generator) -> {
+            // O Epiphanic não tem receita, então não há material para devolver.
+            if (SynapseTier.CRAFTABLE.contains(tier)) {
+                tiered(generator.get(), MainMaterial.generator(tier).item());
+            } else {
+                machine(generator.get());
+            }
+        }));
         for (SynapseOre ore : SynapseOre.values()) {
             // Silk touch devolve o minério; sem ele, o material bruto, com Fortune.
             Block block = ModBlocks.ORES.get(ore).get();
@@ -39,6 +49,18 @@ public class ModBlockLootTables extends BlockLootSubProvider {
                 .copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
                 .include(ModDataComponents.ENERGY.get())
                 .when(hasSilkTouch())));
+    }
+
+    /**
+     * Bloco com tier: com silk touch dropa a si mesmo (com a energia, se guardar alguma); sem ele, uma unidade
+     * do material principal da receita.
+     */
+    private void tiered(Block block, ItemLike material) {
+        add(block, createSilkTouchDispatchTable(block, applyExplosionCondition(block, LootItem.lootTableItem(material)))
+                .apply(CopyComponentsFunction
+                        .copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
+                        .include(ModDataComponents.ENERGY.get())
+                        .when(hasSilkTouch())));
     }
 
     @Override

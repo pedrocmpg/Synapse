@@ -80,8 +80,8 @@ public class ConduitBundleBlock extends BaseEntityBlock {
     }
 
     /**
-     * Quebrar devolve os conduits contidos; com silk touch, eles levam a configuração das faces. Provisório
-     * até existirem os cristais, quando quebrar sem silk touch passa a dropar o cristal do tier.
+     * Quebrar devolve os conduits contidos (são baratos e feitos em lote, então não há penalidade); com silk
+     * touch, eles levam a configuração das faces.
      */
     @Override
     protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {

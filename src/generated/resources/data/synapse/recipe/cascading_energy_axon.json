@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "synapse:surging_energy_axon"
+    },
+    "E": {
+      "tag": "c:gems/cascading_engram"
+    }
+  },
+  "pattern": [
+    "AAA",
+    "AEA",
+    "AAA"
+  ],
+  "result": {
+    "count": 8,
+    "id": "synapse:cascading_energy_axon"
+  }
+}

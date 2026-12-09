@@ -8,6 +8,8 @@ import java.util.function.Function;
 import dev.pedrocmpg.synapse.Synapse;
 import dev.pedrocmpg.synapse.conduit.bundle.ConduitBundleBlock;
 import dev.pedrocmpg.synapse.machine.base.MachineBlock;
+import dev.pedrocmpg.synapse.machine.generator.GeneratorBlock;
+import dev.pedrocmpg.synapse.machine.generator.GeneratorType;
 import dev.pedrocmpg.synapse.machine.generator.SimpleGeneratorBlock;
 import dev.pedrocmpg.synapse.resonance.ResonancePylonBlock;
 import dev.pedrocmpg.synapse.resonance.ResonatorCoreBlock;
@@ -84,6 +86,25 @@ public final class ModBlocks {
                             .sound(SoundType.METAL)
                             .noOcclusion()
                             .lightLevel(state -> state.getValue(ResonancePylonBlock.ACTIVE) ? 10 : 0)));
+        }
+    }
+
+    public static final Map<GeneratorType, Map<SynapseTier, DeferredBlock<GeneratorBlock>>> GENERATORS =
+            new EnumMap<>(GeneratorType.class);
+
+    static {
+        for (GeneratorType type : GeneratorType.values()) {
+            Map<SynapseTier, DeferredBlock<GeneratorBlock>> byTier = new EnumMap<>(SynapseTier.class);
+            for (SynapseTier tier : SynapseTier.WITH_CONTENT) {
+                byTier.put(tier, BLOCKS.registerBlock(type.blockId(tier),
+                        properties -> new GeneratorBlock(type, tier, properties),
+                        BlockBehaviour.Properties.of()
+                                .mapColor(MapColor.METAL)
+                                .strength(3.5F)
+                                .sound(SoundType.METAL)
+                                .lightLevel(state -> state.getValue(MachineBlock.LIT) ? 13 : 0)));
+            }
+            GENERATORS.put(type, byTier);
         }
     }
 

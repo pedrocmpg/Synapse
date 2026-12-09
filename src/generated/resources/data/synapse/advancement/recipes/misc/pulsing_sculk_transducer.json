@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_engram": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:gems/pulsing_engram"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "synapse:pulsing_sculk_transducer"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_engram"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "synapse:pulsing_sculk_transducer"
+    ]
+  }
+}

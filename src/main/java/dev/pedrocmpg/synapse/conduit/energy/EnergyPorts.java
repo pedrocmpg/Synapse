@@ -9,6 +9,7 @@ import dev.pedrocmpg.synapse.conduit.FaceMode;
 import dev.pedrocmpg.synapse.conduit.bundle.ConduitBundleBlockEntity;
 import dev.pedrocmpg.synapse.conduit.network.ConduitNetworkManager;
 import dev.pedrocmpg.synapse.config.SynapseConfig;
+import dev.pedrocmpg.synapse.tier.SynapseTier;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
@@ -66,7 +67,14 @@ public final class EnergyPorts {
                     bundle.getBlockPos().relative(direction), direction.getOpposite(), () -> !bundle.isRemoved(),
                     () -> ConduitNetworkManager.get(level).neighbourChanged(ConduitKind.ENERGY, bundle.getBlockPos()));
         }
-        return neighbours[index].getCapability();
+        IEnergyStorage found = neighbours[index].getCapability();
+        // Um bundle de outro tier é outra rede: para este, não existe.
+        return found instanceof Input other && other.tier() != tier() ? null : found;
+    }
+
+    private SynapseTier tier() {
+        ConduitItem conduit = bundle.conduit(ConduitKind.ENERGY);
+        return conduit == null ? null : conduit.tier();
     }
 
     /**
@@ -134,6 +142,10 @@ public final class EnergyPorts {
 
         private Input(Direction side) {
             this.side = side;
+        }
+
+        private SynapseTier tier() {
+            return EnergyPorts.this.tier();
         }
 
         @Override

@@ -10,6 +10,7 @@ import dev.pedrocmpg.synapse.Synapse;
 import dev.pedrocmpg.synapse.conduit.ConduitKind;
 import dev.pedrocmpg.synapse.conduit.bundle.ConduitBundleBlockEntity;
 import dev.pedrocmpg.synapse.registry.ModAttachments;
+import dev.pedrocmpg.synapse.tier.SynapseTier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -36,9 +37,9 @@ public class ConduitNetworkManager {
         return level.getData(ModAttachments.CONDUIT_NETWORKS);
     }
 
-    /** Adiciona o nó ou atualiza as faces bloqueadas dele. */
-    public void add(ConduitKind kind, BlockPos pos, int blocked) {
-        graphs.get(kind).add(pos, blocked);
+    /** Adiciona o nó ou atualiza as faces bloqueadas e o tier dele. */
+    public void add(ConduitKind kind, BlockPos pos, int blocked, SynapseTier tier) {
+        graphs.get(kind).add(pos, blocked, tier);
     }
 
     public void remove(ConduitKind kind, BlockPos pos) {

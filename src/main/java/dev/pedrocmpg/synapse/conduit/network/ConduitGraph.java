@@ -12,18 +12,18 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 
+import dev.pedrocmpg.synapse.tier.SynapseTier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 
 /**
  * Grafo dos nós de um tipo de conduit: posições vizinhas estão ligadas, a não ser que a face de um dos
- * lados esteja desabilitada. As redes são as componentes conexas, recalculadas na primeira consulta depois de uma mudança. Não acessa o mundo, então nunca
+ * lados esteja desabilitada ou os tiers sejam diferentes. As redes são as componentes conexas, recalculadas na primeira consulta depois de uma mudança. Não acessa o mundo, então nunca
  * carrega chunks.
  */
 public class ConduitGraph {
     private final Function<Set<BlockPos>, ConduitNetwork> networkFactory;
-    /** Cada nó com as faces bloqueadas dele (um bit por {@link Direction}). */
-    private final Map<BlockPos, Integer> nodes = new LinkedHashMap<>();
+    private final Map<BlockPos, Node> nodes = new LinkedHashMap<>();
     private final List<ConduitNetwork> all = new ArrayList<>();
     private final Map<BlockPos, ConduitNetwork> networks = new HashMap<>();
     private boolean dirty;
@@ -32,10 +32,10 @@ public class ConduitGraph {
         this.networkFactory = networkFactory;
     }
 
-    /** Adiciona o nó ou atualiza as faces bloqueadas dele. */
-    public void add(BlockPos pos, int blocked) {
-        Integer previous = nodes.put(pos.immutable(), blocked);
-        dirty |= previous == null || previous != blocked;
+    /** Adiciona o nó ou atualiza as faces bloqueadas e o tier dele. */
+    public void add(BlockPos pos, int blocked, SynapseTier tier) {
+        Node node = new Node(blocked, tier);
+        dirty |= !node.equals(nodes.put(pos.immutable(), node));
     }
 
     public void remove(BlockPos pos) {
@@ -78,8 +78,8 @@ public class ConduitGraph {
                 members.add(pos);
                 for (Direction direction : Direction.values()) {
                     BlockPos next = pos.relative(direction);
-                    if (nodes.containsKey(next) && isOpen(pos, direction) && isOpen(next, direction.getOpposite())
-                            && visited.add(next)) {
+                    if (nodes.containsKey(next) && nodes.get(next).tier() == nodes.get(pos).tier()
+                            && isOpen(pos, direction) && isOpen(next, direction.getOpposite()) && visited.add(next)) {
                         queue.add(next);
                     }
                 }
@@ -92,6 +92,9 @@ public class ConduitGraph {
     }
 
     private boolean isOpen(BlockPos node, Direction direction) {
-        return (nodes.get(node) & 1 << direction.ordinal()) == 0;
+        return (nodes.get(node).blocked() & 1 << direction.ordinal()) == 0;
     }
+
+    /** @param blocked um bit por {@link Direction} desabilitada */
+    private record Node(int blocked, SynapseTier tier) {}
 }

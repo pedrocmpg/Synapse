@@ -4,6 +4,7 @@ import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
 import dev.pedrocmpg.synapse.Synapse;
+import dev.pedrocmpg.synapse.machine.generator.GeneratorType;
 import dev.pedrocmpg.synapse.recipe.ResonanceRecipe;
 import dev.pedrocmpg.synapse.registry.ModItems;
 import dev.pedrocmpg.synapse.tier.SynapseTier;
@@ -19,6 +20,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.Tags;
@@ -41,7 +43,7 @@ public class ModRecipeProvider extends RecipeProvider {
                 .save(output);
 
         TagKey<Item> dendrite = SynapseOre.DENDRITE.rawTag();
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.SPARKING_ENERGY_AXON.get(), 8)
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.ENERGY_AXONS.get(SynapseTier.SPARKING).get(), 8)
                 .pattern("CRC")
                 .pattern("CDC")
                 .pattern("CRC")
@@ -60,6 +62,8 @@ public class ModRecipeProvider extends RecipeProvider {
                 .save(output);
 
         resonanceChamber(output, dendrite);
+        energyAxonUpgrades(output);
+        generators(output);
 
         // Só compactar e descompactar: o material bruto não funde, vai para a Resonance Chamber.
         for (SynapseOre ore : SynapseOre.values()) {
@@ -77,6 +81,64 @@ public class ModRecipeProvider extends RecipeProvider {
         }
     }
 
+    /** 8 axons do tier anterior em volta de 1 Engram do novo tier. O Epiphanic não tem receita. */
+    private void energyAxonUpgrades(RecipeOutput output) {
+        for (SynapseTier tier : SynapseTier.CRAFTABLE) {
+            tier.previous().ifPresent(lower -> ShapedRecipeBuilder
+                    .shaped(RecipeCategory.MISC, ModItems.ENERGY_AXONS.get(tier).get(), 8)
+                    .pattern("AAA")
+                    .pattern("AEA")
+                    .pattern("AAA")
+                    .define('A', ModItems.ENERGY_AXONS.get(lower).get())
+                    .define('E', MainMaterial.generator(tier).tag())
+                    .unlockedBy("has_engram", has(MainMaterial.generator(tier).tag()))
+                    .save(output));
+        }
+    }
+
+    /** O Sparking sai de materiais base; cada tier seguinte é o gerador anterior com 4 Engrams. */
+    private void generators(RecipeOutput output) {
+        generator(GeneratorType.SCULK_TRANSDUCER, " E ", "ISI", "IRI")
+                .define('S', Blocks.SCULK_SENSOR)
+                .save(output);
+        generator(GeneratorType.NERVE_SIPHON, "BEB", "BSB", "IRI")
+                .define('B', Blocks.IRON_BARS)
+                .define('S', Items.FERMENTED_SPIDER_EYE)
+                .save(output);
+        generator(GeneratorType.ENGRAM_BURNER, "IEI", "BFB", "IRI")
+                .define('B', Items.GLASS_BOTTLE)
+                .define('F', Blocks.FURNACE)
+                .save(output);
+
+        for (GeneratorType type : GeneratorType.values()) {
+            for (SynapseTier tier : SynapseTier.CRAFTABLE) {
+                tier.previous().ifPresent(lower -> ShapedRecipeBuilder
+                        .shaped(RecipeCategory.MISC, ModItems.GENERATORS.get(type).get(tier).get())
+                        .pattern(" E ")
+                        .pattern("EGE")
+                        .pattern(" E ")
+                        .define('G', ModItems.GENERATORS.get(type).get(lower).get())
+                        .define('E', MainMaterial.generator(tier).tag())
+                        .unlockedBy("has_engram", has(MainMaterial.generator(tier).tag()))
+                        .save(output));
+            }
+        }
+    }
+
+    /** A parte comum das receitas Sparking: Engram, ferro e redstone. */
+    private ShapedRecipeBuilder generator(GeneratorType type, String top, String middle, String bottom) {
+        TagKey<Item> engram = MainMaterial.generator(SynapseTier.SPARKING).tag();
+        return ShapedRecipeBuilder
+                .shaped(RecipeCategory.MISC, ModItems.GENERATORS.get(type).get(SynapseTier.SPARKING).get())
+                .pattern(top)
+                .pattern(middle)
+                .pattern(bottom)
+                .define('E', engram)
+                .define('I', Tags.Items.INGOTS_IRON)
+                .define('R', Tags.Items.DUSTS_REDSTONE)
+                .unlockedBy("has_engram", has(engram));
+    }
+
     private void resonanceChamber(RecipeOutput output, TagKey<Item> dendrite) {
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.RESONATOR_CORE.get())
                 .pattern("IRI")
@@ -92,7 +154,7 @@ public class ModRecipeProvider extends RecipeProvider {
         SynapseTier previous = null;
         for (SynapseOre ore : SynapseOre.values()) {
             SynapseTier tier = ore.tier();
-            TagKey<Item> material = previous == null ? ore.rawTag() : ModItems.engramTag(previous);
+            TagKey<Item> material = MainMaterial.pylon(tier).tag();
             ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.PYLONS.get(tier).get())
                     .pattern("M")
                     .pattern("M")

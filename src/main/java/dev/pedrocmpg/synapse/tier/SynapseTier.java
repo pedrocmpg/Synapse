@@ -1,6 +1,8 @@
 package dev.pedrocmpg.synapse.tier;
 
+import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 
 import com.mojang.serialization.Codec;
 
@@ -22,12 +24,23 @@ public enum SynapseTier implements StringRepresentable {
 
     public static final Codec<SynapseTier> CODEC = StringRepresentable.fromEnum(SynapseTier::values);
 
+    /** Os tiers com receita e minério, em ordem de progressão. */
+    public static final List<SynapseTier> CRAFTABLE = List.of(SPARKING, PULSING, SURGING, CASCADING);
+    /** Os tiers que têm blocos e itens: os com receita e o criativo. */
+    public static final List<SynapseTier> WITH_CONTENT = List.of(SPARKING, PULSING, SURGING, CASCADING, EPIPHANIC);
+
     private final int color;
     private final int multiplier;
 
     SynapseTier(int color, int multiplier) {
         this.color = color;
         this.multiplier = multiplier;
+    }
+
+    /** O tier com receita logo abaixo deste, se houver. */
+    public Optional<SynapseTier> previous() {
+        int index = CRAFTABLE.indexOf(this);
+        return index > 0 ? Optional.of(CRAFTABLE.get(index - 1)) : Optional.empty();
     }
 
     @Override

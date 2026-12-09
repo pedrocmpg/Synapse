@@ -6,6 +6,7 @@ import java.util.List;
 import dev.pedrocmpg.synapse.Synapse;
 import dev.pedrocmpg.synapse.registry.ModBlocks;
 import dev.pedrocmpg.synapse.registry.ModItems;
+import dev.pedrocmpg.synapse.tier.SynapseTier;
 import dev.pedrocmpg.synapse.worldgen.SynapseOre;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -112,7 +113,7 @@ public class OreGameTests {
         ItemStack dendrite = new ItemStack(ModItems.RAW_MATERIALS.get(SynapseOre.DENDRITE).get());
 
         assertCraft(helper, 3, List.of(copper, redstone, copper, copper, dendrite, copper, copper, redstone, copper),
-                ModItems.SPARKING_ENERGY_AXON.get(), 8);
+                ModItems.ENERGY_AXONS.get(SynapseTier.SPARKING).get(), 8);
         assertCraft(helper, 3, List.of(iron, none, iron, none, dendrite, none, none, iron, none),
                 ModItems.SYNAPTIC_WRENCH.get(), 1);
         for (SynapseOre ore : SynapseOre.values()) {
@@ -232,7 +233,7 @@ public class OreGameTests {
                 state + " dropped " + drops);
     }
 
-    private static void assertCraft(GameTestHelper helper, int width, List<ItemStack> grid, Item result, int count) {
+    static void assertCraft(GameTestHelper helper, int width, List<ItemStack> grid, Item result, int count) {
         CraftingInput input = CraftingInput.of(width, grid.size() / width, grid);
         Level level = helper.getLevel();
         ItemStack crafted = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level)

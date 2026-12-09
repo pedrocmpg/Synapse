@@ -64,8 +64,12 @@ public class ConduitBundleBlockEntity extends BlockEntity implements WrenchRemov
         super(ModBlockEntities.CONDUIT_BUNDLE.get(), pos, state);
     }
 
+    /** Aceita um tipo novo, se couber, ou outro tier de um tipo que já está aqui (que é substituído). */
     public boolean canAdd(ConduitItem conduit) {
-        return !conduits.containsKey(conduit.kind()) && conduits.size() < SynapseConfig.CONDUIT_MAX_PER_BUNDLE.get();
+        ConduitItem current = conduits.get(conduit.kind());
+        return current == null
+                ? conduits.size() < SynapseConfig.CONDUIT_MAX_PER_BUNDLE.get()
+                : current.tier() != conduit.tier();
     }
 
     public void add(ConduitItem conduit) {
@@ -80,7 +84,11 @@ public class ConduitBundleBlockEntity extends BlockEntity implements WrenchRemov
     }
 
     public FaceConfig face(ConduitKind kind, Direction side) {
-        return sides.getOrDefault(kind, SideConfig.DEFAULT).face(side);
+        return sideConfig(kind).face(side);
+    }
+
+    public SideConfig sideConfig(ConduitKind kind) {
+        return sides.getOrDefault(kind, SideConfig.DEFAULT);
     }
 
     /** Muda uma face só deste bundle. Para ligar ou desligar dois conduits, use {@link #setConnected}. */
@@ -117,10 +125,12 @@ public class ConduitBundleBlockEntity extends BlockEntity implements WrenchRemov
         }
     }
 
+    /** O bundle vizinho com um conduit do mesmo tipo e tier, ou {@code null}. */
     private ConduitBundleBlockEntity linked(ConduitKind kind, Direction side) {
-        return level != null
+        ConduitItem own = conduits.get(kind);
+        return own != null && level != null
                 && level.getBlockEntity(worldPosition.relative(side)) instanceof ConduitBundleBlockEntity other
-                && other.conduits.containsKey(kind) ? other : null;
+                && other.conduits.get(kind) != null && other.conduits.get(kind).tier() == own.tier() ? other : null;
     }
 
     private void changed(ConduitKind kind) {
@@ -137,7 +147,8 @@ public class ConduitBundleBlockEntity extends BlockEntity implements WrenchRemov
     }
 
     private void register(ConduitNetworkManager manager, ConduitKind kind) {
-        manager.add(kind, worldPosition, sides.getOrDefault(kind, SideConfig.DEFAULT).disabledMask());
+        manager.add(kind, worldPosition, sides.getOrDefault(kind, SideConfig.DEFAULT).disabledMask(),
+                conduits.get(kind).tier());
     }
 
     /** O modo que a face tem de fato, com o automático já resolvido. */

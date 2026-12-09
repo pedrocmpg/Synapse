@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "E": {
+      "tag": "c:gems/cascading_engram"
+    },
+    "G": {
+      "item": "synapse:surging_nerve_siphon"
+    }
+  },
+  "pattern": [
+    " E ",
+    "EGE",
+    " E "
+  ],
+  "result": {
+    "count": 1,
+    "id": "synapse:cascading_nerve_siphon"
+  }
+}

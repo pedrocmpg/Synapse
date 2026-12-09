@@ -88,7 +88,24 @@ O que está aqui é decisão tomada, mas **só é implementado na etapa correspo
 - Epiphanic existe desde o início do sistema de tiers, mas **sem receita** (só criativo).
 - Tempest fica **reservado no enum, sem implementação**: o minério dele só vai ser obtido por uma máquina mineradora específica no futuro.
 - Tiers centralizados num enum/registro único (cor, multiplicadores de capacidade e velocidade); tudo puxa dele.
-- **Conduits de tiers diferentes (Etapa 5):** conduits do mesmo tipo e de tiers diferentes **não se conectam**; cada tier é uma rede própria. Um bundle tem só um tier por tipo: colocar outro tier substitui o atual e devolve o antigo ao jogador.
+- **Conduits de tiers diferentes:** conduits do mesmo tipo e de tiers diferentes **não se conectam**; cada tier é uma rede própria. Um bundle tem só um tier por tipo: colocar outro tier substitui o atual e devolve o antigo ao jogador.
+
+### Energy Axons por tier
+- Sparking, Pulsing, Surging, Cascading e Epiphanic (só criativo, capacidade ilimitada).
+- Upgrade: 8 axons do tier anterior + 1 Engram do novo tier = 8 axons do novo tier.
+
+### Geradores com tier
+- Cada um tem tiers Sparking → Cascading + Epiphanic (só criativo). O **Simple Generator continua sem tier**.
+- Receita: Sparking com materiais base + Sparking Engram; os demais, o gerador anterior + 4 Engrams do novo tier.
+- O tier multiplica rendimento, limite por tick, buffer e saída por face. **Alcances, dano e número de alvos não escalam.** Os valores base ficam na config (`generators.*`).
+- **Sculk Transducer:** vibrações do sistema vanilla, raio do sculk sensor; FE conforme a frequência (1 a 15), com teto por tick; a mesma posição de origem rende cada vez menos por um tempo.
+- **Nerve Siphon:** dano leve periódico em mobs num raio, FE proporcional à vida máxima. Não afeta jogadores, bosses (`synapse:nerve_siphon_immune`: `c:bosses`, Warden, Elder Guardian), mobs domesticados ou com nametag. Mortes por ele dão loot e XP.
+- **Engram Burner:** frascos de XP e orbs próximas; deixado pronto para XP líquido (tag `c:`) quando existirem os fluid conduits.
+- **A lista de geradores ainda vai crescer: não criar outros sem decisão minha.**
+
+#### Geradores futuros (registrados, NÃO implementar antes da etapa deles)
+- **Ion Gradient Cell:** gera energia com Sodium Solution × Potassium Solution (sal pela tag `c:dusts/salt`; potássio de kelp/plantas); produz Depleted Brine, que precisa ser separada de volta numa máquina (gastando energia), num ciclo de reciclagem com lucro líquido. Depende de máquinas de processamento e fluid conduits.
+- **Action Potential Reactor:** multibloco de fim de jogo com Glutamate (excitatório, combustível) × GABA (inibitório, regulador). Inibitório demais derruba a geração; excitatório demais causa "convulsão": sobrecarga, dano e, no limite, explosão.
 
 ### Minérios e Engrams
 - Um minério por tier, cada um num lugar mais difícil. Os nomes seguem o caminho de um sinal no neurônio: **dendrito → axônio → mielina → córtex**.
@@ -136,7 +153,9 @@ O que está aqui é decisão tomada, mas **só é implementado na etapa correspo
 - **Com a Synaptic Wrench ou com silk touch:** o bloco mantém a energia armazenada e as configurações (lados/modos), via data components.
   - A wrench manda o bloco direto para o inventário.
   - O silk touch dropa o bloco no chão.
-- **Sem nenhum dos dois:** dropa o Engram do tier do bloco; um bloco **sem tier** (como o Simple Generator) dropa a si mesmo.
+- **Sem nenhum dos dois:** um bloco com tier dropa **1 unidade do material principal da própria receita**, nunca algo mais valioso que o bloco (pilar Sparking → Raw Dendrite; pilar Pulsing → Sparking Engram; gerador → Engram do próprio tier). Fonte única: `datagen/MainMaterial`.
+  - **Axons sempre dropam a si mesmos** (baratos e feitos em lote; dropar Engram seria exploit).
+  - Blocos **sem tier** (Simple Generator, Resonator Core) dropam a si mesmos. Os Epiphanic, que não têm receita, também.
 - O inventário de itens **sempre** cai no chão, em todos os casos.
 
 ### Conduits (estilo Ender IO)
@@ -173,6 +192,7 @@ O que está aqui é decisão tomada, mas **só é implementado na etapa correspo
 - **Simple Generator pausado** (buffer cheio): o bloco continua aceso; no visual neon, o estado pausado tem neon mais fraco.
 
 ## Ideias em aberto (NÃO implementar sem decisão minha)
+- Resonance Pylon Epiphanic (não existe hoje).
 - Fase AE2: rede **system** como um computador/servidor de estilo real (HD, SSD, RAM, CPU e GPU limitando a rede; calor exigindo cooling pelo fluid conduit). Falta decidir se os nomes têm toque neural ou são de hardware literal.
 - Rede system com largura de banda em vez dos canais do AE2; nós que amplificam ou roteiam o sinal.
 - Rede system consumindo FE por nó.
@@ -228,7 +248,7 @@ Ao reclonar, conferir `minecraft_version=1.21.1` no `gradle.properties` (no Ende
 Java 21 obrigatório. Se o `java` do PATH não for o 21, definir `JAVA_HOME` (ex.: Temurin 21 em `C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot`) antes de rodar o Gradle.
 
 ## Roadmap
-> Ordem aprovada em 2026-11-30.
+> Ordem aprovada em 2026-11-30. Os dois geradores futuros entraram em 2026-12-09.
 
 - [x] **Etapa 0:** setup do MDK, mod id, `build` e `runClient` funcionando
 - [x] **Etapa 1:** base de máquina (`MachineBlockEntity`, menu e tela genéricos) + **Simple Generator** (queima combustível → FE, GUI com barra de energia e de queima)
@@ -237,14 +257,16 @@ Java 21 obrigatório. Se o `java` do PATH não for o 21, definir `JAVA_HOME` (ex
 - [x] **Etapa 2c:** GUI de configuração por face
 - [x] **Etapa 3:** sistema de tiers completo (cores, multiplicadores) + minérios Sparking, Pulsing, Surging e Cascading (worldgen + tags `c:`). Inclui as receitas do Sparking Energy Axon (Sparking bruto) e da Synaptic Wrench (ferro + Sparking bruto), por tags `c:`.
 - [x] **Etapa 4:** **Resonance Chamber** + Engrams
-- [ ] **Etapa 5:** geradores novos por tier (nomes originais, a decidir comigo; o Simple Generator continua **sem tier**, é o gerador inicial), aplicar tiers aos conduits (inclui o Epiphanic; tiers diferentes não se conectam, ver Design: Tiers) e completar a regra de drop (Engram do tier)
+- [ ] **Etapa 5:** geradores novos por tier (nomes originais, a decidir comigo; o Simple Generator continua **sem tier**, é o gerador inicial), aplicar tiers aos conduits (inclui o Epiphanic; tiers diferentes não se conectam, ver Design: Tiers) e completar a regra de drop (material principal da receita, ver Design: Regra de drop)
 - [ ] **Etapa 6:** **item conduit**. **Antes dele:** colocar ou quebrar um conduit passa a recalcular só a rede afetada, não todas as redes da dimensão.
 - [ ] **Etapa 7:** configuração de lados e redstone control das máquinas (reaproveita a GUI por face da 2c)
 - [ ] **Etapa 8:** máquinas de processamento (lista e nomes a decidir junto)
 - [ ] **Etapa 9:** upgrades (slots, velocidade/eficiência)
 - [ ] **Etapa 10:** **fluid conduit**
-- [ ] **Etapa 11:** **automation conduit**
-- [ ] **Etapa 12:** **gas conduit** + capability de gás própria (precisa de algo no mod que produza ou consuma gás)
+- [ ] **Etapa 11:** **Ion Gradient Cell** (depois das máquinas de processamento e do fluid conduit)
+- [ ] **Etapa 12:** **automation conduit**
+- [ ] **Etapa 13:** **gas conduit** + capability de gás própria (precisa de algo no mod que produza ou consuma gás)
+- [ ] **Etapa 14:** **Action Potential Reactor** (multibloco de fim de jogo)
 - [ ] _Futuro (não iniciar):_ conduit system / rede de itens / storage / terminal estilo AE2, mineradora do Tempest, reator de fissão
 
 ## Não fazer

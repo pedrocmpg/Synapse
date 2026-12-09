@@ -1,5 +1,7 @@
 package dev.pedrocmpg.synapse.registry;
 
+import java.util.List;
+
 import dev.pedrocmpg.synapse.Synapse;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -22,5 +24,10 @@ public final class ModCapabilities {
                 (core, side) -> core.getEnergyStorage());
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.RESONATOR_CORE.get(),
                 (core, side) -> core.getAutomationInventory());
+        List.of(ModBlockEntities.SCULK_TRANSDUCER.get(), ModBlockEntities.NERVE_SIPHON.get(),
+                ModBlockEntities.ENGRAM_BURNER.get()).forEach(type -> event.registerBlockEntity(
+                        Capabilities.EnergyStorage.BLOCK, type, (generator, side) -> generator.getEnergyStorage()));
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.ENGRAM_BURNER.get(),
+                (burner, side) -> burner.getAutomationInventory());
     }
 }

@@ -1,5 +1,6 @@
 package dev.pedrocmpg.synapse.config;
 
+import dev.pedrocmpg.synapse.machine.generator.GeneratorType;
 import dev.pedrocmpg.synapse.tier.SynapseTier;
 
 import java.util.EnumMap;
@@ -76,6 +77,72 @@ public final class SynapseConfig {
 
     public static int resonanceTicks(SynapseTier tier) {
         return RESONANCE.get(tier).ticks().get();
+    }
+
+    /** Buffer e saída por face de cada gerador com tier; os valores são os do Sparking. */
+    private record GeneratorValues(ModConfigSpec.IntValue capacity, ModConfigSpec.IntValue maxOutput) {}
+
+    private static final Map<GeneratorType, GeneratorValues> GENERATORS = new EnumMap<>(GeneratorType.class);
+
+    static {
+        for (GeneratorType type : GeneratorType.values()) {
+            String path = "generators." + type.id() + ".";
+            GENERATORS.put(type, new GeneratorValues(
+                    value(path + "capacity", "Energy buffer (FE) at Sparking; higher tiers multiply it", 100_000),
+                    value(path + "maxOutput", "Energy pushed per face per tick (FE/t) at Sparking; higher tiers multiply it",
+                            200)));
+        }
+    }
+
+    public static final ModConfigSpec.IntValue SCULK_ENERGY_PER_FREQUENCY = value(
+            "generators.sculk_transducer.energyPerFrequency",
+            "FE per vibration frequency point (1 to 15) at Sparking; higher tiers multiply it", 100);
+    public static final ModConfigSpec.IntValue SCULK_MAX_PER_TICK = value("generators.sculk_transducer.maxPerTick",
+            "Maximum generation (FE/t) at Sparking; higher tiers multiply it", 80);
+    public static final ModConfigSpec.IntValue SCULK_RADIUS = BUILDER
+            .comment("Listening radius in blocks (not scaled by tier)")
+            .defineInRange("generators.sculk_transducer.radius", 8, 1, 16);
+    public static final ModConfigSpec.IntValue SCULK_MEMORY_TICKS = BUILDER
+            .comment("For how long a vibration source is remembered (ticks)")
+            .defineInRange("generators.sculk_transducer.memoryTicks", 100, 1, 24_000);
+    public static final ModConfigSpec.IntValue SCULK_REPEAT_PERCENT = BUILDER
+            .comment("Yield kept for each recent vibration from the same block position (percent)")
+            .defineInRange("generators.sculk_transducer.repeatYieldPercent", 50, 0, 100);
+
+    public static final ModConfigSpec.IntValue SIPHON_ENERGY_PER_HEALTH = value(
+            "generators.nerve_siphon.energyPerHealth",
+            "FE per max health point of each drained mob, per pulse, at Sparking; higher tiers multiply it", 20);
+    public static final ModConfigSpec.IntValue SIPHON_INTERVAL = BUILDER
+            .comment("Ticks between pulses. Below 10 the mobs' invulnerability frames swallow the damage.")
+            .defineInRange("generators.nerve_siphon.intervalTicks", 20, 10, 1200);
+    public static final ModConfigSpec.DoubleValue SIPHON_DAMAGE = BUILDER
+            .comment("Damage dealt by each pulse (not scaled by tier)")
+            .defineInRange("generators.nerve_siphon.damage", 1.0, 0.1, 100.0);
+    public static final ModConfigSpec.IntValue SIPHON_RADIUS = BUILDER
+            .comment("Drain radius in blocks (not scaled by tier)")
+            .defineInRange("generators.nerve_siphon.radius", 5, 1, 16);
+    public static final ModConfigSpec.IntValue SIPHON_MAX_TARGETS = BUILDER
+            .comment("Maximum mobs drained by one pulse (not scaled by tier)")
+            .defineInRange("generators.nerve_siphon.maxTargets", 8, 1, 64);
+
+    public static final ModConfigSpec.IntValue BURNER_ENERGY_PER_XP = value("generators.engram_burner.energyPerXp",
+            "FE per experience point at Sparking; higher tiers multiply it", 100);
+    public static final ModConfigSpec.IntValue BURNER_MAX_PER_TICK = value("generators.engram_burner.maxPerTick",
+            "Maximum generation (FE/t) at Sparking; higher tiers multiply it", 100);
+    public static final ModConfigSpec.IntValue BURNER_ORB_RADIUS = BUILDER
+            .comment("Radius in blocks from which experience orbs are collected (not scaled by tier)")
+            .defineInRange("generators.engram_burner.orbRadius", 4, 1, 16);
+
+    private static ModConfigSpec.IntValue value(String path, String comment, int defaultValue) {
+        return BUILDER.comment(comment).defineInRange(path, defaultValue, 1, 1_000_000);
+    }
+
+    public static int generatorCapacity(GeneratorType type) {
+        return GENERATORS.get(type).capacity().get();
+    }
+
+    public static int generatorMaxOutput(GeneratorType type) {
+        return GENERATORS.get(type).maxOutput().get();
     }
 
     // Precisa ficar depois de todas as definições.

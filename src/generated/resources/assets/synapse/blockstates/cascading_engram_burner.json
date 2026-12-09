@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "facing=east,lit=false": {
+      "model": "synapse:block/cascading_engram_burner"
+    },
+    "facing=east,lit=true": {
+      "model": "synapse:block/cascading_engram_burner_on"
+    },
+    "facing=north,lit=false": {
+      "model": "synapse:block/cascading_engram_burner"
+    },
+    "facing=north,lit=true": {
+      "model": "synapse:block/cascading_engram_burner_on"
+    },
+    "facing=south,lit=false": {
+      "model": "synapse:block/cascading_engram_burner"
+    },
+    "facing=south,lit=true": {
+      "model": "synapse:block/cascading_engram_burner_on"
+    },
+    "facing=west,lit=false": {
+      "model": "synapse:block/cascading_engram_burner"
+    },
+    "facing=west,lit=true": {
+      "model": "synapse:block/cascading_engram_burner_on"
+    }
+  }
+}

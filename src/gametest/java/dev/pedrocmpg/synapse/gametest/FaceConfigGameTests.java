@@ -13,6 +13,7 @@ import dev.pedrocmpg.synapse.conduit.network.ConduitNetworkManager;
 import dev.pedrocmpg.synapse.registry.ModBlocks;
 import dev.pedrocmpg.synapse.registry.ModDataComponents;
 import dev.pedrocmpg.synapse.registry.ModItems;
+import dev.pedrocmpg.synapse.tier.SynapseTier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -221,7 +222,7 @@ public class FaceConfigGameTests {
         player.setShiftKeyDown(true);
         click(helper, player, wrench, pos, Direction.UP, new Vec3(8, 10, 8));
         ItemStack picked = player.getInventory().items.stream()
-                .filter(stack -> stack.is(ModItems.SPARKING_ENERGY_AXON.get())).findFirst().orElse(ItemStack.EMPTY);
+                .filter(stack -> stack.is(ModItems.ENERGY_AXONS.get(SynapseTier.SPARKING).get())).findFirst().orElse(ItemStack.EMPTY);
         helper.assertTrue(picked.has(ModDataComponents.SIDE_CONFIG.get()), "wrench lost the config");
 
         player.setShiftKeyDown(false);
@@ -259,7 +260,7 @@ public class FaceConfigGameTests {
 
     private static void placeAxon(GameTestHelper helper, BlockPos pos) {
         helper.setBlock(pos, ModBlocks.CONDUIT_BUNDLE.get());
-        bundle(helper, pos).add(ModItems.SPARKING_ENERGY_AXON.get());
+        bundle(helper, pos).add(ModItems.ENERGY_AXONS.get(SynapseTier.SPARKING).get());
     }
 
     private static ConduitBundleBlockEntity bundle(GameTestHelper helper, BlockPos pos) {

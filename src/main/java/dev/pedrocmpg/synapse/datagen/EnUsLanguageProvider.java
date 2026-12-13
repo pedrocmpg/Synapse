@@ -4,6 +4,8 @@ import java.util.Locale;
 
 import dev.pedrocmpg.synapse.Synapse;
 import dev.pedrocmpg.synapse.client.ConduitFaceScreen;
+import dev.pedrocmpg.synapse.client.MachineSideTab;
+import dev.pedrocmpg.synapse.machine.side.RelativeSide;
 import dev.pedrocmpg.synapse.client.ReceptorScreen;
 import dev.pedrocmpg.synapse.client.ResonatorCoreScreen;
 import dev.pedrocmpg.synapse.client.jei.ResonanceCategory;
@@ -115,6 +117,16 @@ public class EnUsLanguageProvider extends LanguageProvider {
         add(ConduitFaceScreen.DISTRIBUTION_KEY, "Spread");
         add(ConduitFaceScreen.REDSTONE_KEY, "Redstone");
         add(ConduitFaceScreen.RECEPTOR_KEY, "Receptor");
+        add(MachineSideTab.TITLE_KEY, "Sides");
+        add(MachineSideTab.RESOURCE_KEY + "energy", "Energy");
+        add(MachineSideTab.RESOURCE_KEY + "items", "Items");
+        for (RelativeSide side : RelativeSide.values()) {
+            String name = side.getSerializedName();
+            add(MachineSideTab.SIDE_KEY + name, Character.toUpperCase(name.charAt(0)) + name.substring(1));
+        }
+        add(MachineSideTab.AUTO_EJECT_ON_KEY, "Auto-eject on");
+        add(MachineSideTab.AUTO_EJECT_HINT_KEY, "Right-click: toggle auto-eject");
+        add(MachineSideTab.REDSTONE_BUTTON_KEY, "Redstone: %s");
         for (Distribution distribution : Distribution.values()) {
             add("gui.synapse.distribution." + distribution.getSerializedName(),
                     distribution == Distribution.ROUND_ROBIN ? "Round-robin" : "Nearest first");

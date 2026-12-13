@@ -10,9 +10,7 @@ import dev.pedrocmpg.synapse.conduit.FaceMode;
 import dev.pedrocmpg.synapse.conduit.RedstoneMode;
 import dev.pedrocmpg.synapse.conduit.gui.ConduitFaceMenu;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -32,7 +30,6 @@ public class ConduitFaceScreen extends AbstractContainerScreen<ConduitFaceMenu> 
 
     private static final int PANEL = 0xF01B1D23;
     private static final int BUTTON = 0xFF2E313A;
-    private static final int BUTTON_HOVERED = 0xFF40444F;
     private static final int TEXT = 0xFFE6E8EE;
     private static final int TEXT_DIM = 0xFF9298A6;
 
@@ -67,23 +64,23 @@ public class ConduitFaceScreen extends AbstractContainerScreen<ConduitFaceMenu> 
         int modeY = item ? 30 : 32;
         int modeHeight = item ? 14 : 16;
         for (FaceMode mode : FaceMode.values()) {
-            modeButtons.add(addRenderableWidget(new NeonButton(leftPos + 8 + mode.ordinal() * 44, topPos + modeY, 40,
+            modeButtons.add(addRenderableWidget(button(leftPos + 8 + mode.ordinal() * 44, topPos + modeY, 40,
                     modeHeight, Component.translatable(modeKey(mode)), ConduitFaceMenu.modeButton(mode),
                     () -> menu.mode() == mode)));
         }
-        connectButton = addRenderableWidget(new NeonButton(leftPos + 8, topPos + modeY, 84, modeHeight,
+        connectButton = addRenderableWidget(button(leftPos + 8, topPos + modeY, 84, modeHeight,
                 Component.translatable(CONNECTED_KEY), ConduitFaceMenu.modeButton(FaceMode.BOTH),
                 () -> menu.mode() != FaceMode.DISABLED));
-        disconnectButton = addRenderableWidget(new NeonButton(leftPos + 96, topPos + modeY, 84, modeHeight,
+        disconnectButton = addRenderableWidget(button(leftPos + 96, topPos + modeY, 84, modeHeight,
                 Component.translatable(modeKey(FaceMode.DISABLED)), ConduitFaceMenu.modeButton(FaceMode.DISABLED),
                 () -> menu.mode() == FaceMode.DISABLED));
         for (DyeColor color : DyeColor.values()) {
             int size = item ? 12 : 16;
             int step = item ? 14 : 20;
-            NeonButton swatch = new NeonButton(leftPos + (item ? 8 : 16) + color.ordinal() % 8 * step,
+            NeonButton swatch = button(leftPos + (item ? 8 : 16) + color.ordinal() % 8 * step,
                     topPos + (item ? 58 : 68) + color.ordinal() / 8 * step, size, size, Component.empty(),
                     ConduitFaceMenu.channelButton(color), () -> menu.channel() == color);
-            swatch.fill = color.getTextureDiffuseColor();
+            swatch.fill(color.getTextureDiffuseColor());
             swatch.setTooltip(Tooltip.create(Component.translatable("color.minecraft." + color.getName())));
             channelButtons.add(addRenderableWidget(swatch));
         }
@@ -99,17 +96,17 @@ public class ConduitFaceScreen extends AbstractContainerScreen<ConduitFaceMenu> 
             int step = ConduitFaceMenu.PRIORITY_STEPS[i];
             // Dois botões de cada lado do valor.
             int x = i < 2 ? 56 + i * 24 : 136 + (i - 2) * 24;
-            itemButtons.add(addRenderableWidget(new NeonButton(leftPos + x, topPos + 88, 22, 14,
+            itemButtons.add(addRenderableWidget(button(leftPos + x, topPos + 88, 22, 14,
                     Component.literal(step > 0 ? "+" + step : String.valueOf(step)),
                     ConduitFaceMenu.priorityButton(step), () -> false)));
         }
         for (Distribution distribution : Distribution.values()) {
-            itemButtons.add(addRenderableWidget(new NeonButton(leftPos + 60 + distribution.ordinal() * 62, topPos + 106,
+            itemButtons.add(addRenderableWidget(button(leftPos + 60 + distribution.ordinal() * 62, topPos + 106,
                     58, 14, Component.translatable("gui.synapse.distribution." + distribution.getSerializedName()),
                     ConduitFaceMenu.distributionButton(distribution), () -> menu.distribution() == distribution)));
         }
         for (RedstoneMode mode : RedstoneMode.values()) {
-            NeonButton button = new NeonButton(leftPos + 60 + mode.ordinal() * 30, topPos + 124, 28, 14,
+            NeonButton button = button(leftPos + 60 + mode.ordinal() * 30, topPos + 124, 28, 14,
                     Component.translatable("gui.synapse.redstone." + mode.getSerializedName()),
                     ConduitFaceMenu.redstoneButton(mode), () -> menu.redstone() == mode);
             button.setTooltip(Tooltip.create(Component.translatable("gui.synapse.redstone." + mode.getSerializedName()
@@ -182,40 +179,8 @@ public class ConduitFaceScreen extends AbstractContainerScreen<ConduitFaceMenu> 
         return menu.tier().argb();
     }
 
-    /** Botão plano; o selecionado ganha contorno neon. */
-    private class NeonButton extends AbstractButton {
-        private final int id;
-        private final BooleanSupplier selected;
-        /** Cor própria (amostra de canal), ou 0 para o fundo padrão. */
-        private int fill;
-
-        NeonButton(int x, int y, int width, int height, Component label, int id, BooleanSupplier selected) {
-            super(x, y, width, height, label);
-            this.id = id;
-            this.selected = selected;
-        }
-
-        @Override
-        public void onPress() {
-            minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id);
-        }
-
-        @Override
-        protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-            int background = fill != 0 ? fill : isHoveredOrFocused() ? BUTTON_HOVERED : BUTTON;
-            graphics.fill(getX(), getY(), getX() + width, getY() + height, background);
-            if (selected.getAsBoolean()) {
-                graphics.renderOutline(getX() - 1, getY() - 1, width + 2, height + 2, neon());
-                if (fill != 0) {
-                    graphics.renderOutline(getX(), getY(), width, height, 0xFF000000);
-                }
-            }
-            renderScrollingString(graphics, font, 2, selected.getAsBoolean() ? TEXT : TEXT_DIM);
-        }
-
-        @Override
-        protected void updateWidgetNarration(NarrationElementOutput output) {
-            defaultButtonNarrationText(output);
-        }
+    private NeonButton button(int x, int y, int width, int height, Component label, int id, BooleanSupplier selected) {
+        return new NeonButton(x, y, width, height, label,
+                () -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id), selected, this::neon);
     }
 }

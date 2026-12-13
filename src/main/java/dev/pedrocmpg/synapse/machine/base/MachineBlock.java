@@ -67,6 +67,15 @@ public abstract class MachineBlock extends BaseEntityBlock {
     }
 
     @Override
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock,
+            BlockPos neighborPos, boolean movedByPiston) {
+        super.neighborChanged(state, level, pos, neighborBlock, neighborPos, movedByPiston);
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof MachineBlockEntity machine) {
+            machine.updatePowered();
+        }
+    }
+
+    @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof MachineBlockEntity machine) {
             player.openMenu(machine);
@@ -88,6 +97,6 @@ public abstract class MachineBlock extends BaseEntityBlock {
             return null;
         }
         return createTickerHelper(type, blockEntityType(),
-                (tickLevel, pos, tickState, machine) -> machine.serverTick((ServerLevel) tickLevel, pos, tickState));
+                (tickLevel, pos, tickState, machine) -> machine.tick((ServerLevel) tickLevel, pos, tickState));
     }
 }

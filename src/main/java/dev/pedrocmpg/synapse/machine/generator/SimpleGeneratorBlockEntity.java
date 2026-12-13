@@ -1,6 +1,10 @@
 package dev.pedrocmpg.synapse.machine.generator;
 
+import java.util.List;
+
+import dev.pedrocmpg.synapse.conduit.FaceMode;
 import dev.pedrocmpg.synapse.config.SynapseConfig;
+import dev.pedrocmpg.synapse.machine.side.MachineResource;
 import dev.pedrocmpg.synapse.energy.EnergyTransfer;
 import dev.pedrocmpg.synapse.machine.base.MachineBlock;
 import dev.pedrocmpg.synapse.machine.base.MachineBlockEntity;
@@ -44,6 +48,14 @@ public class SimpleGeneratorBlockEntity extends MachineBlockEntity {
         return stack.getBurnTime(RecipeType.SMELTING) > 0;
     }
 
+    /** Both por padrão: entra combustível e sai o que sobra dele (a automação nunca retira combustível). */
+    @Override
+    public List<FaceMode> allowedModes(MachineResource resource) {
+        return resource == MachineResource.ITEMS
+                ? List.of(FaceMode.BOTH, FaceMode.INPUT, FaceMode.OUTPUT, FaceMode.DISABLED)
+                : List.of(FaceMode.OUTPUT, FaceMode.DISABLED);
+    }
+
     @Override
     protected boolean canPlaceItem(int slot, ItemStack stack) {
         return slot == FUEL_SLOT && isFuel(stack);
@@ -57,11 +69,11 @@ public class SimpleGeneratorBlockEntity extends MachineBlockEntity {
 
     @Override
     public void serverTick(ServerLevel level, BlockPos pos, BlockState state) {
-        boolean wasLit = burnTime > 0;
+        boolean allowed = redstoneAllows();
 
         // Só queima quando a produção inteira do tick cabe no buffer; senão a queima (e o burnTime) pausa.
         int energyPerTick = SynapseConfig.GENERATOR_FE_PER_TICK.get();
-        if (getEnergyStorage().getFreeSpace() >= energyPerTick) {
+        if (allowed && getEnergyStorage().getFreeSpace() >= energyPerTick) {
             if (burnTime <= 0) {
                 ignite(level, pos);
             }
@@ -74,10 +86,10 @@ public class SimpleGeneratorBlockEntity extends MachineBlockEntity {
         if (energyTransfer == null) {
             energyTransfer = new EnergyTransfer(level, pos);
         }
-        energyTransfer.push(getEnergyStorage());
+        energyTransfer.push(this::energyCapability);
 
-        boolean lit = burnTime > 0;
-        if (lit != wasLit) {
+        boolean lit = allowed && burnTime > 0;
+        if (lit != state.getValue(MachineBlock.LIT)) {
             level.setBlock(pos, state.setValue(MachineBlock.LIT, lit), Block.UPDATE_ALL);
             setChanged();
         }

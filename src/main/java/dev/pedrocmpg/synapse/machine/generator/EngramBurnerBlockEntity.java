@@ -1,6 +1,10 @@
 package dev.pedrocmpg.synapse.machine.generator;
 
+import java.util.List;
+
+import dev.pedrocmpg.synapse.conduit.FaceMode;
 import dev.pedrocmpg.synapse.config.SynapseConfig;
+import dev.pedrocmpg.synapse.machine.side.MachineResource;
 import dev.pedrocmpg.synapse.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -31,6 +35,13 @@ public class EngramBurnerBlockEntity extends GeneratorBlockEntity {
 
     public static boolean isExperienceBottle(ItemStack stack) {
         return stack.is(Items.EXPERIENCE_BOTTLE);
+    }
+
+    /** Só o slot dos frascos, que nada devolve: as faces entram ou ficam desligadas. */
+    @Override
+    public List<FaceMode> allowedModes(MachineResource resource) {
+        return resource == MachineResource.ITEMS ? List.of(FaceMode.INPUT, FaceMode.DISABLED)
+                : super.allowedModes(resource);
     }
 
     @Override

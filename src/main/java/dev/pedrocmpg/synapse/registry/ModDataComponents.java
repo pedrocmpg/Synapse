@@ -5,6 +5,7 @@ import com.mojang.serialization.Codec;
 import dev.pedrocmpg.synapse.Synapse;
 import dev.pedrocmpg.synapse.conduit.SideConfig;
 import dev.pedrocmpg.synapse.conduit.item.FilterConfig;
+import dev.pedrocmpg.synapse.machine.side.MachineConfig;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -28,6 +29,13 @@ public final class ModDataComponents {
             COMPONENTS.register("side_config", () -> DataComponentType.<SideConfig>builder()
                     .persistent(SideConfig.CODEC)
                     .networkSynchronized(ByteBufCodecs.fromCodec(SideConfig.CODEC))
+                    .build());
+
+    /** Faces e redstone de uma máquina retirada com a wrench ou com silk touch. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<MachineConfig>> MACHINE_CONFIG =
+            COMPONENTS.register("machine_config", () -> DataComponentType.<MachineConfig>builder()
+                    .persistent(MachineConfig.CODEC)
+                    .networkSynchronized(ByteBufCodecs.fromCodec(MachineConfig.CODEC))
                     .build());
 
     /** O conteúdo de um Receptor (filtro do item axon). */

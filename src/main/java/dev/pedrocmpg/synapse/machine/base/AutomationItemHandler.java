@@ -7,11 +7,12 @@ import net.neoforged.neoforge.items.IItemHandler;
 
 /**
  * Visão do inventário exposta à automação (funis, canos) pela capability. A inserção segue o
- * {@code isItemValid} do inventário; a extração é limitada por {@code canExtract} (slot, item).
- * A GUI usa o inventário direto, então o jogador continua podendo retirar qualquer item.
+ * {@code isItemValid} do inventário e só existe se a face aceitar entrada; a extração é limitada por
+ * {@code canExtract} (slot, item). A GUI usa o inventário direto, então o jogador continua podendo retirar
+ * qualquer item.
  */
-public record AutomationItemHandler(IItemHandler inventory, BiPredicate<Integer, ItemStack> canExtract)
-        implements IItemHandler {
+public record AutomationItemHandler(IItemHandler inventory, BiPredicate<Integer, ItemStack> canExtract,
+        boolean acceptsInput) implements IItemHandler {
     @Override
     public int getSlots() {
         return inventory.getSlots();
@@ -24,7 +25,7 @@ public record AutomationItemHandler(IItemHandler inventory, BiPredicate<Integer,
 
     @Override
     public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-        return inventory.insertItem(slot, stack, simulate);
+        return acceptsInput ? inventory.insertItem(slot, stack, simulate) : stack;
     }
 
     @Override
@@ -42,6 +43,6 @@ public record AutomationItemHandler(IItemHandler inventory, BiPredicate<Integer,
 
     @Override
     public boolean isItemValid(int slot, ItemStack stack) {
-        return inventory.isItemValid(slot, stack);
+        return acceptsInput && inventory.isItemValid(slot, stack);
     }
 }

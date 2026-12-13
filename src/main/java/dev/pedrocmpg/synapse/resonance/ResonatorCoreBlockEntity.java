@@ -1,10 +1,14 @@
 package dev.pedrocmpg.synapse.resonance;
 
+import java.util.List;
 import java.util.Optional;
+
+import dev.pedrocmpg.synapse.conduit.FaceMode;
 
 import dev.pedrocmpg.synapse.config.SynapseConfig;
 import dev.pedrocmpg.synapse.machine.base.MachineBlock;
 import dev.pedrocmpg.synapse.machine.base.MachineBlockEntity;
+import dev.pedrocmpg.synapse.machine.side.MachineResource;
 import dev.pedrocmpg.synapse.recipe.ResonanceInput;
 import dev.pedrocmpg.synapse.recipe.ResonanceRecipe;
 import dev.pedrocmpg.synapse.registry.ModBlockEntities;
@@ -77,6 +81,13 @@ public class ResonatorCoreBlockEntity extends MachineBlockEntity {
                 .anyMatch(recipe -> slot == BASE_SLOT
                         ? recipe.base().test(stack)
                         : recipe.catalyst().map(catalyst -> catalyst.test(stack)).orElse(false));
+    }
+
+    @Override
+    public List<FaceMode> allowedModes(MachineResource resource) {
+        return resource == MachineResource.ITEMS
+                ? List.of(FaceMode.BOTH, FaceMode.INPUT, FaceMode.OUTPUT, FaceMode.DISABLED)
+                : List.of(FaceMode.INPUT, FaceMode.DISABLED);
     }
 
     @Override
@@ -161,6 +172,10 @@ public class ResonatorCoreBlockEntity extends MachineBlockEntity {
         // Simula a saída antes de gastar energia.
         if (!inventory.getStackInSlot(OUTPUT_SLOT).isEmpty() && !fitsOutput(recipe.result())) {
             return ChamberStatus.OUTPUT_FULL;
+        }
+
+        if (!redstoneAllows()) {
+            return ChamberStatus.REDSTONE_OFF;
         }
 
         int total = recipe.energy();

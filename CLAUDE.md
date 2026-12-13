@@ -191,6 +191,26 @@ O que está aqui é decisão tomada, mas **só é implementado na etapa correspo
   - Whitelist vazia não deixa nada passar; blacklist vazia deixa tudo.
 - Visual: núcleo em **linha tracejada** neon na cor do tier, com textura animada (`.mcmeta`), sem renderização dinâmica.
 
+### Lados e redstone das máquinas (Etapa 7)
+- Cada face de máquina ou gerador tem um modo por recurso (energia e itens). As faces são **relativas à frente** (frente, trás, esquerda, direita, cima, baixo; esquerda é a de quem olha para a frente), e a configuração gira com o bloco. Os conduits, ao contrário, usam direções do mundo.
+- Cada máquina só oferece os modos que fazem algo; o primeiro é o padrão:
+
+| Máquina | Energia | Itens |
+| --- | --- | --- |
+| Geradores com tier | output, desligado | (sem slot) |
+| Engram Burner | output, desligado | input, desligado |
+| Simple Generator | output, desligado | both, input, output, desligado |
+| Resonator Core | input, desligado | both, input, output, desligado |
+
+- Simple Generator em **both** por padrão: entra combustível e a automação tira o que sobra dele (balde vazio); combustível nunca sai.
+- Face desligada não expõe capability (axons e funis soltam a conexão).
+- **Extração de energia:** no máximo a saída por face, por tick, somando o que o gerador empurra e o que o vizinho puxa.
+- **Auto-eject** por face (só onde o modo de itens entrega): a máquina empurra os resultados, até `machines.autoEjectPerTick` (padrão 4) itens por tick por face.
+- **Redstone** por máquina: sempre, com sinal, sem sinal, nunca. Trava **só a geração ou o processamento**, sem perder progresso nem combustível; a energia guardada continua saindo.
+- **GUI:** aba à esquerda (botão S) com o cubo aberto. Clique troca o modo; botão direito liga o auto-eject. Cores: azul input, laranja output, verde both, cinza desligado.
+- **No mundo:** só com a Synaptic Wrench na mão e **só na máquina apontada**; metade de cima de cada face = energia, metade de baixo = itens (máquina com um recurso só pinta a face inteira).
+- A configuração vai no item pela wrench e pelo silk touch (`machine_config`).
+
 ### Estilo visual
 - Limpo/clean: carcaças em grafite ou branco fosco, detalhes em neon **emissivo** (brilham no escuro, via `neoforge_data`/`block_light` no modelo).
 - **Cor do neon = tier** (as cores do `SynapseTier`).

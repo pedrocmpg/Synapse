@@ -1,5 +1,7 @@
 package dev.pedrocmpg.synapse.energy;
 
+import java.util.function.Function;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -28,13 +30,16 @@ public final class EnergyTransfer {
         }
     }
 
-    /** Oferece a cada vizinho a energia da face voltada para ele. O limite por face vem do próprio buffer. */
-    public int push(MachineEnergyStorage storage) {
+    /**
+     * Oferece a cada vizinho a energia da face voltada para ele ({@code null}: face desligada). O limite por
+     * face vem do próprio buffer.
+     */
+    public int push(Function<Direction, IEnergyStorage> faces) {
         int total = 0;
         for (int i = 0; i < directions.length; i++) {
-            IEnergyStorage source = storage.side(directions[i]);
+            IEnergyStorage source = faces.apply(directions[i]);
             IEnergyStorage target = neighbours[i].getCapability();
-            if (target == null || !target.canReceive()) {
+            if (source == null || target == null || !target.canReceive()) {
                 continue;
             }
             int offered = source.extractEnergy(Integer.MAX_VALUE, true);

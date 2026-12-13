@@ -43,11 +43,12 @@ public class ModBlockLootTables extends BlockLootSubProvider {
         }
     }
 
-    /** Máquina sem tier: dropa a si mesma e só mantém a energia com silk touch. */
+    /** Máquina sem tier: dropa a si mesma e só mantém a energia e a configuração com silk touch. */
     private void machine(Block block) {
         add(block, createSingleItemTable(block).apply(CopyComponentsFunction
                 .copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
                 .include(ModDataComponents.ENERGY.get())
+                        .include(ModDataComponents.MACHINE_CONFIG.get())
                 .when(hasSilkTouch())));
     }
 
@@ -60,6 +61,7 @@ public class ModBlockLootTables extends BlockLootSubProvider {
                 .apply(CopyComponentsFunction
                         .copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
                         .include(ModDataComponents.ENERGY.get())
+                        .include(ModDataComponents.MACHINE_CONFIG.get())
                         .when(hasSilkTouch())));
     }
 

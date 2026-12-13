@@ -173,6 +173,10 @@ public final class SynapseConfig {
             .comment("Radius in blocks from which experience orbs are collected (not scaled by tier)")
             .defineInRange("generators.engram_burner.orbRadius", 4, 1, 16);
 
+    public static final ModConfigSpec.IntValue AUTO_EJECT_PER_TICK = BUILDER
+            .comment("Items a machine pushes per tick through each face with auto-eject on")
+            .defineInRange("machines.autoEjectPerTick", 4, 1, 64);
+
     private static ModConfigSpec.IntValue value(String path, String comment, int defaultValue) {
         return BUILDER.comment(comment).defineInRange(path, defaultValue, 1, 1_000_000);
     }

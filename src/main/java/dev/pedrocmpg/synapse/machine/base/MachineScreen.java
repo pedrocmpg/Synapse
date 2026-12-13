@@ -1,5 +1,6 @@
 package dev.pedrocmpg.synapse.machine.base;
 
+import dev.pedrocmpg.synapse.client.MachineSideTab;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
@@ -25,11 +26,31 @@ public abstract class MachineScreen<T extends MachineMenu> extends AbstractConta
     private static final int ENERGY_WIDTH = 14;
     private static final int ENERGY_HEIGHT = 52;
 
+    private MachineSideTab sides;
+
     protected MachineScreen(T menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         imageWidth = 176;
         imageHeight = 166;
         inventoryLabelY = imageHeight - 94;
+    }
+
+    @Override
+    protected void init() {
+        super.init();
+        sides = new MachineSideTab(menu, leftPos, topPos);
+        sides.init(this::addRenderableWidget);
+    }
+
+    @Override
+    protected void containerTick() {
+        super.containerTick();
+        sides.update();
+    }
+
+    @Override
+    protected boolean hasClickedOutside(double mouseX, double mouseY, int guiLeft, int guiTop, int button) {
+        return !sides.contains(mouseX, mouseY) && super.hasClickedOutside(mouseX, mouseY, guiLeft, guiTop, button);
     }
 
     @Override
@@ -55,6 +76,7 @@ public abstract class MachineScreen<T extends MachineMenu> extends AbstractConta
             graphics.fill(left + slot.x, top + slot.y, left + slot.x + 16, top + slot.y + 16, SLOT);
         }
         renderEnergyBar(graphics);
+        sides.render(graphics, font);
         renderMachine(graphics, left, top);
     }
 

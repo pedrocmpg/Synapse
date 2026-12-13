@@ -92,7 +92,7 @@ public class SculkTransducerBlockEntity extends GeneratorBlockEntity
         public boolean canReceiveVibration(ServerLevel level, BlockPos pos, Holder<GameEvent> event,
                 GameEvent.Context context) {
             // Colocar ou quebrar o próprio bloco não conta.
-            return hasRoom() && !pos.equals(worldPosition);
+            return hasRoom() && redstoneAllows() && !pos.equals(worldPosition);
         }
 
         @Override

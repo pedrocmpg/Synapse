@@ -173,6 +173,30 @@ public class ResonanceGameTests {
         helper.succeed();
     }
 
+    /** A redstone pausa a câmara sem perder o progresso nem gastar energia. */
+    @GameTest(template = TEMPLATE)
+    public static void redstonePausesWithoutLosingProgress(GameTestHelper helper) {
+        ResonatorCoreBlockEntity core = placeCore(helper);
+        build(helper, SynapseTier.SPARKING);
+        load(core, SynapseOre.DENDRITE, null);
+        refill(core);
+        tick(helper, core);
+        int used = core.energyUsed();
+        helper.assertTrue(used > 0, "did not start");
+
+        core.setConfig(core.config().withRedstone(dev.pedrocmpg.synapse.conduit.RedstoneMode.ON));
+        int stored = core.getEnergyStorage().getEnergyStored();
+        tick(helper, core);
+        helper.assertTrue(core.status() == ChamberStatus.REDSTONE_OFF && core.energyUsed() == used
+                && core.getEnergyStorage().getEnergyStored() == stored, "status " + core.status());
+
+        helper.setBlock(CORE.north(), Blocks.REDSTONE_BLOCK);
+        tick(helper, core);
+        helper.assertTrue(core.status() == ChamberStatus.WORKING && core.energyUsed() > used,
+                "did not resume: " + core.status());
+        helper.succeed();
+    }
+
     @GameTest(template = TEMPLATE)
     public static void neonFollowsTheWork(GameTestHelper helper) {
         ResonatorCoreBlockEntity core = placeCore(helper);

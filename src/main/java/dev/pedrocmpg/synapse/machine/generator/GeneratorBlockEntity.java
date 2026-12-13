@@ -1,9 +1,13 @@
 package dev.pedrocmpg.synapse.machine.generator;
 
+import java.util.List;
+
+import dev.pedrocmpg.synapse.conduit.FaceMode;
 import dev.pedrocmpg.synapse.config.SynapseConfig;
 import dev.pedrocmpg.synapse.energy.EnergyTransfer;
 import dev.pedrocmpg.synapse.machine.base.MachineBlock;
 import dev.pedrocmpg.synapse.machine.base.MachineBlockEntity;
+import dev.pedrocmpg.synapse.machine.side.MachineResource;
 import dev.pedrocmpg.synapse.tier.SynapseTier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -91,10 +95,13 @@ public abstract class GeneratorBlockEntity extends MachineBlockEntity {
 
     @Override
     public void serverTick(ServerLevel level, BlockPos pos, BlockState state) {
-        work(level, pos, state);
+        boolean allowed = redstoneAllows();
+        if (allowed) {
+            work(level, pos, state);
+        }
 
         int made = 0;
-        if (pending > 0) {
+        if (allowed && pending > 0) {
             made = getEnergyStorage().generate((int) Math.min(Integer.MAX_VALUE, Math.min(pending, releaseLimit())));
             pending -= made;
         }
@@ -108,14 +115,19 @@ public abstract class GeneratorBlockEntity extends MachineBlockEntity {
             if (energyTransfer == null) {
                 energyTransfer = new EnergyTransfer(level, pos);
             }
-            energyTransfer.push(getEnergyStorage());
+            energyTransfer.push(this::energyCapability);
         }
 
-        litTicks = made > 0 ? LIT_COOLDOWN : Math.max(0, litTicks - 1);
+        litTicks = !allowed ? 0 : made > 0 ? LIT_COOLDOWN : Math.max(0, litTicks - 1);
         boolean lit = litTicks > 0;
         if (lit != state.getValue(MachineBlock.LIT)) {
             level.setBlock(pos, state.setValue(MachineBlock.LIT, lit), Block.UPDATE_ALL);
         }
+    }
+
+    @Override
+    public List<FaceMode> allowedModes(MachineResource resource) {
+        return resource == MachineResource.ENERGY ? List.of(FaceMode.OUTPUT, FaceMode.DISABLED) : List.of();
     }
 
     @Override

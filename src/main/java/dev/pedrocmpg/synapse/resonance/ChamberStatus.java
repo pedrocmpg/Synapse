@@ -7,5 +7,6 @@ public enum ChamberStatus {
     TIER_TOO_LOW,
     OUTPUT_FULL,
     NO_ENERGY,
-    WORKING
+    WORKING,
+    REDSTONE_OFF
 }

@@ -14,3 +14,4 @@
 - Texturas `block/conduit_neon_dashed` (4 quadros animados) e `item/{basic,advanced}_receptor` são provisórias, geradas por código. O sprite tracejado é girado por face no `ConduitBundleModel`: conferir no jogo se os traços correm ao longo dos braços.
 - A `ConduitFaceScreen` e a `ReceptorScreen` também são desenhadas com retângulos, sem textura.
 - Item Axon: um baú duplo tem duas metades que o axon enxerga como inventários diferentes; uma face de input numa metade e uma de output na outra movem itens de uma metade para a outra. Não tratado.
+- A aba de faces das máquinas é desenhada com retângulos e usa a letra "S" como ícone; falta textura. Com a janela pequena (GUI scale alto) ela pode sair da tela pela esquerda.

@@ -122,7 +122,7 @@ public final class EnergyPorts {
 
     private int limit() {
         ConduitItem conduit = bundle.conduit(ConduitKind.ENERGY);
-        return conduit == null ? 0 : conduit.tier().scaleSpeed(SynapseConfig.ENERGY_CONDUIT_RATE.get());
+        return conduit == null ? 0 : SynapseConfig.energyAxonRate(conduit.tier());
     }
 
     private int left(int[] counters, Direction direction) {

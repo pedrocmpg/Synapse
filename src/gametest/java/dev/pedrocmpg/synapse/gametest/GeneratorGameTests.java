@@ -76,7 +76,8 @@ public class GeneratorGameTests {
         var warden = helper.spawnWithNoFreeWill(EntityType.WARDEN, new BlockPos(4, 2, 6));
         // Um jogador de teste posto no mundo como entidade (sem conexão), para estar ao alcance.
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        Vec3 near = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(3, 2, 3)));
+        // Longe da vaca simples: um jogador perto pegaria o loot dela e o teste ficaria instável.
+        Vec3 near = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(6, 2, 1)));
         player.setPos(near);
         helper.getLevel().addFreshEntity(player);
         float playerHealth = player.getHealth();

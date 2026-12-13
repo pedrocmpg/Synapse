@@ -35,9 +35,19 @@ public final class TestEnergyBlocks {
         return place(helper, pos, new EnergyStorage(CAPACITY, 0, CAPACITY, energy));
     }
 
+    /** Só fornece, sem limite por transferência: serve para medir o limite do conduit. */
+    static EnergyStorage bigSource(GameTestHelper helper, BlockPos pos, int energy) {
+        return place(helper, pos, new EnergyStorage(Integer.MAX_VALUE, 0, Integer.MAX_VALUE, energy));
+    }
+
     /** Só recebe. */
     static EnergyStorage sink(GameTestHelper helper, BlockPos pos) {
         return place(helper, pos, new EnergyStorage(CAPACITY, CAPACITY, 0, 0));
+    }
+
+    /** Só recebe, sem limite por transferência nem de capacidade. */
+    static EnergyStorage bigSink(GameTestHelper helper, BlockPos pos) {
+        return place(helper, pos, new EnergyStorage(Integer.MAX_VALUE, Integer.MAX_VALUE, 0, 0));
     }
 
     /** Recebe e fornece. */

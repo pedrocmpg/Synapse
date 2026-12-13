@@ -124,41 +124,72 @@ public class TierGameTests {
         });
     }
 
-    /** Outro tier no bundle substitui o atual, devolve o antigo e mantém a configuração; o limite acompanha. */
+    /** Outro tier no bundle substitui o atual, devolve o antigo e mantém a configuração. */
     @GameTest(template = TEMPLATE, timeoutTicks = 100)
     public static void anotherTierReplacesTheAxon(GameTestHelper helper) {
         BlockPos pos = new BlockPos(3, 1, 6);
-        EnergyStorage source = TestEnergyBlocks.source(helper, pos.west(), 100_000);
-        EnergyStorage sink = TestEnergyBlocks.sink(helper, pos.east());
+        TestEnergyBlocks.bigSource(helper, pos.west(), 2_000_000);
+        EnergyStorage sink = TestEnergyBlocks.bigSink(helper, pos.east());
         ConduitBundleBlockEntity bundle = placeAxon(helper, pos, SynapseTier.SPARKING);
         FaceConfig marked = FaceConfig.DEFAULT.withMode(java.util.Optional.of(FaceMode.DISABLED));
         bundle.setFace(ConduitKind.ENERGY, Direction.UP, marked);
 
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        ItemStack surging = new ItemStack(ModItems.ENERGY_AXONS.get(SynapseTier.SURGING).get(), 2);
-        player.setItemInHand(InteractionHand.MAIN_HAND, surging);
+        ItemStack pulsing = new ItemStack(ModItems.ENERGY_AXONS.get(SynapseTier.PULSING).get(), 2);
+        player.setItemInHand(InteractionHand.MAIN_HAND, pulsing);
         BlockPos absolute = helper.absolutePos(pos);
-        surging.useOn(new UseOnContext(helper.getLevel(), player, InteractionHand.MAIN_HAND, surging,
+        pulsing.useOn(new UseOnContext(helper.getLevel(), player, InteractionHand.MAIN_HAND, pulsing,
                 new BlockHitResult(Vec3.atCenterOf(absolute), Direction.UP, absolute, false)));
 
-        helper.assertTrue(bundle.conduit(ConduitKind.ENERGY).tier() == SynapseTier.SURGING, "not replaced");
-        helper.assertTrue(surging.getCount() == 1, "new axon not consumed");
+        helper.assertTrue(bundle.conduit(ConduitKind.ENERGY).tier() == SynapseTier.PULSING, "not replaced");
+        helper.assertTrue(pulsing.getCount() == 1, "new axon not consumed");
         helper.assertTrue(player.getInventory().countItem(ModItems.ENERGY_AXONS.get(SynapseTier.SPARKING).get()) == 1,
-                "old axon not returned");
+                "old axon returned missing");
         helper.assertTrue(bundle.face(ConduitKind.ENERGY, Direction.UP).equals(marked), "face config lost");
-        helper.assertTrue(!bundle.canAdd(ModItems.ENERGY_AXONS.get(SynapseTier.SURGING).get()), "same tier twice");
+        helper.assertTrue(!bundle.canAdd(ModItems.ENERGY_AXONS.get(SynapseTier.PULSING).get()), "same tier twice");
 
         int[] before = new int[1];
         helper.runAtTickTime(5, () -> before[0] = sink.getEnergyStored());
         helper.runAtTickTime(15, () -> {
-            // 200 FE/t × 16.
             int moved = sink.getEnergyStored() - before[0];
-            helper.assertTrue(moved == 32_000, "surging rate in 10 ticks: " + moved);
+            helper.assertTrue(moved == 100_000, "pulsing rate in 10 ticks: " + moved);
             bundle.add(ModItems.ENERGY_AXONS.get(SynapseTier.EPIPHANIC).get(), bundle.sideConfig(ConduitKind.ENERGY));
         });
         helper.runAtTickTime(20, () -> {
-            helper.assertTrue(sink.getEnergyStored() == 100_000 && source.getEnergyStored() == 0,
+            helper.assertTrue(sink.getEnergyStored() == 2_000_000,
                     "epiphanic did not move everything: " + sink.getEnergyStored());
+            helper.succeed();
+        });
+    }
+
+    /** A curva própria dos axons (1.000 / 10.000 / 100.000 / 1.000.000 FE/t por conexão) e o Epiphanic ilimitado. */
+    @GameTest(template = TEMPLATE, timeoutTicks = 100)
+    public static void energyAxonRatesFollowTheirOwnCurve(GameTestHelper helper) {
+        int[] expected = {1_000, 10_000, 100_000, 1_000_000};
+        EnergyStorage[] sinks = new EnergyStorage[SynapseTier.CRAFTABLE.size()];
+        for (int i = 0; i < sinks.length; i++) {
+            BlockPos axon = new BlockPos(3, 1, 1 + i);
+            TestEnergyBlocks.bigSource(helper, axon.west(), 1_500_000_000);
+            sinks[i] = TestEnergyBlocks.bigSink(helper, axon.east());
+            placeAxon(helper, axon, SynapseTier.CRAFTABLE.get(i));
+        }
+        BlockPos epiphanic = new BlockPos(3, 1, 6);
+        TestEnergyBlocks.bigSource(helper, epiphanic.west(), 1_500_000_000);
+        EnergyStorage unlimited = TestEnergyBlocks.bigSink(helper, epiphanic.east());
+        placeAxon(helper, epiphanic, SynapseTier.EPIPHANIC);
+
+        int[] before = new int[sinks.length];
+        helper.runAtTickTime(5, () -> {
+            for (int i = 0; i < sinks.length; i++) {
+                before[i] = sinks[i].getEnergyStored();
+            }
+        });
+        helper.runAtTickTime(15, () -> {
+            for (int i = 0; i < sinks.length; i++) {
+                int moved = sinks[i].getEnergyStored() - before[i];
+                helper.assertTrue(moved == expected[i] * 10, SynapseTier.CRAFTABLE.get(i) + " moved " + moved);
+            }
+            helper.assertTrue(unlimited.getEnergyStored() > 1_000_000_000, "epiphanic is limited");
             helper.succeed();
         });
     }

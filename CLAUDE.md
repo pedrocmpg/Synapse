@@ -88,11 +88,13 @@ O que está aqui é decisão tomada, mas **só é implementado na etapa correspo
 - Epiphanic existe desde o início do sistema de tiers, mas **sem receita** (só criativo).
 - Tempest fica **reservado no enum, sem implementação**: o minério dele só vai ser obtido por uma máquina mineradora específica no futuro.
 - Tiers centralizados num enum/registro único (cor, multiplicadores de capacidade e velocidade); tudo puxa dele.
+- **O multiplicador do `SynapseTier` (×4 por tier) vale para máquinas e geradores.** Cada sistema pode ter a **própria tabela por tier**, em config, quando a curva dele precisa ser outra (axons de energia, axons de item etc.). Não forçar todos na mesma curva.
 - **Conduits de tiers diferentes:** conduits do mesmo tipo e de tiers diferentes **não se conectam**; cada tier é uma rede própria. Um bundle tem só um tier por tipo: colocar outro tier substitui o atual e devolve o antigo ao jogador.
 
 ### Energy Axons por tier
 - Sparking, Pulsing, Surging, Cascading e Epiphanic (só criativo, capacidade ilimitada).
 - Upgrade: 8 axons do tier anterior + 1 Engram do novo tier = 8 axons do novo tier.
+- **Curva própria** (config `conduit.energy.rates.<tier>`), por conexão, não o ×4 do tier: Sparking 1.000, Pulsing 10.000, Surging 100.000, Cascading 1.000.000 FE/t; Epiphanic ilimitado. O fim do jogo gera milhões de FE/t.
 
 ### Geradores com tier
 - Cada um tem tiers Sparking → Cascading + Epiphanic (só criativo). O **Simple Generator continua sem tier**.
@@ -257,7 +259,7 @@ Java 21 obrigatório. Se o `java` do PATH não for o 21, definir `JAVA_HOME` (ex
 - [x] **Etapa 2c:** GUI de configuração por face
 - [x] **Etapa 3:** sistema de tiers completo (cores, multiplicadores) + minérios Sparking, Pulsing, Surging e Cascading (worldgen + tags `c:`). Inclui as receitas do Sparking Energy Axon (Sparking bruto) e da Synaptic Wrench (ferro + Sparking bruto), por tags `c:`.
 - [x] **Etapa 4:** **Resonance Chamber** + Engrams
-- [ ] **Etapa 5:** geradores novos por tier (nomes originais, a decidir comigo; o Simple Generator continua **sem tier**, é o gerador inicial), aplicar tiers aos conduits (inclui o Epiphanic; tiers diferentes não se conectam, ver Design: Tiers) e completar a regra de drop (material principal da receita, ver Design: Regra de drop)
+- [x] **Etapa 5:** geradores novos por tier (nomes originais, a decidir comigo; o Simple Generator continua **sem tier**, é o gerador inicial), aplicar tiers aos conduits (inclui o Epiphanic; tiers diferentes não se conectam, ver Design: Tiers) e completar a regra de drop (material principal da receita, ver Design: Regra de drop)
 - [ ] **Etapa 6:** **item conduit**. **Antes dele:** colocar ou quebrar um conduit passa a recalcular só a rede afetada, não todas as redes da dimensão.
 - [ ] **Etapa 7:** configuração de lados e redstone control das máquinas (reaproveita a GUI por face da 2c)
 - [ ] **Etapa 8:** máquinas de processamento (lista e nomes a decidir junto)

@@ -32,10 +32,27 @@ public final class SynapseConfig {
             .comment("Maximum number of different conduits in a single bundle")
             .defineInRange("conduit.maxPerBundle", 4, 1, 6);
 
-    public static final ModConfigSpec.IntValue ENERGY_CONDUIT_RATE = BUILDER
-            .comment("Energy a Sparking energy conduit moves through each connection per tick (FE/t).",
-                    "Higher tiers multiply this value.")
-            .defineInRange("conduit.energy.sparkingRate", 200, 1, 1_000_000);
+    /** Energia por conexão de cada tier de energy axon. Curva própria: não usa o multiplicador do tier. */
+    private static final Map<SynapseTier, ModConfigSpec.IntValue> ENERGY_AXON_RATES = new EnumMap<>(SynapseTier.class);
+
+    static {
+        defineEnergyAxonRate(SynapseTier.SPARKING, 1_000);
+        defineEnergyAxonRate(SynapseTier.PULSING, 10_000);
+        defineEnergyAxonRate(SynapseTier.SURGING, 100_000);
+        defineEnergyAxonRate(SynapseTier.CASCADING, 1_000_000);
+    }
+
+    private static void defineEnergyAxonRate(SynapseTier tier, int rate) {
+        ENERGY_AXON_RATES.put(tier, BUILDER
+                .comment("Energy a " + tier.getSerializedName() + " energy axon moves through each connection per tick (FE/t)")
+                .defineInRange("conduit.energy.rates." + tier.getSerializedName(), rate, 1, 100_000_000));
+    }
+
+    /** FE/t por conexão de um energy axon do tier; o Epiphanic é ilimitado. */
+    public static int energyAxonRate(SynapseTier tier) {
+        ModConfigSpec.IntValue rate = ENERGY_AXON_RATES.get(tier);
+        return rate == null ? Integer.MAX_VALUE : rate.get();
+    }
 
     public static final ModConfigSpec.IntValue RESONATOR_CAPACITY = BUILDER
             .comment("Energy buffer of the Resonator Core (FE)")

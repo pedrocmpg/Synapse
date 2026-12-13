@@ -55,15 +55,15 @@ public class FaceConfigGameTests {
     @GameTest(template = TEMPLATE, timeoutTicks = 100)
     public static void pullsFromPassiveSource(GameTestHelper helper) {
         line(helper);
-        EnergyStorage source = TestEnergyBlocks.source(helper, A, 10_000);
+        EnergyStorage source = TestEnergyBlocks.source(helper, A, 100_000);
         EnergyStorage sink = TestEnergyBlocks.sink(helper, B);
 
         int[] before = new int[1];
         helper.runAtTickTime(5, () -> before[0] = sink.getEnergyStored());
         helper.runAtTickTime(15, () -> {
             int gained = sink.getEnergyStored() - before[0];
-            helper.assertTrue(gained == 2000, "expected 200 FE/t, got in 10 ticks: " + gained);
-            helper.assertTrue(source.getEnergyStored() + sink.getEnergyStored() == 10_000, "energy created or lost");
+            helper.assertTrue(gained == 10_000, "expected 1.000 FE/t, got in 10 ticks: " + gained);
+            helper.assertTrue(source.getEnergyStored() + sink.getEnergyStored() == 100_000, "energy created or lost");
             helper.succeed();
         });
     }

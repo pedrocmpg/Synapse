@@ -218,7 +218,9 @@ public class ItemNetwork extends ConduitNetwork {
         FaceMode originMode = originPorts.mode(origin.direction());
         List<Destination> found = new ArrayList<>();
         for (Connection connection : connections()) {
-            if (connection.equals(origin) || connection.bundle().isRemoved()) {
+            // Nem a própria face, nem outra face que toca o mesmo bloco: senão a origem alimentaria a si mesma.
+            if (connection.equals(origin) || connection.bundle().isRemoved()
+                    || connection.target().equals(origin.target())) {
                 continue;
             }
             ItemPorts ports = connection.bundle().itemPorts();
@@ -257,7 +259,7 @@ public class ItemNetwork extends ConduitNetwork {
         queue.add(start);
         while (!queue.isEmpty()) {
             BlockPos pos = queue.removeFirst();
-            if (!(level().getBlockEntity(pos) instanceof ConduitBundleBlockEntity bundle)) {
+            if (!level().isLoaded(pos) || !(level().getBlockEntity(pos) instanceof ConduitBundleBlockEntity bundle)) {
                 continue;
             }
             for (Direction direction : Direction.values()) {
@@ -309,7 +311,12 @@ public class ItemNetwork extends ConduitNetwork {
     }
 
     /** Um inventário vizinho: o bundle e a face dele que o toca. */
-    public record Connection(ConduitBundleBlockEntity bundle, Direction direction) {}
+    public record Connection(ConduitBundleBlockEntity bundle, Direction direction) {
+        /** A posição do inventário vizinho. */
+        public BlockPos target() {
+            return bundle.getBlockPos().relative(direction);
+        }
+    }
 
     private record Destination(ConduitBundleBlockEntity bundle, ItemPorts ports, Direction direction,
             IItemHandler handler, int priority, ItemStack receptor) {}

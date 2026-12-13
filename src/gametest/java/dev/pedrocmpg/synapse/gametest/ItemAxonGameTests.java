@@ -187,6 +187,58 @@ public class ItemAxonGameTests {
         });
     }
 
+    /**
+     * Uma curva em torno de um baú: uma face de input e uma de output tocam o mesmo baú. Ele não pode alimentar a
+     * si mesmo; tudo o que sai dele vai para o destino de verdade.
+     */
+    @GameTest(template = TEMPLATE, timeoutTicks = 100)
+    public static void aSourceDoesNotFeedItselfThroughAnotherFace(GameTestHelper helper) {
+        BlockPos chestPos = new BlockPos(4, 1, 4);
+        Container source = chest(helper, chestPos);
+        fill(source, Items.COBBLESTONE, CHEST_SIZE);
+        Container target = chest(helper, new BlockPos(2, 1, 3));
+        ConduitBundleBlockEntity west = axon(helper, chestPos.west(), SynapseTier.CASCADING);
+        ConduitBundleBlockEntity corner = axon(helper, new BlockPos(3, 1, 3), SynapseTier.CASCADING);
+        ConduitBundleBlockEntity north = axon(helper, chestPos.north(), SynapseTier.CASCADING);
+        mode(west, Direction.EAST, FaceMode.INPUT);
+        // O automático da face que toca o mesmo baú só entrega.
+        mode(corner, Direction.WEST, FaceMode.OUTPUT);
+
+        helper.runAtTickTime(20, () -> {
+            int moved = count(target, Items.COBBLESTONE);
+            helper.assertTrue(moved >= 240 && count(source, Items.COBBLESTONE) + moved == CHEST_SIZE * 64,
+                    "the target got " + moved + " of the ~256 that left the source");
+            helper.assertTrue(north.itemPorts().mode(Direction.SOUTH) == FaceMode.OUTPUT, "setup");
+            helper.succeed();
+        });
+    }
+
+    /** Trocar o tier pelo item mantém a configuração da face e o Receptor dela. */
+    @GameTest(template = TEMPLATE)
+    public static void tierSwapKeepsTheReceptor(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(4, 1, 4);
+        ConduitBundleBlockEntity bundle = axon(helper, pos, SynapseTier.SPARKING);
+        FaceConfig config = FaceConfig.DEFAULT.withMode(Optional.of(FaceMode.INPUT)).withPriority(3);
+        bundle.setFace(ConduitKind.ITEM, Direction.UP, config);
+        ItemStack receptor = receptor(ModItems.BASIC_RECEPTOR.get(), false, false, entry(Items.DIRT));
+        bundle.setReceptor(ConduitKind.ITEM, Direction.UP, receptor);
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack pulsing = new ItemStack(ModItems.ITEM_AXONS.get(SynapseTier.PULSING).get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, pulsing);
+        BlockPos absolute = helper.absolutePos(pos);
+        pulsing.useOn(new UseOnContext(helper.getLevel(), player, InteractionHand.MAIN_HAND, pulsing,
+                new BlockHitResult(Vec3.atCenterOf(absolute), Direction.UP, absolute, false)));
+
+        helper.assertTrue(bundle.conduit(ConduitKind.ITEM).tier() == SynapseTier.PULSING, "tier not swapped");
+        helper.assertTrue(bundle.face(ConduitKind.ITEM, Direction.UP).equals(config), "face config lost");
+        helper.assertTrue(ItemStack.matches(bundle.receptor(ConduitKind.ITEM, Direction.UP), receptor),
+                "receptor lost on a tier swap");
+        helper.assertTrue(player.getInventory().countItem(ModItems.ITEM_AXONS.get(SynapseTier.SPARKING).get()) == 1,
+                "old axon not returned");
+        helper.succeed();
+    }
+
     /** "Ambos" não troca itens com a própria face nem com outra face "ambos". */
     @GameTest(template = TEMPLATE, timeoutTicks = 100)
     public static void bothDoesNotSwapWithItself(GameTestHelper helper) {

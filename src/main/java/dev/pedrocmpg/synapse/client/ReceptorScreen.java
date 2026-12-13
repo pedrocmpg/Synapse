@@ -99,8 +99,8 @@ public class ReceptorScreen extends AbstractContainerScreen<ReceptorMenu> {
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         graphics.drawString(font, title, 8, 5, TEXT, false);
         Component hint = Component.translatable(menu.kind().advanced() ? HINT_ADVANCED_KEY : HINT_KEY);
-        graphics.drawWordWrap(font, hint, menu.kind().advanced() ? 8 : 8, menu.kind().advanced() ? 80 : 58,
-                menu.kind().advanced() ? imageWidth - 16 : 50, TEXT_DIM);
+        // Abaixo do filtro e dos botões, com uma ou duas linhas antes do inventário (que começa em y = 98).
+        graphics.drawWordWrap(font, hint, 8, menu.kind().advanced() ? 80 : 78, imageWidth - 16, TEXT_DIM);
     }
 
     private class NeonButton extends AbstractButton {

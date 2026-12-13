@@ -134,7 +134,8 @@ public class ConduitBundleBlockEntity extends BlockEntity implements WrenchRemov
     /** O bundle vizinho com um conduit do mesmo tipo e tier, ou {@code null}. */
     private ConduitBundleBlockEntity linked(ConduitKind kind, Direction side) {
         ConduitItem own = conduits.get(kind);
-        return own != null && level != null
+        // Sem isLoaded, o getBlockEntity carregaria o chunk vizinho (na borda da distância de renderização).
+        return own != null && level != null && level.isLoaded(worldPosition.relative(side))
                 && level.getBlockEntity(worldPosition.relative(side)) instanceof ConduitBundleBlockEntity other
                 && other.conduits.get(kind) != null && other.conduits.get(kind).tier() == own.tier() ? other : null;
     }
@@ -282,6 +283,10 @@ public class ConduitBundleBlockEntity extends BlockEntity implements WrenchRemov
 
     /** Recalcula as faces com braço e, se mudaram, avisa o cliente. */
     public void refreshConnections(ServerLevel serverLevel) {
+        // Aqui, e não no onLoad: ler os vizinhos durante o carregamento do chunk pode carregar o chunk ao lado.
+        if (serverLevel.isAreaLoaded(worldPosition, 1)) {
+            updatePowered();
+        }
         boolean changed = false;
         for (ConduitKind kind : conduits.keySet()) {
             Integer mask = switch (kind) {
@@ -337,7 +342,6 @@ public class ConduitBundleBlockEntity extends BlockEntity implements WrenchRemov
             conduits.keySet().forEach(kind -> register(manager, kind));
             manager.queueRefresh(worldPosition);
             queueNeighbourRefresh(manager);
-            updatePowered();
         }
     }
 

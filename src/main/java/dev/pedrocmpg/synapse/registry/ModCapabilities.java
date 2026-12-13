@@ -15,18 +15,18 @@ public final class ModCapabilities {
     @SubscribeEvent
     public static void register(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlockEntities.SIMPLE_GENERATOR.get(),
-                (generator, side) -> generator.getEnergyStorage());
+                (generator, side) -> generator.energyCapability(side));
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.SIMPLE_GENERATOR.get(),
                 (generator, side) -> generator.getAutomationInventory());
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlockEntities.CONDUIT_BUNDLE.get(),
                 (bundle, side) -> bundle.energyCapability(side));
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlockEntities.RESONATOR_CORE.get(),
-                (core, side) -> core.getEnergyStorage());
+                (core, side) -> core.energyCapability(side));
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.RESONATOR_CORE.get(),
                 (core, side) -> core.getAutomationInventory());
         List.of(ModBlockEntities.SCULK_TRANSDUCER.get(), ModBlockEntities.NERVE_SIPHON.get(),
                 ModBlockEntities.ENGRAM_BURNER.get()).forEach(type -> event.registerBlockEntity(
-                        Capabilities.EnergyStorage.BLOCK, type, (generator, side) -> generator.getEnergyStorage()));
+                        Capabilities.EnergyStorage.BLOCK, type, (generator, side) -> generator.energyCapability(side)));
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.ENGRAM_BURNER.get(),
                 (burner, side) -> burner.getAutomationInventory());
     }

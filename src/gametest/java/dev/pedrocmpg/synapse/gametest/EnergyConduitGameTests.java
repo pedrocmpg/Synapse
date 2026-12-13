@@ -2,6 +2,7 @@ package dev.pedrocmpg.synapse.gametest;
 
 import java.util.List;
 
+import dev.pedrocmpg.synapse.config.SynapseConfig;
 import dev.pedrocmpg.synapse.Synapse;
 import dev.pedrocmpg.synapse.conduit.ConduitKind;
 import dev.pedrocmpg.synapse.conduit.bundle.ConduitBundleBlockEntity;
@@ -63,9 +64,7 @@ public class EnergyConduitGameTests {
             int spent = before[1] - generator.getEnergyStorage().getEnergyStored();
             helper.assertTrue(stored(helper, cube, Direction.WEST) > 0, "cube received nothing");
             helper.assertTrue(stored(helper, smelter, Direction.NORTH) > 0, "smelter received nothing");
-            // Hoje um gerador encostado no axon entrega por dois caminhos (ele empurra e a rede puxa), até 2 × 200.
-            // Isto registra o comportamento atual, não o desejado: a decisão está pendente (ver TODO).
-            helper.assertTrue(gained <= 2000 && spent <= 4000,
+            helper.assertTrue(gained <= 2000 && spent <= 2000,
                     "more than the generator limit (200 FE/t): gained " + gained + ", spent " + spent);
             helper.setBlock(new BlockPos(3, 1, 1), Blocks.AIR);
         });
@@ -76,6 +75,36 @@ public class EnergyConduitGameTests {
         });
         helper.runAtTickTime(45, () -> {
             helper.assertTrue(stored(helper, cube, Direction.WEST) > before[0], "flow did not resume");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * O gerador empurra e a rede puxa pela mesma face: juntos, não passam do limite dele por face. Faces
+     * diferentes têm cada uma o seu limite.
+     */
+    @GameTest(template = TEMPLATE, timeoutTicks = 100)
+    public static void generatorBudgetIsPerFaceAndPerTick(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(4, 1, 2);
+        SimpleGeneratorBlockEntity generator = fullGenerator(helper, pos);
+        placeAxon(helper, pos.east());
+        IEnergyStorage east = TestEnergyBlocks.bigSink(helper, pos.east(2));
+        IEnergyStorage west = TestEnergyBlocks.bigSink(helper, pos.west());
+
+        int[] before = new int[3];
+        helper.runAtTickTime(10, () -> {
+            before[0] = generator.getEnergyStorage().getEnergyStored();
+            before[1] = east.getEnergyStored();
+            before[2] = west.getEnergyStored();
+        });
+        helper.runAtTickTime(30, () -> {
+            int limit = SynapseConfig.GENERATOR_MAX_OUTPUT.get();
+            int spent = before[0] - generator.getEnergyStorage().getEnergyStored();
+            helper.assertTrue(east.getEnergyStored() - before[1] == 20 * limit,
+                    "through the axon: " + (east.getEnergyStored() - before[1]));
+            helper.assertTrue(west.getEnergyStored() - before[2] == 20 * limit,
+                    "pushed: " + (west.getEnergyStored() - before[2]));
+            helper.assertTrue(spent == 40 * limit, "spent " + spent);
             helper.succeed();
         });
     }
@@ -105,7 +134,7 @@ public class EnergyConduitGameTests {
                 gained[i] = stored(helper, cubes[i], Direction.WEST) - before[i];
             }
             helper.assertTrue(Math.abs(gained[0] - gained[1]) <= 100 && Math.abs(gained[1] - gained[2]) <= 100
-                            && gained[0] > 500 && gained[0] + gained[1] + gained[2] <= 4000,
+                            && gained[0] > 500 && gained[0] + gained[1] + gained[2] <= 2000,
                     "uneven split: " + gained[0] + " " + gained[1] + " " + gained[2]);
             helper.setBlock(cubes[1], Blocks.AIR);
             helper.setBlock(cubes[2], Blocks.AIR);
@@ -114,8 +143,8 @@ public class EnergyConduitGameTests {
         helper.runAtTickTime(25, () -> before[0] = stored(helper, cubes[0], Direction.WEST));
         helper.runAtTickTime(35, () -> {
             int gained = stored(helper, cubes[0], Direction.WEST) - before[0];
-            // Dois geradores, cada um entregando até 400 FE/t pelos dois caminhos (ver acima), por axons diferentes.
-            helper.assertTrue(gained > 6000 && gained <= 8000, "expected up to 800 FE/t, got in 10 ticks: " + gained);
+            // Dois geradores, 200 FE/t cada, por axons diferentes.
+            helper.assertTrue(gained > 3000 && gained <= 4000, "expected up to 400 FE/t, got in 10 ticks: " + gained);
             helper.succeed();
         });
     }

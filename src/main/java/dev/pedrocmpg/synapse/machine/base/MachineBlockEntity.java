@@ -7,6 +7,7 @@ import dev.pedrocmpg.synapse.energy.MachineEnergyStorage;
 import dev.pedrocmpg.synapse.item.WrenchRemovable;
 import dev.pedrocmpg.synapse.registry.ModDataComponents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.nbt.CompoundTag;
@@ -20,8 +21,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Base de toda máquina: buffer de energia, inventário, save/load, dados sincronizados com o menu
@@ -44,7 +47,8 @@ public abstract class MachineBlockEntity extends BlockEntity implements MenuProv
     protected MachineBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, int slotCount,
             IntSupplier capacity, IntSupplier maxReceive, IntSupplier maxExtract) {
         super(type, pos, state);
-        this.energy = new MachineEnergyStorage(capacity, maxReceive, maxExtract, this::setChanged);
+        this.energy = new MachineEnergyStorage(capacity, maxReceive, maxExtract, this::setChanged,
+                () -> level == null ? 0 : level.getGameTime());
         this.inventory = new ItemStackHandler(slotCount) {
             @Override
             public boolean isItemValid(int slot, ItemStack stack) {
@@ -104,6 +108,11 @@ public abstract class MachineBlockEntity extends BlockEntity implements MenuProv
 
     public MachineEnergyStorage getEnergyStorage() {
         return energy;
+    }
+
+    /** A energia vista por um vizinho. Sem face (consultas de informação) é o próprio buffer. */
+    public IEnergyStorage energyCapability(@Nullable Direction side) {
+        return side == null ? energy : energy.side(side);
     }
 
     /** Inventário sem restrição de extração: usado pela GUI e pela lógica da própria máquina. */

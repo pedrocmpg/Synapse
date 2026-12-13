@@ -28,17 +28,18 @@ public final class EnergyTransfer {
         }
     }
 
-    /** Oferece energia de {@code source} a cada vizinho. O limite por lado vem do {@code extractEnergy} do source. */
-    public int push(IEnergyStorage source) {
+    /** Oferece a cada vizinho a energia da face voltada para ele. O limite por face vem do próprio buffer. */
+    public int push(MachineEnergyStorage storage) {
         int total = 0;
-        for (BlockCapabilityCache<IEnergyStorage, Direction> cache : neighbours) {
-            IEnergyStorage target = cache.getCapability();
+        for (int i = 0; i < directions.length; i++) {
+            IEnergyStorage source = storage.side(directions[i]);
+            IEnergyStorage target = neighbours[i].getCapability();
             if (target == null || !target.canReceive()) {
                 continue;
             }
             int offered = source.extractEnergy(Integer.MAX_VALUE, true);
             if (offered <= 0) {
-                break;
+                continue;
             }
             int accepted = target.receiveEnergy(offered, false);
             if (accepted > 0) {

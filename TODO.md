@@ -13,5 +13,4 @@
 - Engram Burner: ligar o XP líquido (tag `c:experience`) em `burnExperience` quando existirem os fluid conduits (Etapa 10).
 - Texturas `block/conduit_neon_dashed` (4 quadros animados) e `item/{basic,advanced}_receptor` são provisórias, geradas por código. O sprite tracejado é girado por face no `ConduitBundleModel`: conferir no jogo se os traços correm ao longo dos braços.
 - A `ConduitFaceScreen` e a `ReceptorScreen` também são desenhadas com retângulos, sem textura.
-- Decisão pendente: um gerador encostado num axon, em modo automático, entrega por dois caminhos (ele empurra e a rede puxa), até 2 × `maxOutput` por face. Proposta: um orçamento de extração por tick no `MachineEnergyStorage`.
 - Item Axon: um baú duplo tem duas metades que o axon enxerga como inventários diferentes; uma face de input numa metade e uma de output na outra movem itens de uma metade para a outra. Não tratado.

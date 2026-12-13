@@ -23,11 +23,13 @@ public enum FaceMode implements StringRepresentable {
         this.name = name;
     }
 
-    public boolean takesEnergy() {
+    /** Puxa do vizinho e aceita o que ele empurrar. */
+    public boolean pulls() {
         return this == INPUT || this == BOTH;
     }
 
-    public boolean deliversEnergy() {
+    /** Entrega ao vizinho. */
+    public boolean delivers() {
         return this == OUTPUT || this == BOTH;
     }
 

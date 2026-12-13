@@ -84,12 +84,14 @@ public class TierGameTests {
     @GameTest(template = TEMPLATE)
     public static void axonsAlwaysDropThemselves(GameTestHelper helper) {
         BlockPos pos = new BlockPos(4, 1, 4);
-        ModItems.ENERGY_AXONS.forEach((tier, axon) -> {
-            helper.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR);
-            ConduitBundleBlockEntity bundle = placeAxon(helper, pos, tier);
-            ItemStack drop = onlyDrop(helper, bundle, new ItemStack(Items.IRON_PICKAXE));
-            helper.assertTrue(drop.is(axon.get()), tier + " axon dropped " + drop);
-        });
+        for (ConduitKind kind : ConduitKind.values()) {
+            ModItems.axons(kind).forEach((tier, axon) -> {
+                helper.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR);
+                ConduitBundleBlockEntity bundle = placeAxon(helper, pos, kind, tier);
+                ItemStack drop = onlyDrop(helper, bundle, new ItemStack(Items.IRON_PICKAXE));
+                helper.assertTrue(drop.is(axon.get()), tier + " " + kind + " axon dropped " + drop);
+            });
+        }
         helper.succeed();
     }
 
@@ -257,9 +259,14 @@ public class TierGameTests {
     }
 
     private static ConduitBundleBlockEntity placeAxon(GameTestHelper helper, BlockPos pos, SynapseTier tier) {
+        return placeAxon(helper, pos, ConduitKind.ENERGY, tier);
+    }
+
+    private static ConduitBundleBlockEntity placeAxon(GameTestHelper helper, BlockPos pos, ConduitKind kind,
+            SynapseTier tier) {
         helper.setBlock(pos, ModBlocks.CONDUIT_BUNDLE.get());
         ConduitBundleBlockEntity bundle = helper.getBlockEntity(pos);
-        bundle.add(ModItems.ENERGY_AXONS.get(tier).get());
+        bundle.add(ModItems.axons(kind).get(tier).get());
         return bundle;
     }
 }

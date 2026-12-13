@@ -80,7 +80,7 @@ public class EnergyNetwork extends ConduitNetwork {
         EnergyPorts ports = bundle.energyPorts();
         Direction direction = connection.direction();
         FaceMode mode = ports.mode(level(), direction);
-        IEnergyStorage source = mode.takesEnergy() ? ports.neighbour(level(), direction) : null;
+        IEnergyStorage source = mode.pulls() ? ports.neighbour(level(), direction) : null;
         if (source == null || !source.canExtract()) {
             return;
         }
@@ -147,7 +147,7 @@ public class EnergyNetwork extends ConduitNetwork {
                 continue;
             }
             FaceMode mode = ports.mode(level(), direction);
-            if (!mode.deliversEnergy() || (entry == FaceMode.BOTH && mode == FaceMode.BOTH)) {
+            if (!mode.delivers() || (entry == FaceMode.BOTH && mode == FaceMode.BOTH)) {
                 continue;
             }
             IEnergyStorage target = ports.neighbour(level(), direction);

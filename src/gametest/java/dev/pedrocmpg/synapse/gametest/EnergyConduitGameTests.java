@@ -63,7 +63,8 @@ public class EnergyConduitGameTests {
             int spent = before[1] - generator.getEnergyStorage().getEnergyStored();
             helper.assertTrue(stored(helper, cube, Direction.WEST) > 0, "cube received nothing");
             helper.assertTrue(stored(helper, smelter, Direction.NORTH) > 0, "smelter received nothing");
-            // Um gerador encostado no axon entrega pelos dois caminhos (ele empurra e a rede puxa): até 2 × 200.
+            // Hoje um gerador encostado no axon entrega por dois caminhos (ele empurra e a rede puxa), até 2 × 200.
+            // Isto registra o comportamento atual, não o desejado: a decisão está pendente (ver TODO).
             helper.assertTrue(gained <= 2000 && spent <= 4000,
                     "more than the generator limit (200 FE/t): gained " + gained + ", spent " + spent);
             helper.setBlock(new BlockPos(3, 1, 1), Blocks.AIR);
@@ -113,8 +114,7 @@ public class EnergyConduitGameTests {
         helper.runAtTickTime(25, () -> before[0] = stored(helper, cubes[0], Direction.WEST));
         helper.runAtTickTime(35, () -> {
             int gained = stored(helper, cubes[0], Direction.WEST) - before[0];
-            // Dois geradores (até 400 FE/t cada, ver acima) somam menos que os 1.000 FE/t do axon Sparking só quando
-            // cada um entra por um axon diferente.
+            // Dois geradores, cada um entregando até 400 FE/t pelos dois caminhos (ver acima), por axons diferentes.
             helper.assertTrue(gained > 6000 && gained <= 8000, "expected up to 800 FE/t, got in 10 ticks: " + gained);
             helper.succeed();
         });
@@ -184,7 +184,7 @@ public class EnergyConduitGameTests {
     }
 
     /** A rede guarda a lista de conexões e só a refaz quando um vizinho ou um bundle muda. */
-    // Batch próprio: o grafo é da dimensão inteira, e um axon colocado por outro teste recria as redes.
+    // Batch próprio: a lista de conexões é da rede, e um axon colocado por outro teste ao lado recriaria a rede.
     @GameTest(template = TEMPLATE, timeoutTicks = 200, batch = "connectionList")
     public static void connectionListIsCachedUntilSomethingChanges(GameTestHelper helper) {
         BlockPos axon = new BlockPos(2, 1, 2);

@@ -54,6 +54,29 @@ public final class SynapseConfig {
         return rate == null ? Integer.MAX_VALUE : rate.get();
     }
 
+    /** Itens por segundo que cada face de input de um item axon extrai. Curva própria, como a da energia. */
+    private static final Map<SynapseTier, ModConfigSpec.IntValue> ITEM_AXON_RATES = new EnumMap<>(SynapseTier.class);
+
+    static {
+        defineItemAxonRate(SynapseTier.SPARKING, 4);
+        defineItemAxonRate(SynapseTier.PULSING, 16);
+        defineItemAxonRate(SynapseTier.SURGING, 64);
+        defineItemAxonRate(SynapseTier.CASCADING, 256);
+    }
+
+    private static void defineItemAxonRate(SynapseTier tier, int rate) {
+        ITEM_AXON_RATES.put(tier, BUILDER
+                .comment("Items per second a " + tier.getSerializedName()
+                        + " item axon moves through each connection (extracting and delivering)")
+                .defineInRange("conduit.item.rates." + tier.getSerializedName(), rate, 1, 100_000));
+    }
+
+    /** Itens por segundo por conexão de um item axon do tier; o Epiphanic é ilimitado. */
+    public static int itemAxonRate(SynapseTier tier) {
+        ModConfigSpec.IntValue rate = ITEM_AXON_RATES.get(tier);
+        return rate == null ? Integer.MAX_VALUE : rate.get();
+    }
+
     public static final ModConfigSpec.IntValue RESONATOR_CAPACITY = BUILDER
             .comment("Energy buffer of the Resonator Core (FE)")
             .defineInRange("resonanceChamber.capacity", 100_000, 1, Integer.MAX_VALUE);

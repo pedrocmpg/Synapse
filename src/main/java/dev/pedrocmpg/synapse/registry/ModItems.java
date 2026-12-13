@@ -6,6 +6,7 @@ import java.util.Map;
 import dev.pedrocmpg.synapse.Synapse;
 import dev.pedrocmpg.synapse.conduit.ConduitItem;
 import dev.pedrocmpg.synapse.conduit.ConduitKind;
+import dev.pedrocmpg.synapse.conduit.item.ReceptorItem;
 import dev.pedrocmpg.synapse.item.SynapticWrenchItem;
 import dev.pedrocmpg.synapse.machine.generator.GeneratorType;
 import dev.pedrocmpg.synapse.tier.SynapseTier;
@@ -33,6 +34,29 @@ public final class ModItems {
                             properties)));
         }
     }
+
+    public static final Map<SynapseTier, DeferredItem<ConduitItem>> ITEM_AXONS = new EnumMap<>(SynapseTier.class);
+
+    static {
+        for (SynapseTier tier : SynapseTier.WITH_CONTENT) {
+            ITEM_AXONS.put(tier, ITEMS.registerItem(tier.getSerializedName() + "_item_axon",
+                    properties -> new ConduitItem(ModBlocks.CONDUIT_BUNDLE.get(), ConduitKind.ITEM, tier,
+                            properties)));
+        }
+    }
+
+    /** Os axons de cada tipo de conduit, por tier. */
+    public static Map<SynapseTier, DeferredItem<ConduitItem>> axons(ConduitKind kind) {
+        return switch (kind) {
+            case ENERGY -> ENERGY_AXONS;
+            case ITEM -> ITEM_AXONS;
+        };
+    }
+
+    public static final DeferredItem<ReceptorItem> BASIC_RECEPTOR = ITEMS.registerItem("basic_receptor",
+            properties -> new ReceptorItem(ReceptorItem.Kind.BASIC, properties));
+    public static final DeferredItem<ReceptorItem> ADVANCED_RECEPTOR = ITEMS.registerItem("advanced_receptor",
+            properties -> new ReceptorItem(ReceptorItem.Kind.ADVANCED, properties));
 
     public static final Map<GeneratorType, Map<SynapseTier, DeferredItem<BlockItem>>> GENERATORS =
             new EnumMap<>(GeneratorType.class);

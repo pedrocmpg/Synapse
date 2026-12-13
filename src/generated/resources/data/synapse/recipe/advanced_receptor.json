@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "synapse:basic_receptor"
+    },
+    "E": {
+      "tag": "c:gems/sparking_engram"
+    },
+    "G": {
+      "tag": "c:ingots/gold"
+    },
+    "R": {
+      "tag": "c:dusts/redstone"
+    }
+  },
+  "pattern": [
+    " E ",
+    "RBR",
+    " G "
+  ],
+  "result": {
+    "count": 1,
+    "id": "synapse:advanced_receptor"
+  }
+}

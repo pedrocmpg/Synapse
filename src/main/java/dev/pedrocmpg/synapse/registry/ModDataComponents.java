@@ -4,9 +4,11 @@ import com.mojang.serialization.Codec;
 
 import dev.pedrocmpg.synapse.Synapse;
 import dev.pedrocmpg.synapse.conduit.SideConfig;
+import dev.pedrocmpg.synapse.conduit.item.FilterConfig;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -26,6 +28,20 @@ public final class ModDataComponents {
             COMPONENTS.register("side_config", () -> DataComponentType.<SideConfig>builder()
                     .persistent(SideConfig.CODEC)
                     .networkSynchronized(ByteBufCodecs.fromCodec(SideConfig.CODEC))
+                    .build());
+
+    /** O conteúdo de um Receptor (filtro do item axon). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<FilterConfig>> FILTER =
+            COMPONENTS.register("filter", () -> DataComponentType.<FilterConfig>builder()
+                    .persistent(FilterConfig.CODEC)
+                    .networkSynchronized(ByteBufCodecs.fromCodec(FilterConfig.CODEC))
+                    .build());
+
+    /** Só nos itens fantasma da GUI do Receptor: marca uma entrada que vale por uma tag, não pelo item. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ResourceLocation>> FILTER_TAG =
+            COMPONENTS.register("filter_tag", () -> DataComponentType.<ResourceLocation>builder()
+                    .persistent(ResourceLocation.CODEC)
+                    .networkSynchronized(ResourceLocation.STREAM_CODEC)
                     .build());
 
     private ModDataComponents() {}

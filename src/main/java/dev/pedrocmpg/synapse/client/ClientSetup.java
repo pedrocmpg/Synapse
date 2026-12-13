@@ -27,13 +27,15 @@ public final class ClientSetup {
         event.register(ModMenus.CONDUIT_FACE.get(), ConduitFaceScreen::new);
         event.register(ModMenus.GENERATOR.get(), GeneratorScreen::new);
         event.register(ModMenus.RESONATOR_CORE.get(), ResonatorCoreScreen::new);
+        event.register(ModMenus.RECEPTOR.get(), ReceptorScreen::new);
     }
 
     /** O bundle usa um modelo montado em código no lugar do modelo gerado (que só dá a textura de partículas). */
     @SubscribeEvent
     public static void replaceModels(ModelEvent.ModifyBakingResult event) {
         ConduitBundleModel bundle = new ConduitBundleModel(
-                sprite(event, "block/conduit_casing"), sprite(event, "block/conduit_neon"));
+                sprite(event, "block/conduit_casing"), sprite(event, "block/conduit_neon"),
+                sprite(event, "block/conduit_neon_dashed"));
         for (BlockState state : ModBlocks.CONDUIT_BUNDLE.get().getStateDefinition().getPossibleStates()) {
             event.getModels().put(BlockModelShaper.stateToModelLocation(state), bundle);
         }

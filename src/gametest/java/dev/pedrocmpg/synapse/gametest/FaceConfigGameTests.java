@@ -241,7 +241,7 @@ public class FaceConfigGameTests {
         placeAxon(helper, pos);
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         player.setPos(Vec3.atCenterOf(helper.absolutePos(pos.above())));
-        ConduitFaceMenu menu = new ConduitFaceMenu(1, bundle(helper, pos), ConduitKind.ENERGY, Direction.UP);
+        ConduitFaceMenu menu = new ConduitFaceMenu(1, player.getInventory(), bundle(helper, pos), ConduitKind.ENERGY, Direction.UP);
         helper.assertTrue(menu.stillValid(player), "menu invalid next to the bundle");
 
         menu.clickMenuButton(player, ConduitFaceMenu.modeButton(FaceMode.BOTH));

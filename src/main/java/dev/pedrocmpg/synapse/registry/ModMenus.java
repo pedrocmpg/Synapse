@@ -2,6 +2,7 @@ package dev.pedrocmpg.synapse.registry;
 
 import dev.pedrocmpg.synapse.Synapse;
 import dev.pedrocmpg.synapse.conduit.gui.ConduitFaceMenu;
+import dev.pedrocmpg.synapse.conduit.item.ReceptorMenu;
 import dev.pedrocmpg.synapse.machine.generator.GeneratorMenu;
 import dev.pedrocmpg.synapse.machine.generator.SimpleGeneratorMenu;
 import dev.pedrocmpg.synapse.resonance.ResonatorCoreMenu;
@@ -27,6 +28,9 @@ public final class ModMenus {
 
     public static final DeferredHolder<MenuType<?>, MenuType<GeneratorMenu>> GENERATOR =
             MENUS.register("generator", () -> IMenuTypeExtension.create(GeneratorMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<ReceptorMenu>> RECEPTOR =
+            MENUS.register("receptor", () -> IMenuTypeExtension.create(ReceptorMenu::new));
 
     private ModMenus() {}
 }

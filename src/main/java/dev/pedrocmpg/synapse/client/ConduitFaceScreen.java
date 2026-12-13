@@ -4,7 +4,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 
+import dev.pedrocmpg.synapse.conduit.ConduitKind;
+import dev.pedrocmpg.synapse.conduit.Distribution;
 import dev.pedrocmpg.synapse.conduit.FaceMode;
+import dev.pedrocmpg.synapse.conduit.RedstoneMode;
 import dev.pedrocmpg.synapse.conduit.gui.ConduitFaceMenu;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractButton;
@@ -22,6 +25,10 @@ public class ConduitFaceScreen extends AbstractContainerScreen<ConduitFaceMenu> 
     public static final String CHANNEL_KEY = "gui.synapse.channel";
     public static final String LINK_KEY = "gui.synapse.link";
     public static final String CONNECTED_KEY = "gui.synapse.connected";
+    public static final String PRIORITY_KEY = "gui.synapse.priority";
+    public static final String DISTRIBUTION_KEY = "gui.synapse.distribution";
+    public static final String REDSTONE_KEY = "gui.synapse.redstone";
+    public static final String RECEPTOR_KEY = "gui.synapse.receptor_slot";
 
     private static final int PANEL = 0xF01B1D23;
     private static final int BUTTON = 0xFF2E313A;
@@ -31,13 +38,19 @@ public class ConduitFaceScreen extends AbstractContainerScreen<ConduitFaceMenu> 
 
     private final List<NeonButton> modeButtons = new ArrayList<>();
     private final List<NeonButton> channelButtons = new ArrayList<>();
+    private final List<NeonButton> itemButtons = new ArrayList<>();
     private NeonButton connectButton;
     private NeonButton disconnectButton;
 
     public ConduitFaceScreen(ConduitFaceMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         imageWidth = 188;
-        imageHeight = 112;
+        imageHeight = isItem() ? 232 : 112;
+    }
+
+    /** O conduit de itens tem mais controles, o slot do Receptor e o inventário do jogador. */
+    private boolean isItem() {
+        return menu.kind() == ConduitKind.ITEM;
     }
 
     public static String modeKey(FaceMode mode) {
@@ -49,26 +62,60 @@ public class ConduitFaceScreen extends AbstractContainerScreen<ConduitFaceMenu> 
         super.init();
         modeButtons.clear();
         channelButtons.clear();
+        itemButtons.clear();
+        boolean item = isItem();
+        int modeY = item ? 30 : 32;
+        int modeHeight = item ? 14 : 16;
         for (FaceMode mode : FaceMode.values()) {
-            modeButtons.add(addRenderableWidget(new NeonButton(leftPos + 8 + mode.ordinal() * 44, topPos + 32, 40, 16,
-                    Component.translatable(modeKey(mode)), ConduitFaceMenu.modeButton(mode),
+            modeButtons.add(addRenderableWidget(new NeonButton(leftPos + 8 + mode.ordinal() * 44, topPos + modeY, 40,
+                    modeHeight, Component.translatable(modeKey(mode)), ConduitFaceMenu.modeButton(mode),
                     () -> menu.mode() == mode)));
         }
-        connectButton = addRenderableWidget(new NeonButton(leftPos + 8, topPos + 32, 84, 16,
+        connectButton = addRenderableWidget(new NeonButton(leftPos + 8, topPos + modeY, 84, modeHeight,
                 Component.translatable(CONNECTED_KEY), ConduitFaceMenu.modeButton(FaceMode.BOTH),
                 () -> menu.mode() != FaceMode.DISABLED));
-        disconnectButton = addRenderableWidget(new NeonButton(leftPos + 96, topPos + 32, 84, 16,
+        disconnectButton = addRenderableWidget(new NeonButton(leftPos + 96, topPos + modeY, 84, modeHeight,
                 Component.translatable(modeKey(FaceMode.DISABLED)), ConduitFaceMenu.modeButton(FaceMode.DISABLED),
                 () -> menu.mode() == FaceMode.DISABLED));
         for (DyeColor color : DyeColor.values()) {
-            NeonButton swatch = new NeonButton(leftPos + 16 + color.ordinal() % 8 * 20,
-                    topPos + 68 + color.ordinal() / 8 * 20, 16, 16, Component.empty(),
+            int size = item ? 12 : 16;
+            int step = item ? 14 : 20;
+            NeonButton swatch = new NeonButton(leftPos + (item ? 8 : 16) + color.ordinal() % 8 * step,
+                    topPos + (item ? 58 : 68) + color.ordinal() / 8 * step, size, size, Component.empty(),
                     ConduitFaceMenu.channelButton(color), () -> menu.channel() == color);
             swatch.fill = color.getTextureDiffuseColor();
             swatch.setTooltip(Tooltip.create(Component.translatable("color.minecraft." + color.getName())));
             channelButtons.add(addRenderableWidget(swatch));
         }
+        if (item) {
+            initItemControls();
+        }
         updateVisibility();
+    }
+
+    /** Prioridade, distribuição e redstone do conduit de itens. */
+    private void initItemControls() {
+        for (int i = 0; i < ConduitFaceMenu.PRIORITY_STEPS.length; i++) {
+            int step = ConduitFaceMenu.PRIORITY_STEPS[i];
+            // Dois botões de cada lado do valor.
+            int x = i < 2 ? 56 + i * 24 : 136 + (i - 2) * 24;
+            itemButtons.add(addRenderableWidget(new NeonButton(leftPos + x, topPos + 88, 22, 14,
+                    Component.literal(step > 0 ? "+" + step : String.valueOf(step)),
+                    ConduitFaceMenu.priorityButton(step), () -> false)));
+        }
+        for (Distribution distribution : Distribution.values()) {
+            itemButtons.add(addRenderableWidget(new NeonButton(leftPos + 60 + distribution.ordinal() * 62, topPos + 106,
+                    58, 14, Component.translatable("gui.synapse.distribution." + distribution.getSerializedName()),
+                    ConduitFaceMenu.distributionButton(distribution), () -> menu.distribution() == distribution)));
+        }
+        for (RedstoneMode mode : RedstoneMode.values()) {
+            NeonButton button = new NeonButton(leftPos + 60 + mode.ordinal() * 30, topPos + 124, 28, 14,
+                    Component.translatable("gui.synapse.redstone." + mode.getSerializedName()),
+                    ConduitFaceMenu.redstoneButton(mode), () -> menu.redstone() == mode);
+            button.setTooltip(Tooltip.create(Component.translatable("gui.synapse.redstone." + mode.getSerializedName()
+                    + ".tooltip")));
+            itemButtons.add(addRenderableWidget(button));
+        }
     }
 
     @Override
@@ -82,6 +129,7 @@ public class ConduitFaceScreen extends AbstractContainerScreen<ConduitFaceMenu> 
         channelButtons.forEach(button -> button.visible = !link);
         connectButton.visible = link;
         disconnectButton.visible = link;
+        itemButtons.forEach(button -> button.visible = !link);
     }
 
     @Override
@@ -96,6 +144,13 @@ public class ConduitFaceScreen extends AbstractContainerScreen<ConduitFaceMenu> 
         graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, PANEL);
         graphics.renderOutline(leftPos, topPos, imageWidth, imageHeight, neon);
         graphics.fill(leftPos + 8, topPos + 18, leftPos + imageWidth - 8, topPos + 19, neon);
+        if (isItem()) {
+            // Os slots (o do Receptor e o inventário) ficam sobre quadrados mais claros.
+            for (var slot : menu.slots) {
+                graphics.fill(leftPos + slot.x - 1, topPos + slot.y - 1, leftPos + slot.x + 17, topPos + slot.y + 17,
+                        BUTTON);
+            }
+        }
     }
 
     @Override
@@ -107,8 +162,20 @@ public class ConduitFaceScreen extends AbstractContainerScreen<ConduitFaceMenu> 
             graphics.drawString(font, Component.translatable(LINK_KEY), 8, 58, TEXT_DIM, false);
         } else {
             graphics.drawString(font, Component.translatable(CHANNEL_KEY,
-                    Component.translatable("color.minecraft." + menu.channel().getName())), 8, 56, TEXT_DIM, false);
+                    Component.translatable("color.minecraft." + menu.channel().getName())), 8, isItem() ? 47 : 56,
+                    TEXT_DIM, false);
+            if (isItem()) {
+                renderItemLabels(graphics);
+            }
         }
+    }
+
+    private void renderItemLabels(GuiGraphics graphics) {
+        graphics.drawString(font, Component.translatable(PRIORITY_KEY), 8, 91, TEXT_DIM, false);
+        graphics.drawCenteredString(font, String.valueOf(menu.priority()), 121, 91, TEXT);
+        graphics.drawString(font, Component.translatable(DISTRIBUTION_KEY), 8, 109, TEXT_DIM, false);
+        graphics.drawString(font, Component.translatable(REDSTONE_KEY), 8, 127, TEXT_DIM, false);
+        graphics.drawString(font, Component.translatable(RECEPTOR_KEY), 126, 50, TEXT_DIM, false);
     }
 
     private int neon() {

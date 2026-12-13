@@ -6,6 +6,7 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 import dev.pedrocmpg.synapse.conduit.ConduitItem;
+import dev.pedrocmpg.synapse.conduit.ConduitKind;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.Vec3;
@@ -44,11 +45,14 @@ public record BundleLayout(List<Segment> segments) {
         }
     }
 
-    /** Cubo central do conduit de índice {@code index}. */
+    /** Cubo central do conduit de índice {@code index}; a posição vem do tipo (ver {@link ConduitKind}). */
     public Box core(int index) {
-        float min = 8 + offset(index) - TUBE / 2;
-        float max = min + TUBE;
-        return new Box(min, min, min, max, max, max);
+        ConduitKind kind = segments.get(index).conduit().kind();
+        float[] min = new float[3];
+        for (int axis = 0; axis < 3; axis++) {
+            min[axis] = 8 + kind.offset(axis) - TUBE / 2;
+        }
+        return new Box(min[0], min[1], min[2], min[0] + TUBE, min[1] + TUBE, min[2] + TUBE);
     }
 
     /** Braço do cubo central até a borda do bloco, na direção dada. */
@@ -101,12 +105,5 @@ public record BundleLayout(List<Segment> segments) {
             }
         }
         return shape;
-    }
-
-    // Os conduits se espalham na diagonal do bloco, para não se sobreporem em nenhum dos três eixos.
-    // Um conduit sozinho fica no centro.
-    private float offset(int index) {
-        int count = segments.size();
-        return count < 2 ? 0 : (index - (count - 1) / 2.0F) * Math.min(TUBE, (16 - TUBE) / (count - 1));
     }
 }

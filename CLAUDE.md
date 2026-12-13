@@ -54,7 +54,7 @@ dev.pedrocmpg.synapse
 │   ├── base/                # MachineBlock, MachineBlockEntity, MachineMenu, MachineScreen (genéricos)
 │   ├── generator/           # geradores
 │   └── processing/          # máquinas de processamento
-├── conduit/                 # bundle, tipos, rede em grafo, conexões por face
+├── conduit/                 # bundle, tipos, rede em grafo, conexões por face (energy/, item/ por tipo)
 ├── resonance/               # Resonance Chamber (multibloco)
 ├── worldgen/                # minérios
 ├── item/                    # itens com comportamento próprio (ex.: chave inglesa)
@@ -158,7 +158,7 @@ O que está aqui é decisão tomada, mas **só é implementado na etapa correspo
 - **Sem nenhum dos dois:** um bloco com tier dropa **1 unidade do material principal da própria receita**, nunca algo mais valioso que o bloco (pilar Sparking → Raw Dendrite; pilar Pulsing → Sparking Engram; gerador → Engram do próprio tier). Fonte única: `datagen/MainMaterial`.
   - **Axons sempre dropam a si mesmos** (baratos e feitos em lote; dropar Engram seria exploit).
   - Blocos **sem tier** (Simple Generator, Resonator Core) dropam a si mesmos. Os Epiphanic, que não têm receita, também.
-- O inventário de itens **sempre** cai no chão, em todos os casos.
+- O inventário de itens **sempre** cai no chão, em todos os casos. Isso inclui os **Receptors** das faces de um item axon: eles nunca viajam com a configuração da wrench ou do silk touch.
 
 ### Conduits (estilo Ender IO)
 - Um bloco de conduit (**bundle**) com vários tipos ao mesmo tempo; cada tipo tem sua rede independente.
@@ -169,12 +169,27 @@ O que está aqui é decisão tomada, mas **só é implementado na etapa correspo
 - **Energy axon só recebe energia:** não puxa sozinho. Puxar de faces específicas vem com o modo input da 2c.
 - Por face: conectar/desconectar com a Synaptic Wrench; modo input/output/ambos/desabilitado; canais por cor; GUI de configuração.
   - Mão vazia + clique direito abre a GUI da face. Um braço vale pela face dele; o centro, pela face clicada.
-  - Wrench sem shift desliga a conexão ou a religa no automático; entre dois conduits, os dois lados mudam juntos.
+  - Wrench sem shift desliga a conexão ou a religa no automático; entre dois conduits, os dois lados mudam juntos. Wrench com shift retira **só o conduit apontado** (com a configuração e os Receptors); o bloco só some quando era o último.
   - **Automático** (padrão): puxa de quem não pode receber (input) e entrega a quem pode, inclusive baterias (output). O que o vizinho empurrar é sempre aceito; só um modo escolhido na GUI recusa. O Mekanism diz poder receber em todas as faces, então os blocos dele ficam como output.
   - **Ambos:** o que entra por uma face "ambos" não sai por outra face "ambos".
   - Canais: as 16 cores de corante, padrão branco. A configuração usa as direções do mundo e vai no item (wrench e silk touch).
-- Renderização dinâmica com modelo baked + `ModelData` (cada tipo com offset no bundle, conexões por face). Guia principal: Ender IO 1.21.1 em `referencias/`.
+- Renderização dinâmica com modelo baked + `ModelData` (cada tipo com posição fixa no bundle, conexões por face). A posição vem do `ConduitKind` e **não depende do que mais há no bundle**: assim os braços de bundles vizinhos sempre se alinham. Dois tipos que dividem um bundle precisam diferir em ≥ 4 px em dois eixos. Energy fica no centro; item, em (+4, +4, 0) px. Guia principal: Ender IO 1.21.1 em `referencias/`.
 - **Gás:** o NeoForge não tem capability de gás. Criar uma `BlockCapability` própria do Synapse, sem depender do Mekanism. Compatibilidade com químicos do Mekanism só no futuro e só quando eu pedir.
+
+### Item Axons (Etapa 6)
+- Tiers Sparking, Pulsing, Surging, Cascading e Epiphanic (só criativo, ilimitado). Mesmas regras dos energy axons: tiers diferentes não se conectam, colocar outro tier substitui e devolve o antigo, **sempre dropam a si mesmos**.
+- **Curva própria** (config `conduit.item.rates.<tier>`), em itens por segundo **por face de input** (e por face de output): 4 / 16 / 64 / 256. O crédito é contado em inteiros (1/20 de item por tick), então o ritmo é exato.
+- Receitas: Sparking = Raw Dendrite + ferro + funil (rende 8); os demais, 8 axons do tier anterior + 1 Engram do novo tier (rende 8).
+- **Transporte instantâneo, sem buffer:** o item só sai da origem se um destino já o aceitou na simulação; a sobra volta à origem, e só em último caso cai no chão. O bundle **não expõe capability de itens**.
+- **Modos:** input **extrai** do inventário vizinho; output **entrega**; both faz as duas coisas, mas não troca itens com a própria face nem com outra face both (senão dois baús trocariam itens para sempre). O **automático só entrega** (nada é tirado sem a face estar em input ou both). Só entre faces do mesmo canal de cor.
+- **Distribuição** (por face de input): *Round-robin* (padrão, reparte igualmente, a sobra gira) ou *Nearest first* (enche o destino mais próximo, em axons de distância, antes do próximo). Vale entre destinos de mesma prioridade.
+- **Prioridade** (por face de output, padrão 0, de -999 a 999): maior recebe primeiro. Não há modo de "sobra"/overflow.
+- **Redstone** (por face de input): sempre, só com sinal, só sem sinal, nunca. O sinal é o do bundle.
+- **Receptors** (filtros), num slot da face (input ou output), configurados pela GUI do próprio item (clique direito com ele na mão):
+  - *Basic Receptor:* whitelist ou blacklist, 9 itens (compara só o item). Receita: pepita de ferro + vidraça + Raw Dendrite.
+  - *Advanced Receptor:* whitelist ou blacklist, 18 entradas, itens ou **tags** (mão vazia + botão direito numa entrada cicla item → tags do item), e opção de considerar ou ignorar os componentes. Receita: Basic Receptor + Sparking Engram + redstone + ouro.
+  - Whitelist vazia não deixa nada passar; blacklist vazia deixa tudo.
+- Visual: núcleo em **linha tracejada** neon na cor do tier, com textura animada (`.mcmeta`), sem renderização dinâmica.
 
 ### Estilo visual
 - Limpo/clean: carcaças em grafite ou branco fosco, detalhes em neon **emissivo** (brilham no escuro, via `neoforge_data`/`block_light` no modelo).

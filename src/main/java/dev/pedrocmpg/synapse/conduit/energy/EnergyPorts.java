@@ -154,7 +154,7 @@ public final class EnergyPorts {
                 return 0;
             }
             FaceMode mode = pushedAs(side);
-            int allowed = mode.takesEnergy() ? Math.min(toReceive, inputLeft(side)) : 0;
+            int allowed = mode.pulls() ? Math.min(toReceive, inputLeft(side)) : 0;
             if (allowed <= 0 || !(ConduitNetworkManager.get(level)
                     .networkAt(ConduitKind.ENERGY, bundle.getBlockPos()) instanceof EnergyNetwork network)) {
                 return 0;
@@ -190,7 +190,7 @@ public final class EnergyPorts {
 
         @Override
         public boolean canReceive() {
-            return pushedAs(side).takesEnergy();
+            return pushedAs(side).pulls();
         }
     }
 }

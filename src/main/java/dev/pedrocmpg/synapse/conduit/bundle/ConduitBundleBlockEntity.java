@@ -14,6 +14,7 @@ import dev.pedrocmpg.synapse.conduit.FaceConfig;
 import dev.pedrocmpg.synapse.conduit.FaceMode;
 import dev.pedrocmpg.synapse.conduit.SideConfig;
 import dev.pedrocmpg.synapse.conduit.energy.EnergyPorts;
+import dev.pedrocmpg.synapse.conduit.item.ItemPorts;
 import dev.pedrocmpg.synapse.conduit.network.ConduitNetworkManager;
 import dev.pedrocmpg.synapse.config.SynapseConfig;
 import dev.pedrocmpg.synapse.item.WrenchRemovable;
@@ -53,9 +54,14 @@ public class ConduitBundleBlockEntity extends BlockEntity implements WrenchRemov
     private static final String CONDUITS_TAG = "conduits";
     private static final String CONNECTIONS_TAG = "connections";
     private static final String SIDES_TAG = "sides";
+    private static final String RECEPTORS_TAG = "receptors";
 
     private final Map<ConduitKind, ConduitItem> conduits = new EnumMap<>(ConduitKind.class);
     private final EnergyPorts energyPorts = new EnergyPorts(this);
+    private final ItemPorts itemPorts = new ItemPorts(this);
+    /** Os Receptors das faces: são inventário, então não viajam com a configuração das faces. */
+    private final Map<ConduitKind, Map<Direction, ItemStack>> receptors = new EnumMap<>(ConduitKind.class);
+    private boolean powered;
     private final Map<ConduitKind, Integer> connections = new EnumMap<>(ConduitKind.class);
     private final Map<ConduitKind, SideConfig> sides = new EnumMap<>(ConduitKind.class);
     private BundleLayout layout;
@@ -140,6 +146,7 @@ public class ConduitBundleBlockEntity extends BlockEntity implements WrenchRemov
             ConduitNetworkManager manager = ConduitNetworkManager.get(serverLevel);
             register(manager, kind);
             manager.queueRefresh(worldPosition);
+            queueNeighbourRefresh(manager);
             // As capabilities do bundle podem ter mudado: caches dos vizinhos precisam consultar de novo.
             invalidateCapabilities();
             serverLevel.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
@@ -155,6 +162,7 @@ public class ConduitBundleBlockEntity extends BlockEntity implements WrenchRemov
     public FaceMode effectiveMode(ServerLevel serverLevel, ConduitKind kind, Direction side) {
         return switch (kind) {
             case ENERGY -> energyPorts.mode(serverLevel, side);
+            case ITEM -> itemPorts.mode(side);
         };
     }
 
@@ -169,6 +177,85 @@ public class ConduitBundleBlockEntity extends BlockEntity implements WrenchRemov
 
     public EnergyPorts energyPorts() {
         return energyPorts;
+    }
+
+    public ItemPorts itemPorts() {
+        return itemPorts;
+    }
+
+    /** O Receptor da face, ou o item vazio. */
+    public ItemStack receptor(ConduitKind kind, Direction side) {
+        return receptors.getOrDefault(kind, Map.of()).getOrDefault(side, ItemStack.EMPTY);
+    }
+
+    public void setReceptor(ConduitKind kind, Direction side, ItemStack receptor) {
+        setReceptorSilently(kind, side, receptor);
+        setChanged();
+    }
+
+    private void setReceptorSilently(ConduitKind kind, Direction side, ItemStack receptor) {
+        Map<Direction, ItemStack> faces = receptors.computeIfAbsent(kind, key -> new EnumMap<>(Direction.class));
+        if (receptor.isEmpty()) {
+            faces.remove(side);
+        } else {
+            faces.put(side, receptor);
+        }
+    }
+
+    /** Se há sinal de redstone em volta; atualizado quando um vizinho muda. */
+    public boolean isPowered() {
+        return powered;
+    }
+
+    public void updatePowered() {
+        if (level != null) {
+            powered = level.hasNeighborSignal(worldPosition);
+        }
+    }
+
+    /** Os Receptors de todas as faces, que caem no chão quando o conduit sai do bundle sem levá-los. */
+    public List<ItemStack> receptorItems(ConduitKind kind) {
+        return List.copyOf(receptors.getOrDefault(kind, Map.of()).values());
+    }
+
+    /**
+     * Tira um conduit do bundle e devolve o item dele, com a configuração das faces, e os Receptors.
+     *
+     * @return os itens, ou vazio se o bundle não tem esse tipo
+     */
+    public List<ItemStack> removeConduit(ConduitKind kind) {
+        ConduitItem conduit = conduits.remove(kind);
+        if (conduit == null) {
+            return List.of();
+        }
+        List<ItemStack> items = new java.util.ArrayList<>();
+        ItemStack stack = new ItemStack(conduit);
+        SideConfig config = sides.remove(kind);
+        if (config != null && !config.isDefault()) {
+            stack.set(ModDataComponents.SIDE_CONFIG.get(), config);
+        }
+        items.add(stack);
+        items.addAll(receptorItems(kind));
+        receptors.remove(kind);
+        connections.remove(kind);
+        layout = null;
+        setChanged();
+        if (level instanceof ServerLevel serverLevel) {
+            ConduitNetworkManager manager = ConduitNetworkManager.get(serverLevel);
+            manager.remove(kind, worldPosition);
+            manager.queueRefresh(worldPosition);
+            queueNeighbourRefresh(manager);
+            invalidateCapabilities();
+            serverLevel.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
+        return items;
+    }
+
+    /** Um bundle vizinho só sabe que ganhou ou perdeu um braço se alguém avisar: não há capability de itens. */
+    private void queueNeighbourRefresh(ConduitNetworkManager manager) {
+        for (Direction direction : Direction.values()) {
+            manager.queueRefresh(worldPosition.relative(direction));
+        }
     }
 
     /** Capability de energia da face {@code side}; só existe se houver um conduit de energia. */
@@ -199,6 +286,7 @@ public class ConduitBundleBlockEntity extends BlockEntity implements WrenchRemov
         for (ConduitKind kind : conduits.keySet()) {
             Integer mask = switch (kind) {
                 case ENERGY -> energyPorts.connections(serverLevel);
+                case ITEM -> itemPorts.connections(serverLevel);
             };
             changed |= !mask.equals(connections.put(kind, mask));
         }
@@ -216,7 +304,9 @@ public class ConduitBundleBlockEntity extends BlockEntity implements WrenchRemov
 
     @Override
     public List<ItemStack> wrenchItems() {
-        return conduitItems(true);
+        List<ItemStack> items = new java.util.ArrayList<>(conduitItems(true));
+        conduits.keySet().forEach(kind -> items.addAll(receptorItems(kind)));
+        return items;
     }
 
     /** @param keepConfig se os itens levam a configuração das faces (wrench e silk touch) */
@@ -246,6 +336,8 @@ public class ConduitBundleBlockEntity extends BlockEntity implements WrenchRemov
             ConduitNetworkManager manager = ConduitNetworkManager.get(serverLevel);
             conduits.keySet().forEach(kind -> register(manager, kind));
             manager.queueRefresh(worldPosition);
+            queueNeighbourRefresh(manager);
+            updatePowered();
         }
     }
 
@@ -256,6 +348,7 @@ public class ConduitBundleBlockEntity extends BlockEntity implements WrenchRemov
         if (level instanceof ServerLevel serverLevel) {
             ConduitNetworkManager manager = ConduitNetworkManager.get(serverLevel);
             conduits.keySet().forEach(kind -> manager.remove(kind, worldPosition));
+            queueNeighbourRefresh(manager);
         }
     }
 
@@ -270,6 +363,13 @@ public class ConduitBundleBlockEntity extends BlockEntity implements WrenchRemov
         sides.forEach((kind, config) -> sidesTag.put(kind.name(),
                 SideConfig.CODEC.encodeStart(NbtOps.INSTANCE, config).getOrThrow()));
         tag.put(SIDES_TAG, sidesTag);
+        CompoundTag receptorsTag = new CompoundTag();
+        receptors.forEach((kind, faces) -> {
+            CompoundTag kindTag = new CompoundTag();
+            faces.forEach((side, stack) -> kindTag.put(side.getSerializedName(), stack.save(registries)));
+            receptorsTag.put(kind.name(), kindTag);
+        });
+        tag.put(RECEPTORS_TAG, receptorsTag);
     }
 
     @Override
@@ -289,6 +389,17 @@ public class ConduitBundleBlockEntity extends BlockEntity implements WrenchRemov
                 SideConfig.CODEC.parse(NbtOps.INSTANCE, sidesTag.get(kind.name()))
                         .resultOrPartial(Synapse.LOGGER::error)
                         .ifPresent(config -> sides.put(kind, config));
+            }
+        }
+        receptors.clear();
+        CompoundTag receptorsTag = tag.getCompound(RECEPTORS_TAG);
+        for (ConduitKind kind : conduits.keySet()) {
+            CompoundTag kindTag = receptorsTag.getCompound(kind.name());
+            for (Direction side : Direction.values()) {
+                if (kindTag.contains(side.getSerializedName())) {
+                    ItemStack.parse(registries, kindTag.get(side.getSerializedName()))
+                            .ifPresent(stack -> setReceptorSilently(kind, side, stack));
+                }
             }
         }
         CompoundTag masks = tag.getCompound(CONNECTIONS_TAG);

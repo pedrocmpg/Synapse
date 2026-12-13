@@ -19,6 +19,9 @@ public final class ModCreativeTabs {
                     .displayItems((parameters, output) -> {
                         output.accept(ModItems.SIMPLE_GENERATOR.get());
                         ModItems.ENERGY_AXONS.values().forEach(axon -> output.accept(axon.get()));
+                        ModItems.ITEM_AXONS.values().forEach(axon -> output.accept(axon.get()));
+                        output.accept(ModItems.BASIC_RECEPTOR.get());
+                        output.accept(ModItems.ADVANCED_RECEPTOR.get());
                         ModItems.GENERATORS.values().forEach(byTier ->
                                 byTier.values().forEach(generator -> output.accept(generator.get())));
                         output.accept(ModItems.SYNAPTIC_WRENCH.get());

@@ -22,7 +22,8 @@ import net.minecraft.world.phys.BlockHitResult;
 
 /**
  * Chave do mod. Clique direito num conduit liga ou desliga a conexão da face; shift + clique direito retira
- * o bloco direto para o inventário, preservando os dados.
+ * direto para o inventário, preservando os dados: o conduit apontado, no caso de um bundle, e os
+ * Receptors dele.
  */
 public class SynapticWrenchItem extends Item {
     public SynapticWrenchItem(Properties properties) {
@@ -51,13 +52,27 @@ public class SynapticWrenchItem extends Item {
         level.playSound(player, pos, sound.getBreakSound(), SoundSource.BLOCKS,
                 (sound.getVolume() + 1.0F) / 2.0F, sound.getPitch() * 0.8F);
         if (!level.isClientSide) {
-            List<ItemStack> items = removable.wrenchItems();
-            // O inventário de uma máquina cai no chão pelo onRemove do bloco.
-            level.removeBlock(pos, false);
+            List<ItemStack> items;
+            // Um bundle perde só o conduit apontado; o bloco sai quando era o último.
+            if (removable instanceof ConduitBundleBlockEntity bundle && targetKind(context, bundle) != null) {
+                items = bundle.removeConduit(targetKind(context, bundle));
+                if (bundle.conduits().isEmpty()) {
+                    level.removeBlock(pos, false);
+                }
+            } else {
+                items = removable.wrenchItems();
+                // O inventário de uma máquina cai no chão pelo onRemove do bloco.
+                level.removeBlock(pos, false);
+            }
             // O que não couber no inventário cai aos pés do jogador.
             items.forEach(player.getInventory()::placeItemBackInInventory);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    private static ConduitKind targetKind(UseOnContext context, ConduitBundleBlockEntity bundle) {
+        return bundle.targetAt(new BlockHitResult(context.getClickLocation(), context.getClickedFace(),
+                context.getClickedPos(), context.isInside())).map(target -> target.conduit().kind()).orElse(null);
     }
 
     private static InteractionResult toggle(UseOnContext context, ConduitBundleBlockEntity bundle) {

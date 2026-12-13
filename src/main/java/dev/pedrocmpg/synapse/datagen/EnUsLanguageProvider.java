@@ -4,10 +4,13 @@ import java.util.Locale;
 
 import dev.pedrocmpg.synapse.Synapse;
 import dev.pedrocmpg.synapse.client.ConduitFaceScreen;
+import dev.pedrocmpg.synapse.client.ReceptorScreen;
 import dev.pedrocmpg.synapse.client.ResonatorCoreScreen;
 import dev.pedrocmpg.synapse.client.jei.ResonanceCategory;
+import dev.pedrocmpg.synapse.conduit.Distribution;
 import dev.pedrocmpg.synapse.conduit.FaceMode;
 import dev.pedrocmpg.synapse.conduit.gui.ConduitFaceMenu;
+import dev.pedrocmpg.synapse.conduit.item.ReceptorMenu;
 import dev.pedrocmpg.synapse.machine.base.MachineBlock;
 import dev.pedrocmpg.synapse.machine.base.MachineScreen;
 import dev.pedrocmpg.synapse.machine.generator.GeneratorScreen;
@@ -34,6 +37,10 @@ public class EnUsLanguageProvider extends LanguageProvider {
         add(ModBlocks.CONDUIT_BUNDLE.get(), "Conduit Bundle");
         ModItems.ENERGY_AXONS.forEach((tier, axon) ->
                 add(axon.get(), capitalize(tier.getSerializedName()) + " Energy Axon"));
+        ModItems.ITEM_AXONS.forEach((tier, axon) ->
+                add(axon.get(), capitalize(tier.getSerializedName()) + " Item Axon"));
+        add(ModItems.BASIC_RECEPTOR.get(), "Basic Receptor");
+        add(ModItems.ADVANCED_RECEPTOR.get(), "Advanced Receptor");
         generators();
         add(ModItems.SYNAPTIC_WRENCH.get(), "Synaptic Wrench");
         add(MachineScreen.ENERGY_TOOLTIP_KEY, "%s / %s FE");
@@ -104,6 +111,32 @@ public class EnUsLanguageProvider extends LanguageProvider {
         add(ConduitFaceScreen.CHANNEL_KEY, "Channel: %s");
         add(ConduitFaceScreen.CONNECTED_KEY, "Connected");
         add(ConduitFaceScreen.LINK_KEY, "Linked to another conduit");
+        add(ConduitFaceScreen.PRIORITY_KEY, "Priority");
+        add(ConduitFaceScreen.DISTRIBUTION_KEY, "Spread");
+        add(ConduitFaceScreen.REDSTONE_KEY, "Redstone");
+        add(ConduitFaceScreen.RECEPTOR_KEY, "Receptor");
+        for (Distribution distribution : Distribution.values()) {
+            add("gui.synapse.distribution." + distribution.getSerializedName(),
+                    distribution == Distribution.ROUND_ROBIN ? "Round-robin" : "Nearest first");
+        }
+        add("gui.synapse.redstone.always", "Always");
+        add("gui.synapse.redstone.always.tooltip", "Always works");
+        add("gui.synapse.redstone.on", "On");
+        add("gui.synapse.redstone.on.tooltip", "Works only with a redstone signal");
+        add("gui.synapse.redstone.off", "Off");
+        add("gui.synapse.redstone.off.tooltip", "Works only without a redstone signal");
+        add("gui.synapse.redstone.never", "Never");
+        add("gui.synapse.redstone.never.tooltip", "Never works");
+        add(ReceptorMenu.TITLE_KEY + ".basic", "Basic Receptor");
+        add(ReceptorMenu.TITLE_KEY + ".advanced", "Advanced Receptor");
+        add(ReceptorScreen.WHITELIST_KEY, "Whitelist");
+        add(ReceptorScreen.BLACKLIST_KEY, "Blacklist");
+        add(ReceptorScreen.COMPONENTS_KEY, "Match components");
+        add(ReceptorScreen.IGNORE_COMPONENTS_KEY, "Ignore components");
+        add(ReceptorScreen.TAG_KEY, "Tag: %s");
+        add(ReceptorScreen.HINT_KEY, "Click with an item to add it, empty-handed to clear.");
+        add(ReceptorScreen.HINT_ADVANCED_KEY, "Right-click an entry to cycle item and tags.");
+        add("gui.synapse.receptor.entries", "%s entries");
         for (Direction side : Direction.values()) {
             String name = side.getSerializedName();
             add(ConduitFaceMenu.directionKey(side), Character.toUpperCase(name.charAt(0)) + name.substring(1));

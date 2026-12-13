@@ -4,6 +4,7 @@ import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
 import dev.pedrocmpg.synapse.Synapse;
+import dev.pedrocmpg.synapse.conduit.ConduitKind;
 import dev.pedrocmpg.synapse.machine.generator.GeneratorType;
 import dev.pedrocmpg.synapse.recipe.ResonanceRecipe;
 import dev.pedrocmpg.synapse.registry.ModItems;
@@ -62,7 +63,8 @@ public class ModRecipeProvider extends RecipeProvider {
                 .save(output);
 
         resonanceChamber(output, dendrite);
-        energyAxonUpgrades(output);
+        axonUpgrades(output);
+        itemAxonsAndReceptors(output, dendrite);
         generators(output);
 
         // Só compactar e descompactar: o material bruto não funde, vai para a Resonance Chamber.
@@ -81,19 +83,54 @@ public class ModRecipeProvider extends RecipeProvider {
         }
     }
 
-    /** 8 axons do tier anterior em volta de 1 Engram do novo tier. O Epiphanic não tem receita. */
-    private void energyAxonUpgrades(RecipeOutput output) {
-        for (SynapseTier tier : SynapseTier.CRAFTABLE) {
-            tier.previous().ifPresent(lower -> ShapedRecipeBuilder
-                    .shaped(RecipeCategory.MISC, ModItems.ENERGY_AXONS.get(tier).get(), 8)
-                    .pattern("AAA")
-                    .pattern("AEA")
-                    .pattern("AAA")
-                    .define('A', ModItems.ENERGY_AXONS.get(lower).get())
-                    .define('E', MainMaterial.generator(tier).tag())
-                    .unlockedBy("has_engram", has(MainMaterial.generator(tier).tag()))
-                    .save(output));
+    /** 8 axons do tier anterior em volta de 1 Engram do novo tier, em cada tipo. O Epiphanic não tem receita. */
+    private void axonUpgrades(RecipeOutput output) {
+        for (ConduitKind kind : ConduitKind.values()) {
+            for (SynapseTier tier : SynapseTier.CRAFTABLE) {
+                tier.previous().ifPresent(lower -> ShapedRecipeBuilder
+                        .shaped(RecipeCategory.MISC, ModItems.axons(kind).get(tier).get(), 8)
+                        .pattern("AAA")
+                        .pattern("AEA")
+                        .pattern("AAA")
+                        .define('A', ModItems.axons(kind).get(lower).get())
+                        .define('E', MainMaterial.generator(tier).tag())
+                        .unlockedBy("has_engram", has(MainMaterial.generator(tier).tag()))
+                        .save(output));
+            }
         }
+    }
+
+    /** O Sparking Item Axon sai do bruto Sparking e de um funil; os Receptors, de vidro, ferro e redstone. */
+    private void itemAxonsAndReceptors(RecipeOutput output, TagKey<Item> dendrite) {
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.ITEM_AXONS.get(SynapseTier.SPARKING).get(), 8)
+                .pattern("IHI")
+                .pattern("IDI")
+                .pattern("III")
+                .define('I', Tags.Items.INGOTS_IRON)
+                .define('H', Blocks.HOPPER)
+                .define('D', dendrite)
+                .unlockedBy("has_raw_dendrite", has(dendrite))
+                .save(output);
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.BASIC_RECEPTOR.get())
+                .pattern("NGN")
+                .pattern("GDG")
+                .pattern("NGN")
+                .define('N', Tags.Items.NUGGETS_IRON)
+                .define('G', Tags.Items.GLASS_PANES)
+                .define('D', dendrite)
+                .unlockedBy("has_raw_dendrite", has(dendrite))
+                .save(output);
+        TagKey<Item> engram = MainMaterial.generator(SynapseTier.SPARKING).tag();
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.ADVANCED_RECEPTOR.get())
+                .pattern(" E ")
+                .pattern("RBR")
+                .pattern(" G ")
+                .define('E', engram)
+                .define('R', Tags.Items.DUSTS_REDSTONE)
+                .define('B', ModItems.BASIC_RECEPTOR.get())
+                .define('G', Tags.Items.INGOTS_GOLD)
+                .unlockedBy("has_engram", has(engram))
+                .save(output);
     }
 
     /** O Sparking sai de materiais base; cada tier seguinte é o gerador anterior com 4 Engrams. */

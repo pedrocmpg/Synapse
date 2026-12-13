@@ -61,6 +61,15 @@ public class ConduitBundleBlock extends BaseEntityBlock {
                 : EMPTY_SHAPE;
     }
 
+    /** As faces de input só trabalham conforme o sinal de redstone. */
+    @Override
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos,
+            boolean isMoving) {
+        if (level.getBlockEntity(pos) instanceof ConduitBundleBlockEntity bundle) {
+            bundle.updatePowered();
+        }
+    }
+
     /** Mão vazia: abre a configuração da face apontada. */
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
@@ -89,7 +98,10 @@ public class ConduitBundleBlock extends BaseEntityBlock {
             ItemStack tool = params.getOptionalParameter(LootContextParams.TOOL);
             boolean silkTouch = tool != null && tool.getEnchantmentLevel(params.getLevel().registryAccess()
                     .lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH)) > 0;
-            return bundle.conduitItems(silkTouch);
+            // Os Receptors são inventário: caem em qualquer caso, sem levar a configuração.
+            List<ItemStack> drops = new java.util.ArrayList<>(bundle.conduitItems(silkTouch));
+            bundle.conduits().forEach(conduit -> drops.addAll(bundle.receptorItems(conduit.kind())));
+            return drops;
         }
         return List.of();
     }

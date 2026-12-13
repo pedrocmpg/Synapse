@@ -1,8 +1,11 @@
 package dev.pedrocmpg.synapse.machine.base;
 
+import java.util.List;
+
 import dev.pedrocmpg.synapse.client.MachineSideTab;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
@@ -33,6 +36,11 @@ public abstract class MachineScreen<T extends MachineMenu> extends AbstractConta
         imageWidth = 176;
         imageHeight = 166;
         inventoryLabelY = imageHeight - 94;
+    }
+
+    /** As áreas da aba de faces, fora do retângulo da GUI. */
+    public List<Rect2i> sideTabAreas() {
+        return sides == null ? List.of() : sides.areas();
     }
 
     @Override

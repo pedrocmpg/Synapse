@@ -14,6 +14,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -84,8 +85,10 @@ public final class MachineSideTab {
 
     /** Chamado a cada tick da tela: o estado vem do servidor. */
     public void update() {
-        if (!menu.hasResource(resource)) {
-            resource = resource == MachineResource.ENERGY ? MachineResource.ITEMS : MachineResource.ENERGY;
+        // Antes da primeira sincronização nenhum recurso aparece: só troca quando o outro existe.
+        MachineResource other = resource == MachineResource.ENERGY ? MachineResource.ITEMS : MachineResource.ENERGY;
+        if (!menu.hasResource(resource) && menu.hasResource(other)) {
+            resource = other;
         }
         panelWidgets.forEach(widget -> widget.visible = open);
         // Os botões de recurso são os primeiros da lista.
@@ -105,6 +108,12 @@ public final class MachineSideTab {
         graphics.fill(panelX, top, panelX + WIDTH, top + HEIGHT, PANEL);
         graphics.renderOutline(panelX, top, WIDTH, HEIGHT, NEON);
         graphics.drawString(font, Component.translatable(TITLE_KEY), panelX + 6, top + 5, TEXT, false);
+    }
+
+    /** O que a aba ocupa fora da GUI, para o JEI não desenhar por cima. */
+    public List<Rect2i> areas() {
+        Rect2i button = new Rect2i(tabX, top, TAB, TAB);
+        return open ? List.of(button, new Rect2i(panelX, top, WIDTH, HEIGHT)) : List.of(button);
     }
 
     /** Se o ponto está na aba: um clique ali não pode jogar fora o item no cursor. */

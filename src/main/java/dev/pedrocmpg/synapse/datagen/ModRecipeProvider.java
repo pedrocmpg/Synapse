@@ -6,6 +6,8 @@ import java.util.concurrent.CompletableFuture;
 import dev.pedrocmpg.synapse.Synapse;
 import dev.pedrocmpg.synapse.conduit.ConduitKind;
 import dev.pedrocmpg.synapse.machine.generator.GeneratorType;
+import dev.pedrocmpg.synapse.machine.processing.ProcessingMachine;
+import dev.pedrocmpg.synapse.material.SynapseDust;
 import dev.pedrocmpg.synapse.recipe.ResonanceRecipe;
 import dev.pedrocmpg.synapse.registry.ModItems;
 import dev.pedrocmpg.synapse.tier.SynapseTier;
@@ -17,12 +19,14 @@ import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
+import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.Tags;
 
@@ -66,6 +70,8 @@ public class ModRecipeProvider extends RecipeProvider {
         axonUpgrades(output);
         itemAxonsAndReceptors(output, dendrite);
         generators(output);
+        processingMachines(output);
+        dusts(output);
 
         // Só compactar e descompactar: o material bruto não funde, vai para a Resonance Chamber.
         for (SynapseOre ore : SynapseOre.values()) {
@@ -93,8 +99,8 @@ public class ModRecipeProvider extends RecipeProvider {
                         .pattern("AEA")
                         .pattern("AAA")
                         .define('A', ModItems.axons(kind).get(lower).get())
-                        .define('E', MainMaterial.generator(tier).tag())
-                        .unlockedBy("has_engram", has(MainMaterial.generator(tier).tag()))
+                        .define('E', MainMaterial.machine(tier).tag())
+                        .unlockedBy("has_engram", has(MainMaterial.machine(tier).tag()))
                         .save(output));
             }
         }
@@ -120,7 +126,7 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('D', dendrite)
                 .unlockedBy("has_raw_dendrite", has(dendrite))
                 .save(output);
-        TagKey<Item> engram = MainMaterial.generator(SynapseTier.SPARKING).tag();
+        TagKey<Item> engram = MainMaterial.machine(SynapseTier.SPARKING).tag();
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.ADVANCED_RECEPTOR.get())
                 .pattern(" E ")
                 .pattern("RBR")
@@ -155,8 +161,8 @@ public class ModRecipeProvider extends RecipeProvider {
                         .pattern("EGE")
                         .pattern(" E ")
                         .define('G', ModItems.GENERATORS.get(type).get(lower).get())
-                        .define('E', MainMaterial.generator(tier).tag())
-                        .unlockedBy("has_engram", has(MainMaterial.generator(tier).tag()))
+                        .define('E', MainMaterial.machine(tier).tag())
+                        .unlockedBy("has_engram", has(MainMaterial.machine(tier).tag()))
                         .save(output));
             }
         }
@@ -164,7 +170,7 @@ public class ModRecipeProvider extends RecipeProvider {
 
     /** A parte comum das receitas Sparking: Engram, ferro e redstone. */
     private ShapedRecipeBuilder generator(GeneratorType type, String top, String middle, String bottom) {
-        TagKey<Item> engram = MainMaterial.generator(SynapseTier.SPARKING).tag();
+        TagKey<Item> engram = MainMaterial.machine(SynapseTier.SPARKING).tag();
         return ShapedRecipeBuilder
                 .shaped(RecipeCategory.MISC, ModItems.GENERATORS.get(type).get(SynapseTier.SPARKING).get())
                 .pattern(top)
@@ -174,6 +180,43 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('I', Tags.Items.INGOTS_IRON)
                 .define('R', Tags.Items.DUSTS_REDSTONE)
                 .unlockedBy("has_engram", has(engram));
+    }
+
+    /** O Sparking sai de materiais base e não pede liga: sem ele não há como fazer a primeira. */
+    private void processingMachines(RecipeOutput output) {
+        sparkingMachine(output, ProcessingMachine.CATALYST_FURNACE, Blocks.FURNACE);
+    }
+
+    private void sparkingMachine(RecipeOutput output, ProcessingMachine machine, ItemLike core) {
+        TagKey<Item> engram = MainMaterial.machine(SynapseTier.SPARKING).tag();
+        ShapedRecipeBuilder
+                .shaped(RecipeCategory.MISC, ModItems.PROCESSING.get(machine).get(SynapseTier.SPARKING).get())
+                .pattern("IEI")
+                .pattern("ICI")
+                .pattern("IRI")
+                .define('E', engram)
+                .define('I', Tags.Items.INGOTS_IRON)
+                .define('C', core)
+                .define('R', Tags.Items.DUSTS_REDSTONE)
+                .unlockedBy("has_engram", has(engram))
+                .save(output);
+    }
+
+    /** Dust → lingote, em qualquer fornalha. */
+    private void dusts(RecipeOutput output) {
+        for (SynapseDust dust : SynapseDust.values()) {
+            Ingredient ingredient = Ingredient.of(dust.tag());
+            SimpleCookingRecipeBuilder.smelting(ingredient, RecipeCategory.MISC, dust.ingot(), 0.7F, 200)
+                    .unlockedBy("has_dust", has(dust.tag()))
+                    .save(output, id("smelting/" + dust.id()));
+            SimpleCookingRecipeBuilder.blasting(ingredient, RecipeCategory.MISC, dust.ingot(), 0.7F, 100)
+                    .unlockedBy("has_dust", has(dust.tag()))
+                    .save(output, id("blasting/" + dust.id()));
+        }
+    }
+
+    private static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(Synapse.MODID, path);
     }
 
     private void resonanceChamber(RecipeOutput output, TagKey<Item> dendrite) {
@@ -203,8 +246,7 @@ public class ModRecipeProvider extends RecipeProvider {
             Optional<Ingredient> catalyst = Optional.ofNullable(previous)
                     .map(lower -> Ingredient.of(ModItems.engramTag(lower)));
             output.accept(
-                    ResourceLocation.fromNamespaceAndPath(Synapse.MODID,
-                            "resonance/" + tier.getSerializedName() + "_engram"),
+                    id("resonance/" + tier.getSerializedName() + "_engram"),
                     new ResonanceRecipe(Ingredient.of(ore.rawTag()), catalyst,
                             new ItemStack(ModItems.ENGRAMS.get(tier).get()), tier),
                     null);

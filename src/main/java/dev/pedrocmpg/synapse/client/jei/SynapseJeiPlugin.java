@@ -4,10 +4,12 @@ import java.util.List;
 
 import dev.pedrocmpg.synapse.Synapse;
 import dev.pedrocmpg.synapse.machine.base.MachineScreen;
+import dev.pedrocmpg.synapse.machine.processing.ProcessingMachine;
 import dev.pedrocmpg.synapse.registry.ModBlocks;
 import dev.pedrocmpg.synapse.registry.ModRecipes;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.gui.handlers.IGuiContainerHandler;
 import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
@@ -51,5 +53,7 @@ public class SynapseJeiPlugin implements IModPlugin {
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.RESONATOR_CORE.get()), ResonanceCategory.TYPE);
+        ModBlocks.PROCESSING.get(ProcessingMachine.CATALYST_FURNACE).values().forEach(furnace ->
+                registration.addRecipeCatalyst(new ItemStack(furnace.get()), RecipeTypes.SMELTING));
     }
 }

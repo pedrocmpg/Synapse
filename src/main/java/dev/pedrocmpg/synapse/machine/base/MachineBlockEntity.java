@@ -88,6 +88,7 @@ public abstract class MachineBlockEntity extends BlockEntity implements MenuProv
             @Override
             protected void onContentsChanged(int slot) {
                 setChanged();
+                inventoryChanged();
             }
         };
         this.automationInventory = new AutomationItemHandler(inventory, this::canAutomationExtract, true);
@@ -134,6 +135,9 @@ public abstract class MachineBlockEntity extends BlockEntity implements MenuProv
 
     /** Define o que a automação pode retirar de cada slot. Não afeta o jogador na GUI. */
     protected abstract boolean canAutomationExtract(int slot, ItemStack stack);
+
+    /** Chamado sempre que o conteúdo de um slot muda. */
+    protected void inventoryChanged() {}
 
     /**
      * Os modos que as faces aceitam para um recurso; o primeiro é o padrão. Vazio: a máquina não tem o recurso.

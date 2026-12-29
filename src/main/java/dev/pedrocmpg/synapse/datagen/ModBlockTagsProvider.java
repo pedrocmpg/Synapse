@@ -26,6 +26,8 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         ModBlocks.PYLONS.values().forEach(pylon -> tag(BlockTags.MINEABLE_WITH_PICKAXE).add(pylon.get()));
         ModBlocks.GENERATORS.values().forEach(byTier ->
                 byTier.values().forEach(block -> tag(BlockTags.MINEABLE_WITH_PICKAXE).add(block.get())));
+        ModBlocks.PROCESSING.values().forEach(byTier ->
+                byTier.values().forEach(block -> tag(BlockTags.MINEABLE_WITH_PICKAXE).add(block.get())));
         for (SynapseOre ore : SynapseOre.values()) {
             Block oreBlock = ModBlocks.ORES.get(ore).get();
             Block rawBlock = ModBlocks.RAW_BLOCKS.get(ore).get();

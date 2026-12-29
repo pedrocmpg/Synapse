@@ -7,6 +7,7 @@ import dev.pedrocmpg.synapse.machine.generator.GeneratorType;
 import dev.pedrocmpg.synapse.machine.generator.NerveSiphonBlockEntity;
 import dev.pedrocmpg.synapse.machine.generator.SculkTransducerBlockEntity;
 import dev.pedrocmpg.synapse.machine.generator.SimpleGeneratorBlockEntity;
+import dev.pedrocmpg.synapse.machine.processing.ProcessingBlockEntity;
 import dev.pedrocmpg.synapse.resonance.ResonatorCoreBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
@@ -42,6 +43,14 @@ public final class ModBlockEntities {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EngramBurnerBlockEntity>> ENGRAM_BURNER =
             generator(GeneratorType.ENGRAM_BURNER, EngramBurnerBlockEntity::new);
+
+    /** Um tipo só para todas as máquinas de processamento, em todos os tiers. */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ProcessingBlockEntity>> PROCESSING =
+            BLOCK_ENTITIES.register("processing_machine", () -> BlockEntityType.Builder
+                    .of(ProcessingBlockEntity::new, ModBlocks.PROCESSING.values().stream()
+                            .flatMap(byTier -> byTier.values().stream())
+                            .map(block -> block.get()).toArray(Block[]::new))
+                    .build(null));
 
     /** Um tipo de block entity por gerador, válido para os blocos de todos os tiers dele. */
     private static <T extends BlockEntity> DeferredHolder<BlockEntityType<?>, BlockEntityType<T>> generator(

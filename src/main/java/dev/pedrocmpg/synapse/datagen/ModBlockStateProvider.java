@@ -2,7 +2,6 @@ package dev.pedrocmpg.synapse.datagen;
 
 import dev.pedrocmpg.synapse.Synapse;
 import dev.pedrocmpg.synapse.machine.base.MachineBlock;
-import dev.pedrocmpg.synapse.machine.generator.GeneratorType;
 import dev.pedrocmpg.synapse.registry.ModBlocks;
 import dev.pedrocmpg.synapse.resonance.ResonancePylonBlock;
 import dev.pedrocmpg.synapse.tier.SynapseTier;
@@ -28,7 +27,9 @@ public class ModBlockStateProvider extends BlockStateProvider {
         conduitBundle();
         resonatorCore();
         ModBlocks.GENERATORS.forEach((type, byTier) ->
-                byTier.forEach((tier, block) -> generator(type, tier, block.get())));
+                byTier.forEach((tier, block) -> tieredMachine(type.blockId(tier), type.id(), tier, block.get())));
+        ModBlocks.PROCESSING.forEach((machine, byTier) -> byTier.forEach((tier, block) ->
+                tieredMachine(machine.blockId(tier), machine.id(), tier, block.get())));
         ModBlocks.PYLONS.forEach((tier, pylon) -> pylon(tier, pylon.get()));
         for (SynapseOre ore : SynapseOre.values()) {
             simpleBlock(ModBlocks.ORES.get(ore).get(), glowing(ore.oreId(), ore.tier(),
@@ -53,10 +54,9 @@ public class ModBlockStateProvider extends BlockStateProvider {
                 modLoc("block/resonator_core_glow"), color, light);
     }
 
-    private void generator(GeneratorType type, SynapseTier tier, Block block) {
-        String name = type.blockId(tier);
+    private void tieredMachine(String name, String machine, SynapseTier tier, Block block) {
         ResourceLocation base = modLoc("block/raw_block_base");
-        ResourceLocation glow = modLoc("block/" + type.id() + "_glow");
+        ResourceLocation glow = modLoc("block/" + machine + "_glow");
         ModelFile idle = layered(name, base, base, glow, dim(tier), 5);
         ModelFile working = layered(name + "_on", base, base, glow, tier.argb(), 15);
         getVariantBuilder(block).forAllStates(state -> ConfiguredModel.builder()

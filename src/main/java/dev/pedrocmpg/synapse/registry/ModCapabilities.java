@@ -29,5 +29,9 @@ public final class ModCapabilities {
                         Capabilities.EnergyStorage.BLOCK, type, (generator, side) -> generator.energyCapability(side)));
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.ENGRAM_BURNER.get(),
                 (burner, side) -> burner.itemCapability(side));
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlockEntities.PROCESSING.get(),
+                (machine, side) -> machine.energyCapability(side));
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.PROCESSING.get(),
+                (machine, side) -> machine.itemCapability(side));
     }
 }

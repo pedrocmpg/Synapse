@@ -1,6 +1,7 @@
 package dev.pedrocmpg.synapse.datagen;
 
 import java.util.Set;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 import dev.pedrocmpg.synapse.registry.ModBlocks;
@@ -27,19 +28,22 @@ public class ModBlockLootTables extends BlockLootSubProvider {
         machine(ModBlocks.SIMPLE_GENERATOR.get());
         machine(ModBlocks.RESONATOR_CORE.get());
         ModBlocks.PYLONS.forEach((tier, pylon) -> tiered(pylon.get(), MainMaterial.pylon(tier).item()));
-        ModBlocks.GENERATORS.values().forEach(byTier -> byTier.forEach((tier, generator) -> {
-            // O Epiphanic não tem receita, então não há material para devolver.
-            if (SynapseTier.CRAFTABLE.contains(tier)) {
-                tiered(generator.get(), MainMaterial.generator(tier).item());
-            } else {
-                machine(generator.get());
-            }
-        }));
+        ModBlocks.GENERATORS.values().forEach(byTier -> byTier.forEach(this::tieredMachine));
+        ModBlocks.PROCESSING.values().forEach(byTier -> byTier.forEach(this::tieredMachine));
         for (SynapseOre ore : SynapseOre.values()) {
             // Silk touch devolve o minério; sem ele, o material bruto, com Fortune.
             Block block = ModBlocks.ORES.get(ore).get();
             add(block, createOreDrop(block, ModItems.RAW_MATERIALS.get(ore).get()));
             dropSelf(ModBlocks.RAW_BLOCKS.get(ore).get());
+        }
+    }
+
+    private void tieredMachine(SynapseTier tier, Supplier<? extends Block> block) {
+        // O Epiphanic não tem receita, então não há material para devolver.
+        if (SynapseTier.CRAFTABLE.contains(tier)) {
+            tiered(block.get(), MainMaterial.machine(tier).item());
+        } else {
+            machine(block.get());
         }
     }
 

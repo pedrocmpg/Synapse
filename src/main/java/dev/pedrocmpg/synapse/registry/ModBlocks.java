@@ -11,6 +11,8 @@ import dev.pedrocmpg.synapse.machine.base.MachineBlock;
 import dev.pedrocmpg.synapse.machine.generator.GeneratorBlock;
 import dev.pedrocmpg.synapse.machine.generator.GeneratorType;
 import dev.pedrocmpg.synapse.machine.generator.SimpleGeneratorBlock;
+import dev.pedrocmpg.synapse.machine.processing.ProcessingBlock;
+import dev.pedrocmpg.synapse.machine.processing.ProcessingMachine;
 import dev.pedrocmpg.synapse.resonance.ResonancePylonBlock;
 import dev.pedrocmpg.synapse.resonance.ResonatorCoreBlock;
 import dev.pedrocmpg.synapse.tier.SynapseTier;
@@ -105,6 +107,25 @@ public final class ModBlocks {
                                 .lightLevel(state -> state.getValue(MachineBlock.LIT) ? 13 : 0)));
             }
             GENERATORS.put(type, byTier);
+        }
+    }
+
+    public static final Map<ProcessingMachine, Map<SynapseTier, DeferredBlock<ProcessingBlock>>> PROCESSING =
+            new EnumMap<>(ProcessingMachine.class);
+
+    static {
+        for (ProcessingMachine machine : ProcessingMachine.values()) {
+            Map<SynapseTier, DeferredBlock<ProcessingBlock>> byTier = new EnumMap<>(SynapseTier.class);
+            for (SynapseTier tier : SynapseTier.WITH_CONTENT) {
+                byTier.put(tier, BLOCKS.registerBlock(machine.blockId(tier),
+                        properties -> new ProcessingBlock(machine, tier, properties),
+                        BlockBehaviour.Properties.of()
+                                .mapColor(MapColor.METAL)
+                                .strength(3.5F)
+                                .sound(SoundType.METAL)
+                                .lightLevel(state -> state.getValue(MachineBlock.LIT) ? 13 : 0)));
+            }
+            PROCESSING.put(machine, byTier);
         }
     }
 

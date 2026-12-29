@@ -5,6 +5,7 @@ import dev.pedrocmpg.synapse.conduit.gui.ConduitFaceMenu;
 import dev.pedrocmpg.synapse.conduit.item.ReceptorMenu;
 import dev.pedrocmpg.synapse.machine.generator.GeneratorMenu;
 import dev.pedrocmpg.synapse.machine.generator.SimpleGeneratorMenu;
+import dev.pedrocmpg.synapse.machine.processing.ProcessingMenu;
 import dev.pedrocmpg.synapse.resonance.ResonatorCoreMenu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
@@ -28,6 +29,9 @@ public final class ModMenus {
 
     public static final DeferredHolder<MenuType<?>, MenuType<GeneratorMenu>> GENERATOR =
             MENUS.register("generator", () -> IMenuTypeExtension.create(GeneratorMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<ProcessingMenu>> PROCESSING =
+            MENUS.register("processing_machine", () -> IMenuTypeExtension.create(ProcessingMenu::new));
 
     public static final DeferredHolder<MenuType<?>, MenuType<ReceptorMenu>> RECEPTOR =
             MENUS.register("receptor", () -> IMenuTypeExtension.create(ReceptorMenu::new));

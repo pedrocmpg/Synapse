@@ -35,8 +35,17 @@ public class ModItemModelProvider extends ItemModelProvider {
             rawMaterial(ore);
             engram(ore.tier());
         }
+        ModItems.DUSTS.forEach((dust, item) -> tinted(dust.id(), "dust", dust.argb()));
         String wrench = ModItems.SYNAPTIC_WRENCH.getId().getPath();
         withExistingParent(wrench, mcLoc("item/handheld")).texture("layer0", modLoc("item/" + wrench));
+    }
+
+    /** Item de uma camada só, em tons de cinza, pintado com a cor do material. */
+    private void tinted(String name, String texture, int argb) {
+        withExistingParent(name, mcLoc("item/generated"))
+                .texture("layer0", modLoc("item/" + texture))
+                .customLoader(ItemLayerModelBuilder::begin)
+                .color(argb, 0);
     }
 
     private void engram(SynapseTier tier) {

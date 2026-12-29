@@ -1,6 +1,7 @@
 package dev.pedrocmpg.synapse.config;
 
 import dev.pedrocmpg.synapse.machine.generator.GeneratorType;
+import dev.pedrocmpg.synapse.machine.processing.ProcessingMachine;
 import dev.pedrocmpg.synapse.tier.SynapseTier;
 
 import java.util.EnumMap;
@@ -176,6 +177,52 @@ public final class SynapseConfig {
     public static final ModConfigSpec.IntValue AUTO_EJECT_PER_TICK = BUILDER
             .comment("Items a machine pushes per tick through each face with auto-eject on")
             .defineInRange("machines.autoEjectPerTick", 4, 1, 64);
+
+    public static final ModConfigSpec.IntValue PROCESSING_CAPACITY = value("processing.capacity",
+            "Energy buffer of the processing machines (FE) at Sparking; higher tiers multiply it", 40_000);
+    public static final ModConfigSpec.IntValue PROCESSING_MAX_INPUT = value("processing.maxInput",
+            "Maximum energy a processing machine accepts per transfer (FE) at Sparking; higher tiers multiply it", 200);
+
+    private static final Map<ProcessingMachine, ModConfigSpec.IntValue> PROCESSING_ENERGY =
+            new EnumMap<>(ProcessingMachine.class);
+
+    static {
+        for (ProcessingMachine machine : ProcessingMachine.values()) {
+            PROCESSING_ENERGY.put(machine, value("processing." + machine.id() + ".energy",
+                    "Energy of one operation (FE) at Sparking", machine.defaultEnergy()));
+        }
+    }
+
+    /** Curva própria das máquinas de processamento: não usa o multiplicador do tier. */
+    private record ProcessingTierValues(ModConfigSpec.IntValue speed, ModConfigSpec.IntValue energyPercent) {}
+
+    private static final Map<SynapseTier, ProcessingTierValues> PROCESSING_TIERS = new EnumMap<>(SynapseTier.class);
+
+    static {
+        defineProcessingTier(SynapseTier.SPARKING, 1, 100);
+        defineProcessingTier(SynapseTier.PULSING, 2, 150);
+        defineProcessingTier(SynapseTier.SURGING, 4, 200);
+        defineProcessingTier(SynapseTier.CASCADING, 8, 300);
+    }
+
+    private static void defineProcessingTier(SynapseTier tier, int speed, int energyPercent) {
+        String path = "processing.tiers." + tier.getSerializedName() + ".";
+        PROCESSING_TIERS.put(tier, new ProcessingTierValues(
+                value(path + "speed", "How many times faster than the base duration", speed),
+                value(path + "energyPercent", "Energy of each operation, as a percentage of the base", energyPercent)));
+    }
+
+    public static int processingEnergy(ProcessingMachine machine) {
+        return PROCESSING_ENERGY.get(machine).get();
+    }
+
+    public static int processingSpeed(SynapseTier tier) {
+        return PROCESSING_TIERS.get(tier).speed().get();
+    }
+
+    public static int processingEnergyPercent(SynapseTier tier) {
+        return PROCESSING_TIERS.get(tier).energyPercent().get();
+    }
 
     private static ModConfigSpec.IntValue value(String path, String comment, int defaultValue) {
         return BUILDER.comment(comment).defineInRange(path, defaultValue, 1, 1_000_000);

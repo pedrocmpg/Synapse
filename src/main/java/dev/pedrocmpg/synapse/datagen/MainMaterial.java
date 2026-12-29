@@ -23,8 +23,8 @@ record MainMaterial(ItemLike item, TagKey<Item> tag) {
         });
     }
 
-    /** Geradores: o Engram do próprio tier. */
-    static MainMaterial generator(SynapseTier tier) {
+    /** Geradores e máquinas de processamento: o Engram do próprio tier. */
+    static MainMaterial machine(SynapseTier tier) {
         return engram(tier);
     }
 

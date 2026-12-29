@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "facing=east,lit=false": {
+      "model": "synapse:block/cascading_catalyst_furnace"
+    },
+    "facing=east,lit=true": {
+      "model": "synapse:block/cascading_catalyst_furnace_on"
+    },
+    "facing=north,lit=false": {
+      "model": "synapse:block/cascading_catalyst_furnace"
+    },
+    "facing=north,lit=true": {
+      "model": "synapse:block/cascading_catalyst_furnace_on"
+    },
+    "facing=south,lit=false": {
+      "model": "synapse:block/cascading_catalyst_furnace"
+    },
+    "facing=south,lit=true": {
+      "model": "synapse:block/cascading_catalyst_furnace_on"
+    },
+    "facing=west,lit=false": {
+      "model": "synapse:block/cascading_catalyst_furnace"
+    },
+    "facing=west,lit=true": {
+      "model": "synapse:block/cascading_catalyst_furnace_on"
+    }
+  }
+}

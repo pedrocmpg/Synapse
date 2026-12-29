@@ -17,6 +17,8 @@ import dev.pedrocmpg.synapse.machine.base.MachineBlock;
 import dev.pedrocmpg.synapse.machine.base.MachineScreen;
 import dev.pedrocmpg.synapse.machine.generator.GeneratorScreen;
 import dev.pedrocmpg.synapse.machine.generator.GeneratorType;
+import dev.pedrocmpg.synapse.machine.processing.ProcessingScreen;
+import dev.pedrocmpg.synapse.machine.processing.ProcessingStatus;
 import dev.pedrocmpg.synapse.registry.ModBlocks;
 import dev.pedrocmpg.synapse.registry.ModItems;
 import dev.pedrocmpg.synapse.resonance.ChamberStatus;
@@ -44,6 +46,7 @@ public class EnUsLanguageProvider extends LanguageProvider {
         add(ModItems.BASIC_RECEPTOR.get(), "Basic Receptor");
         add(ModItems.ADVANCED_RECEPTOR.get(), "Advanced Receptor");
         generators();
+        processing();
         add(ModItems.SYNAPTIC_WRENCH.get(), "Synaptic Wrench");
         add(MachineScreen.ENERGY_TOOLTIP_KEY, "%s / %s FE");
         add(MachineBlock.STORED_ENERGY_KEY, "Stored: %s FE");
@@ -65,6 +68,17 @@ public class EnUsLanguageProvider extends LanguageProvider {
         add(GeneratorScreen.infoKey(GeneratorType.ENGRAM_BURNER), "Stored XP: %s");
         add("death.attack.synapse.nerve_siphon", "%1$s was drained by a Nerve Siphon");
         add("death.attack.synapse.nerve_siphon.player", "%1$s was drained by a Nerve Siphon");
+    }
+
+    private void processing() {
+        ModBlocks.PROCESSING.forEach((machine, byTier) -> byTier.forEach((tier, block) ->
+                add(block.get(), capitalize(tier.getSerializedName()) + " " + machine.displayName())));
+        ModItems.DUSTS.forEach((dust, item) -> add(item.get(), dust.displayName()));
+        add(ProcessingScreen.statusKey(ProcessingStatus.IDLE), "Idle");
+        add(ProcessingScreen.statusKey(ProcessingStatus.OUTPUT_FULL), "Output is full");
+        add(ProcessingScreen.statusKey(ProcessingStatus.REDSTONE_OFF), "Stopped by redstone");
+        add(ProcessingScreen.statusKey(ProcessingStatus.NO_ENERGY), "Not enough energy");
+        add(ProcessingScreen.statusKey(ProcessingStatus.WORKING), "Working");
     }
 
     private void resonance() {

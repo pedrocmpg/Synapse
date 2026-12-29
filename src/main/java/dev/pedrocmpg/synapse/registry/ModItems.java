@@ -9,6 +9,8 @@ import dev.pedrocmpg.synapse.conduit.ConduitKind;
 import dev.pedrocmpg.synapse.conduit.item.ReceptorItem;
 import dev.pedrocmpg.synapse.item.SynapticWrenchItem;
 import dev.pedrocmpg.synapse.machine.generator.GeneratorType;
+import dev.pedrocmpg.synapse.machine.processing.ProcessingMachine;
+import dev.pedrocmpg.synapse.material.SynapseDust;
 import dev.pedrocmpg.synapse.tier.SynapseTier;
 import dev.pedrocmpg.synapse.worldgen.SynapseOre;
 import net.minecraft.resources.ResourceLocation;
@@ -67,6 +69,26 @@ public final class ModItems {
             ModBlocks.GENERATORS.get(type).forEach((tier, block) ->
                     byTier.put(tier, ITEMS.registerSimpleBlockItem(block)));
             GENERATORS.put(type, byTier);
+        }
+    }
+
+    public static final Map<ProcessingMachine, Map<SynapseTier, DeferredItem<BlockItem>>> PROCESSING =
+            new EnumMap<>(ProcessingMachine.class);
+
+    static {
+        for (ProcessingMachine machine : ProcessingMachine.values()) {
+            Map<SynapseTier, DeferredItem<BlockItem>> byTier = new EnumMap<>(SynapseTier.class);
+            ModBlocks.PROCESSING.get(machine).forEach((tier, block) ->
+                    byTier.put(tier, ITEMS.registerSimpleBlockItem(block)));
+            PROCESSING.put(machine, byTier);
+        }
+    }
+
+    public static final Map<SynapseDust, DeferredItem<Item>> DUSTS = new EnumMap<>(SynapseDust.class);
+
+    static {
+        for (SynapseDust dust : SynapseDust.values()) {
+            DUSTS.put(dust, ITEMS.registerSimpleItem(dust.id()));
         }
     }
 

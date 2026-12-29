@@ -27,6 +27,10 @@ public class ModItemTagsProvider extends ItemTagsProvider {
             tag(ModItems.engramTag(tier)).add(engram.get());
             tag(Tags.Items.GEMS).addTag(ModItems.engramTag(tier));
         });
+        ModItems.DUSTS.forEach((dust, item) -> {
+            tag(dust.tag()).add(item.get());
+            tag(Tags.Items.DUSTS).addTag(dust.tag());
+        });
         for (SynapseOre ore : SynapseOre.values()) {
             tag(ore.rawTag()).add(ModItems.RAW_MATERIALS.get(ore).get());
             tag(Tags.Items.RAW_MATERIALS).addTag(ore.rawTag());

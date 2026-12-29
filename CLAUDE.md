@@ -87,7 +87,7 @@ O que está aqui é decisão tomada, mas **só é implementado na etapa correspo
 ### Tiers (valem para TUDO: máquinas, geradores, conduits, pilares)
 - **Sparking → Pulsing → Surging → Cascading → Tempest**, mais **Epiphanic** (criativo).
 - Epiphanic existe desde o início do sistema de tiers, mas **sem receita** (só criativo).
-- Tempest fica **reservado no enum, sem implementação**: o minério dele só vai ser obtido por uma máquina mineradora específica no futuro.
+- Tempest fica **reservado no enum, sem implementação**, até a Etapa 20: o minério dele só vai ser obtido pela **Abyssal Phagocyte** (ver Conteúdo futuro).
 - Tiers centralizados num enum/registro único (cor, multiplicadores de capacidade e velocidade); tudo puxa dele.
 - **O multiplicador do `SynapseTier` (×4 por tier) vale para máquinas e geradores.** Cada sistema pode ter a **própria tabela por tier**, em config, quando a curva dele precisa ser outra (axons de energia, axons de item etc.). Não forçar todos na mesma curva.
 - **Conduits de tiers diferentes:** conduits do mesmo tipo e de tiers diferentes **não se conectam**; cada tier é uma rede própria. Um bundle tem só um tier por tipo: colocar outro tier substitui o atual e devolve o antigo ao jogador.
@@ -119,7 +119,7 @@ O que está aqui é decisão tomada, mas **só é implementado na etapa correspo
 | Pulsing | Axonite Ore / Raw Axonite | Overworld, em deepslate | Y -64 a 0 | média (como ouro) | ferro |
 | Surging | Myelite Ore / Raw Myelite | Nether, em netherrack | toda | média-rara | diamante |
 | Cascading | Cortexite Ore / Raw Cortexite | End, só nas ilhas externas | toda | rara | netherite |
-| Tempest | futuro (mineradora específica, não implementar) | | | | |
+| Tempest | futuro (só pela Abyssal Phagocyte, Etapa 20) | | | | |
 
 - Fonte única no código: `worldgen/SynapseOre`.
 - O minério dropa o bruto (com Fortune) e, com silk touch, o próprio minério.
@@ -239,7 +239,7 @@ O que está aqui é decisão tomada, mas **só é implementado na etapa correspo
 - Crafting: Sparking = 1 Sparking Engram + ferro + redstone + bloco central (pistão, rebolo, fornalha, alto-forno), **sem liga**. Os demais = máquina anterior + 2 Engrams do novo tier + 4 Neural Steel; a Catalyst Furnace Cascading usa 4 Cortical Alloy.
 
 #### Multiplicação de minério
-- **×2** hoje: minério ou bruto → 2 dusts → 2 lingotes. **Futuro (NÃO implementar antes):** ×3 com fluidos (Etapa 10) e ×4 com gás (Etapa 13).
+- **×2** hoje: minério ou bruto → 2 dusts → 2 lingotes. **Futuro (NÃO implementar antes):** ×3 com fluidos (Etapa 13) e ×4 com gás (Etapa 17).
 - Os minérios do Synapse **não se multiplicam**: só vão para a Resonance Chamber.
 - Dusts próprios só de **ferro, ouro e cobre**. Os demais metais usam receitas condicionais (`c:ores/x` ou `c:raw_materials/x`, e `c:dusts/x`) que produzem o dust de outro mod.
 
@@ -274,13 +274,48 @@ O que está aqui é decisão tomada, mas **só é implementado na etapa correspo
 - **Máquinas:** neon forte quando trabalhando, fraco ou apagado quando paradas.
 - **Simple Generator pausado** (buffer cheio): o bloco continua aceso; no visual neon, o estado pausado tem neon mais fraco.
 
+## Conteúdo futuro (decidido, NÃO implementar antes da etapa de cada um)
+
+### Phagocyte (mineradora, Etapa 11)
+- Minera uma área abaixo dela até a bedrock. Áreas alinhadas a chunks, ajustáveis na GUI até o máximo do tier:
+
+| Tier | Área máxima | Velocidade | Energia |
+| --- | --- | --- | --- |
+| Sparking | 32×32 (4 chunks) | 2 blocos/s | 500 FE/bloco |
+| Pulsing | 64×64 (16 chunks) | 8 blocos/s | 500 FE/bloco |
+| Surging | 128×128 (64 chunks) | 32 blocos/s | 500 FE/bloco |
+| Cascading | 256×256 (256 chunks) | 128 blocos/s | 500 FE/bloco |
+| Epiphanic (só criativo) | 512×512 (1.024 chunks) | 512 blocos/s | 0 FE |
+
+- **Nenhum tier é instantâneo.** Limite de blocos por tick em config, como proteção contra lag.
+- **Performance:** carrega só os chunks que está minerando no momento (avança por chunk e libera os já concluídos), nunca a área inteira. Os itens minerados vão direto para o inventário interno (nunca dropados no mundo) e saem pelos lados configurados.
+- **Energia:** custo **fixo por bloco quebrado**, igual em todos os tiers não criativos (base 500 FE/bloco, em config).
+- **Dois modos:** *Escavação* (remove tudo, estilo quarry) e *Seletivo* (minera só o que passa nos Receptors e deixa o terreno intacto; blocos pulados não custam tempo nem energia).
+- **Upgrades:** Efficiency reduz o custo por bloco (empilhável, com limite; ex.: -20% cada, até -80%). Silk Touch e Fortune aumentam o custo por bloco (ex.: Silk ×2, Fortune III ×3).
+
+### Abyssal Phagocyte (multibloco de fim de jogo, Etapa 20)
+- Perfura abaixo da bedrock e extrai o minério Tempest de veios que não existem no mundo normal.
+- Consumo de energia altíssimo: exige Ion Gradient Cell ou Action Potential Reactor.
+- É a **única fonte de Tempest** e é o que torna o tier Tempest jogável.
+
+### Outras decisões
+- **Synaptic Vesicle** (Etapa 10): bateria com tiers. **Tanques de fluido** (Etapa 13), também com tiers.
+- **Plasticidade sináptica** (Etapa 12): a máquina que repete a mesma receita fica mais rápida, até um limite; "esquece" ao trocar de receita.
+- **Neuron Gates** (Etapa 15): lógica de redstone em que cada entrada tem um peso e a saída só liga acima de um limiar.
+- **Ranvier Nodes** (Etapa 16): âncoras de teleporte, com um cajado (**Saltatory Staff**) para pular entre elas, gastando energia.
+- **Dendritic Spreader** (Etapa 16): espalha energia sem cabo para máquinas num raio pequeno.
+- **Neurogenesis** (Etapa 18): bloco que cultiva os materiais orgânicos do mod (cadeias biológicas do Action Potential Reactor) com fertilizante e energia.
+- **Neural Exosuit** (Etapa 21): armadura movida a FE com módulos (ex.: visão noturna, jetpack). O **Reflex Arc** (defesa automática) existe só como upgrade caro da armadura, **nunca como bloco de defesa de base**.
+- **Ferramentas movidas a FE** (Etapa 22), no estilo Draconic Evolution/Mekanism.
+- Nada que se misture com a fase AE2 (itens sem fio, painel central da base etc.) entra fora dela.
+- Bem no futuro: **The Mindscape** (dimensão própria) e um boss.
+
 ## Ideias em aberto (NÃO implementar sem decisão minha)
 - Resonance Pylon Epiphanic (não existe hoje).
 - Fase AE2: rede **system** como um computador/servidor de estilo real (HD, SSD, RAM, CPU e GPU limitando a rede; calor exigindo cooling pelo fluid conduit). Falta decidir se os nomes têm toque neural ou são de hardware literal.
 - Rede system com largura de banda em vez dos canais do AE2; nós que amplificam ou roteiam o sinal.
 - Rede system consumindo FE por nó.
 - Falhas: sobrecarga e superaquecimento.
-- Máquina mineradora específica para o minério Tempest.
 - Reator de fissão multibloco (bem no futuro).
 
 ## Convenções
@@ -330,7 +365,7 @@ Ao reclonar, conferir `minecraft_version=1.21.1` no `gradle.properties` (no Ende
 Java 21 obrigatório. Se o `java` do PATH não for o 21, definir `JAVA_HOME` (ex.: Temurin 21 em `C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot`) antes de rodar o Gradle.
 
 ## Roadmap
-> Ordem aprovada em 2026-11-30. Os dois geradores futuros entraram em 2026-12-09.
+> Ordem aprovada em 2026-11-30. Os dois geradores futuros entraram em 2026-12-09. Da Etapa 9 em diante, refeita em 2026-12-29.
 
 - [x] **Etapa 0:** setup do MDK, mod id, `build` e `runClient` funcionando
 - [x] **Etapa 1:** base de máquina (`MachineBlockEntity`, menu e tela genéricos) + **Simple Generator** (queima combustível → FE, GUI com barra de energia e de queima)
@@ -343,13 +378,22 @@ Java 21 obrigatório. Se o `java` do PATH não for o 21, definir `JAVA_HOME` (ex
 - [x] **Etapa 6:** **item conduit**. **Antes dele:** colocar ou quebrar um conduit passa a recalcular só a rede afetada, não todas as redes da dimensão.
 - [ ] **Etapa 7:** configuração de lados e redstone control das máquinas (reaproveita a GUI por face da 2c). Implementada na 0.7.0, **aguardando teste no jogo**.
 - [ ] **Etapa 8:** máquinas de processamento, dusts e ligas. Implementada na 0.8.0, **aguardando teste no jogo** (junto com a 7).
-- [ ] **Etapa 9:** upgrades (slots, velocidade/eficiência)
-- [ ] **Etapa 10:** **fluid conduit** + multiplicação de minério ×3
-- [ ] **Etapa 11:** **Ion Gradient Cell** (depois das máquinas de processamento e do fluid conduit)
-- [ ] **Etapa 12:** **automation conduit**
-- [ ] **Etapa 13:** **gas conduit** + capability de gás própria (precisa de algo no mod que produza ou consuma gás) + multiplicação de minério ×4
-- [ ] **Etapa 14:** **Action Potential Reactor** (multibloco de fim de jogo)
-- [ ] _Futuro (não iniciar):_ conduit system / rede de itens / storage / terminal estilo AE2, mineradora do Tempest, reator de fissão
+- [ ] **Etapa 9:** upgrades (slots, velocidade, eficiência, capacidade)
+- [ ] **Etapa 10:** **Synaptic Vesicle** (baterias)
+- [ ] **Etapa 11:** **Phagocyte** (com upgrades de Silk Touch e Fortune)
+- [ ] **Etapa 12:** plasticidade sináptica
+- [ ] **Etapa 13:** **fluid conduit** + tanques + multiplicação de minério ×3
+- [ ] **Etapa 14:** **Ion Gradient Cell**
+- [ ] **Etapa 15:** **automation conduit** + Neuron Gates
+- [ ] **Etapa 16:** Ranvier Nodes + Dendritic Spreader
+- [ ] **Etapa 17:** **gas conduit** + capability de gás própria (precisa de algo no mod que produza ou consuma gás) + multiplicação de minério ×4
+- [ ] **Etapa 18:** Neurogenesis
+- [ ] **Etapa 19:** **Action Potential Reactor** (multibloco de fim de jogo)
+- [ ] **Etapa 20:** **Abyssal Phagocyte** + tier Tempest jogável (Engram, pilares, axons e máquinas Tempest)
+- [ ] **Etapa 21:** Neural Exosuit
+- [ ] **Etapa 22:** ferramentas movidas a FE
+- [ ] **Fase AE2 (não iniciar):** servidor de estilo real (HD, SSD, RAM, CPU, GPU, cooling) e rede system
+- [ ] _Futuro (não iniciar):_ The Mindscape e boss
 
 ## Não fazer
 - Não trocar versão do Minecraft, NeoForge, Java ou mappings.

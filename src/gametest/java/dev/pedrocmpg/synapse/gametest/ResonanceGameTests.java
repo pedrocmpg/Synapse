@@ -5,6 +5,7 @@ import java.util.List;
 import dev.pedrocmpg.synapse.Synapse;
 import dev.pedrocmpg.synapse.config.SynapseConfig;
 import dev.pedrocmpg.synapse.machine.base.MachineBlock;
+import dev.pedrocmpg.synapse.material.SynapseAlloy;
 import dev.pedrocmpg.synapse.registry.ModBlocks;
 import dev.pedrocmpg.synapse.registry.ModItems;
 import dev.pedrocmpg.synapse.resonance.ChamberStatus;
@@ -253,7 +254,12 @@ public class ResonanceGameTests {
 
         ItemStack material = dendrite;
         for (SynapseOre ore : SynapseOre.values()) {
-            assertCraft(helper, 1, List.of(material, material, material), ModItems.PYLONS.get(ore.tier()).get());
+            ItemStack none = ItemStack.EMPTY;
+            ItemStack steel = new ItemStack(ModItems.ALLOY_INGOTS.get(SynapseAlloy.NEURAL_STEEL).get());
+            boolean first = ore == SynapseOre.DENDRITE;
+            assertCraft(helper, first ? 1 : 3, first ? List.of(material, material, material)
+                    : List.of(none, material, none, steel, material, steel, none, material, none),
+                    ModItems.PYLONS.get(ore.tier()).get());
             material = new ItemStack(ModItems.ENGRAMS.get(ore.tier()).get());
             helper.assertTrue(material.is(ModItems.engramTag(ore.tier())), "engram tag of " + ore.tier());
         }

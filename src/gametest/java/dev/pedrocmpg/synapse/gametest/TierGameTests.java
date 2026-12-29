@@ -10,6 +10,7 @@ import dev.pedrocmpg.synapse.conduit.FaceMode;
 import dev.pedrocmpg.synapse.conduit.bundle.ConduitBundleBlockEntity;
 import dev.pedrocmpg.synapse.machine.generator.GeneratorBlockEntity;
 import dev.pedrocmpg.synapse.machine.generator.GeneratorType;
+import dev.pedrocmpg.synapse.material.SynapseAlloy;
 import dev.pedrocmpg.synapse.registry.ModBlocks;
 import dev.pedrocmpg.synapse.registry.ModDataComponents;
 import dev.pedrocmpg.synapse.registry.ModItems;
@@ -218,12 +219,18 @@ public class TierGameTests {
             SynapseTier lower = tier.previous().get();
             ItemStack upgrade = new ItemStack(ModItems.ENGRAMS.get(tier).get());
             ItemStack axon = new ItemStack(ModItems.ENERGY_AXONS.get(lower).get());
+            ItemStack copper = new ItemStack(ModItems.ALLOY_INGOTS.get(SynapseAlloy.SYNAPTIC_COPPER).get());
             List<ItemStack> ring = new ArrayList<>(java.util.Collections.nCopies(9, axon));
             ring.set(4, upgrade);
+            // Do Surging em diante, dois dos axons dão lugar a Synaptic Copper.
+            if (tier != SynapseTier.PULSING) {
+                ring.set(3, copper);
+                ring.set(5, copper);
+            }
             craft(helper, ring, ModItems.ENERGY_AXONS.get(tier).get(), 8);
             for (GeneratorType type : GeneratorType.values()) {
                 ItemStack old = new ItemStack(ModItems.GENERATORS.get(type).get(lower).get());
-                craft(helper, List.of(none, upgrade, none, upgrade, old, upgrade, none, upgrade, none),
+                craft(helper, List.of(copper, upgrade, copper, upgrade, old, upgrade, copper, upgrade, copper),
                         ModItems.GENERATORS.get(type).get(tier).get(), 1);
             }
         }

@@ -7,12 +7,15 @@
     },
     "G": {
       "item": "synapse:surging_nerve_siphon"
+    },
+    "S": {
+      "tag": "c:ingots/synaptic_copper"
     }
   },
   "pattern": [
-    " E ",
+    "SES",
     "EGE",
-    " E "
+    "SES"
   ],
   "result": {
     "count": 1,

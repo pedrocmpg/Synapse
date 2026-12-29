@@ -7,11 +7,14 @@
     },
     "E": {
       "tag": "c:gems/cascading_engram"
+    },
+    "S": {
+      "tag": "c:ingots/synaptic_copper"
     }
   },
   "pattern": [
     "AAA",
-    "AEA",
+    "SES",
     "AAA"
   ],
   "result": {

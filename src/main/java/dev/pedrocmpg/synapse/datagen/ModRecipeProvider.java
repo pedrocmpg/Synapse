@@ -92,19 +92,28 @@ public class ModRecipeProvider extends RecipeProvider {
         }
     }
 
-    /** 8 axons do tier anterior em volta de 1 Engram do novo tier, em cada tipo. O Epiphanic não tem receita. */
+    /**
+     * Rende sempre 8 axons, com 1 Engram do novo tier. O Pulsing pede 8 axons do tier anterior; do Surging em
+     * diante, 6 e mais 2 de Synaptic Copper. O Epiphanic não tem receita.
+     */
     private void axonUpgrades(RecipeOutput output) {
         for (ConduitKind kind : ConduitKind.values()) {
             for (SynapseTier tier : SynapseTier.CRAFTABLE) {
-                tier.previous().ifPresent(lower -> ShapedRecipeBuilder
-                        .shaped(RecipeCategory.MISC, ModItems.axons(kind).get(tier).get(), 8)
-                        .pattern("AAA")
-                        .pattern("AEA")
-                        .pattern("AAA")
-                        .define('A', ModItems.axons(kind).get(lower).get())
-                        .define('E', MainMaterial.machine(tier).tag())
-                        .unlockedBy("has_engram", has(MainMaterial.machine(tier).tag()))
-                        .save(output));
+                tier.previous().ifPresent(lower -> {
+                    boolean needsAlloy = tier.compareTo(SynapseTier.PULSING) > 0;
+                    ShapedRecipeBuilder builder = ShapedRecipeBuilder
+                            .shaped(RecipeCategory.MISC, ModItems.axons(kind).get(tier).get(), 8)
+                            .pattern("AAA")
+                            .pattern(needsAlloy ? "SES" : "AEA")
+                            .pattern("AAA")
+                            .define('A', ModItems.axons(kind).get(lower).get())
+                            .define('E', MainMaterial.machine(tier).tag())
+                            .unlockedBy("has_engram", has(MainMaterial.machine(tier).tag()));
+                    if (needsAlloy) {
+                        builder.define('S', SynapseAlloy.SYNAPTIC_COPPER.ingotTag());
+                    }
+                    builder.save(output);
+                });
             }
         }
     }
@@ -142,7 +151,7 @@ public class ModRecipeProvider extends RecipeProvider {
                 .save(output);
     }
 
-    /** O Sparking sai de materiais base; cada tier seguinte é o gerador anterior com 4 Engrams. */
+    /** O Sparking sai de materiais base; cada tier seguinte é o gerador anterior com 4 Engrams e 4 de Synaptic Copper. */
     private void generators(RecipeOutput output) {
         generator(GeneratorType.SCULK_TRANSDUCER, " E ", "ISI", "IRI")
                 .define('S', Blocks.SCULK_SENSOR)
@@ -160,9 +169,10 @@ public class ModRecipeProvider extends RecipeProvider {
             for (SynapseTier tier : SynapseTier.CRAFTABLE) {
                 tier.previous().ifPresent(lower -> ShapedRecipeBuilder
                         .shaped(RecipeCategory.MISC, ModItems.GENERATORS.get(type).get(tier).get())
-                        .pattern(" E ")
+                        .pattern("SES")
                         .pattern("EGE")
-                        .pattern(" E ")
+                        .pattern("SES")
+                        .define('S', SynapseAlloy.SYNAPTIC_COPPER.ingotTag())
                         .define('G', ModItems.GENERATORS.get(type).get(lower).get())
                         .define('E', MainMaterial.machine(tier).tag())
                         .unlockedBy("has_engram", has(MainMaterial.machine(tier).tag()))
@@ -277,17 +287,22 @@ public class ModRecipeProvider extends RecipeProvider {
                 .save(output);
 
         // Do menor tier ao maior: cada pilar e cada Engram usa o Engram anterior (o primeiro, só o bruto).
+        // Do segundo em diante o pilar também leva Neural Steel.
         SynapseTier previous = null;
         for (SynapseOre ore : SynapseOre.values()) {
             SynapseTier tier = ore.tier();
             TagKey<Item> material = MainMaterial.pylon(tier).tag();
-            ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.PYLONS.get(tier).get())
-                    .pattern("M")
-                    .pattern("M")
-                    .pattern("M")
+            ShapedRecipeBuilder pylon = ShapedRecipeBuilder
+                    .shaped(RecipeCategory.MISC, ModItems.PYLONS.get(tier).get())
                     .define('M', material)
-                    .unlockedBy("has_material", has(material))
-                    .save(output);
+                    .unlockedBy("has_material", has(material));
+            if (previous == null) {
+                pylon.pattern("M").pattern("M").pattern("M");
+            } else {
+                pylon.pattern(" M ").pattern("NMN").pattern(" M ")
+                        .define('N', SynapseAlloy.NEURAL_STEEL.ingotTag());
+            }
+            pylon.save(output);
 
             Optional<Ingredient> catalyst = Optional.ofNullable(previous)
                     .map(lower -> Ingredient.of(ModItems.engramTag(lower)));

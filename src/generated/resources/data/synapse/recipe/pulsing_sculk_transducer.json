@@ -7,12 +7,15 @@
     },
     "G": {
       "item": "synapse:sparking_sculk_transducer"
+    },
+    "S": {
+      "tag": "c:ingots/synaptic_copper"
     }
   },
   "pattern": [
-    " E ",
+    "SES",
     "EGE",
-    " E "
+    "SES"
   ],
   "result": {
     "count": 1,

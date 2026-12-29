@@ -4,12 +4,15 @@
   "key": {
     "M": {
       "tag": "c:gems/surging_engram"
+    },
+    "N": {
+      "tag": "c:ingots/neural_steel"
     }
   },
   "pattern": [
-    "M",
-    "M",
-    "M"
+    " M ",
+    "NMN",
+    " M "
   ],
   "result": {
     "count": 1,

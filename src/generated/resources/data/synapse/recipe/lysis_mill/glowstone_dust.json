@@ -1,0 +1,13 @@
+{
+  "type": "synapse:lysis_mill",
+  "ingredients": [
+    {
+      "count": 1,
+      "item": "minecraft:glowstone"
+    }
+  ],
+  "result": {
+    "count": 4,
+    "id": "minecraft:glowstone_dust"
+  }
+}

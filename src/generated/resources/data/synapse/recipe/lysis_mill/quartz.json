@@ -1,0 +1,13 @@
+{
+  "type": "synapse:lysis_mill",
+  "ingredients": [
+    {
+      "count": 1,
+      "item": "minecraft:quartz_block"
+    }
+  ],
+  "result": {
+    "count": 4,
+    "id": "minecraft:quartz"
+  }
+}

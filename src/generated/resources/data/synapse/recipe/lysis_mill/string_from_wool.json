@@ -1,0 +1,13 @@
+{
+  "type": "synapse:lysis_mill",
+  "ingredients": [
+    {
+      "count": 1,
+      "tag": "minecraft:wool"
+    }
+  ],
+  "result": {
+    "count": 4,
+    "id": "minecraft:string"
+  }
+}

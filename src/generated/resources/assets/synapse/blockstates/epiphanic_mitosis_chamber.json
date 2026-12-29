@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "facing=east,lit=false": {
+      "model": "synapse:block/epiphanic_mitosis_chamber"
+    },
+    "facing=east,lit=true": {
+      "model": "synapse:block/epiphanic_mitosis_chamber_on"
+    },
+    "facing=north,lit=false": {
+      "model": "synapse:block/epiphanic_mitosis_chamber"
+    },
+    "facing=north,lit=true": {
+      "model": "synapse:block/epiphanic_mitosis_chamber_on"
+    },
+    "facing=south,lit=false": {
+      "model": "synapse:block/epiphanic_mitosis_chamber"
+    },
+    "facing=south,lit=true": {
+      "model": "synapse:block/epiphanic_mitosis_chamber_on"
+    },
+    "facing=west,lit=false": {
+      "model": "synapse:block/epiphanic_mitosis_chamber"
+    },
+    "facing=west,lit=true": {
+      "model": "synapse:block/epiphanic_mitosis_chamber_on"
+    }
+  }
+}

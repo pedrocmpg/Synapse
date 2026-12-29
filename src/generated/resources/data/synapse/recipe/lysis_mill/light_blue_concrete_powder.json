@@ -1,0 +1,13 @@
+{
+  "type": "synapse:lysis_mill",
+  "ingredients": [
+    {
+      "count": 1,
+      "item": "minecraft:light_blue_concrete"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "minecraft:light_blue_concrete_powder"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ores/uranium"
+      }
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:dusts/uranium"
+      }
+    }
+  ],
+  "type": "synapse:mitosis_chamber",
+  "ingredients": [
+    {
+      "count": 1,
+      "tag": "c:ores/uranium"
+    }
+  ],
+  "result": {
+    "count": 2,
+    "tag": "c:dusts/uranium"
+  }
+}

@@ -5,6 +5,7 @@ import java.util.stream.Stream;
 
 import com.mojang.serialization.Codec;
 
+import dev.pedrocmpg.synapse.registry.ModRecipes;
 import dev.pedrocmpg.synapse.tier.SynapseTier;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -15,6 +16,9 @@ import net.minecraft.world.level.Level;
  * de uma para outra. Os valores padrão são os da config, por operação e no tier Sparking.
  */
 public enum ProcessingMachine implements StringRepresentable {
+    MITOSIS_CHAMBER("Mitosis Chamber", 1, 4_000, 200),
+    LYSIS_MILL("Lysis Mill", 1, 2_000, 100),
+    /** Sem receitas próprias: usa as de fornalha. */
     CATALYST_FURNACE("Catalyst Furnace", 1, 4_000, 200);
 
     public static final Codec<ProcessingMachine> CODEC = StringRepresentable.fromEnum(ProcessingMachine::values);
@@ -83,8 +87,16 @@ public enum ProcessingMachine implements StringRepresentable {
         return defaultTicks;
     }
 
+    public boolean hasOwnRecipes() {
+        return this != CATALYST_FURNACE;
+    }
+
     /** Tudo o que a máquina sabe fazer, conforme as receitas carregadas. */
     public Stream<Operation> operations(Level level) {
+        if (hasOwnRecipes()) {
+            return level.getRecipeManager().getAllRecipesFor(ModRecipes.PROCESSING.get(this).get()).stream()
+                    .map(Operation::of);
+        }
         return level.getRecipeManager().getAllRecipesFor(RecipeType.SMELTING).stream()
                 .map(holder -> Operation.smelting(holder, level.registryAccess()));
     }

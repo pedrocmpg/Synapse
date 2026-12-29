@@ -1,6 +1,7 @@
 package dev.pedrocmpg.synapse.gametest;
 
 import java.util.List;
+import java.util.stream.StreamSupport;
 
 import dev.pedrocmpg.synapse.Synapse;
 import dev.pedrocmpg.synapse.machine.base.MachineBlock;
@@ -10,19 +11,29 @@ import dev.pedrocmpg.synapse.machine.processing.ProcessingStatus;
 import dev.pedrocmpg.synapse.machine.side.MachineResource;
 import dev.pedrocmpg.synapse.machine.side.RelativeSide;
 import dev.pedrocmpg.synapse.material.SynapseDust;
+import dev.pedrocmpg.synapse.recipe.ProcessingRecipe;
 import dev.pedrocmpg.synapse.registry.ModBlocks;
 import dev.pedrocmpg.synapse.registry.ModItems;
 import dev.pedrocmpg.synapse.tier.SynapseTier;
+import dev.pedrocmpg.synapse.worldgen.SynapseOre;
+import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
@@ -227,7 +238,111 @@ public class ProcessingGameTests {
         helper.succeed();
     }
 
+    // ---------------------------------------------------------------- Mitosis Chamber e Lysis Mill
+
+    /** Minério ou bruto → 2 dusts; com a fornalha, 2 lingotes. */
+    @GameTest(template = TEMPLATE)
+    public static void mitosisDoublesOres(GameTestHelper helper) {
+        for (Item ore : List.of(Items.IRON_ORE, Items.DEEPSLATE_IRON_ORE, Items.RAW_IRON)) {
+            process(helper, ProcessingMachine.MITOSIS_CHAMBER, List.of(new ItemStack(ore)),
+                    ModItems.DUSTS.get(SynapseDust.IRON).get(), 2);
+        }
+        for (Item ore : List.of(Items.GOLD_ORE, Items.NETHER_GOLD_ORE, Items.RAW_GOLD)) {
+            process(helper, ProcessingMachine.MITOSIS_CHAMBER, List.of(new ItemStack(ore)),
+                    ModItems.DUSTS.get(SynapseDust.GOLD).get(), 2);
+        }
+        for (Item ore : List.of(Items.COPPER_ORE, Items.RAW_COPPER)) {
+            process(helper, ProcessingMachine.MITOSIS_CHAMBER, List.of(new ItemStack(ore)),
+                    ModItems.DUSTS.get(SynapseDust.COPPER).get(), 2);
+        }
+        helper.succeed();
+    }
+
+    /** Os minérios do Synapse não se multiplicam, nem por item nem por receita de tag. */
+    @GameTest(template = TEMPLATE)
+    public static void mitosisRefusesSynapseOres(GameTestHelper helper) {
+        ProcessingBlockEntity machine = place(helper, ProcessingMachine.MITOSIS_CHAMBER, SynapseTier.CASCADING);
+        IItemHandler items = helper.getLevel().getCapability(Capabilities.ItemHandler.BLOCK,
+                helper.absolutePos(CENTER), Direction.UP);
+        for (SynapseOre ore : SynapseOre.values()) {
+            for (ItemLike item : List.of(ModItems.ORES.get(ore).get(), ModItems.RAW_MATERIALS.get(ore).get(),
+                    ModItems.RAW_BLOCKS.get(ore).get())) {
+                ItemStack stack = new ItemStack(item);
+                helper.assertTrue(!machine.getInventory().isItemValid(0, stack)
+                        && insert(items, stack).getCount() == 1, "accepted " + stack);
+            }
+        }
+        helper.succeed();
+    }
+
+    /**
+     * Os metais de outros mods: a receita existe exatamente quando as duas tags têm itens, e o dust sai do mod
+     * preferido. Também vale (e passa) sem nenhum outro mod carregado.
+     */
+    @GameTest(template = TEMPLATE)
+    public static void otherMetalsFollowTheTags(GameTestHelper helper) {
+        for (String metal : List.of("aluminum", "iridium", "lead", "nickel", "osmium", "platinum", "silver", "tin",
+                "uranium", "zinc")) {
+            for (String form : List.of("ores", "raw_materials")) {
+                List<Item> sources = items(form + "/" + metal);
+                List<Item> dusts = items("dusts/" + metal);
+                boolean loaded = helper.getLevel().getRecipeManager().byKey(ResourceLocation.fromNamespaceAndPath(
+                        Synapse.MODID, "mitosis_chamber/" + metal + "_from_" + form)).isPresent();
+                helper.assertTrue(loaded == (!sources.isEmpty() && !dusts.isEmpty()), metal + " loaded: " + loaded);
+                if (loaded) {
+                    Item expected = dusts.stream().filter(dust -> BuiltInRegistries.ITEM.getKey(dust).getNamespace()
+                            .equals("alltheores")).findFirst().orElse(dusts.getFirst());
+                    process(helper, ProcessingMachine.MITOSIS_CHAMBER, List.of(new ItemStack(sources.getFirst())),
+                            expected, 2);
+                }
+            }
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void lysisGrinds(GameTestHelper helper) {
+        lysis(helper, Items.COBBLESTONE, Items.GRAVEL, 1);
+        lysis(helper, Items.GRAVEL, Items.SAND, 1);
+        lysis(helper, Items.SANDSTONE, Items.SAND, 4);
+        lysis(helper, Items.RED_SANDSTONE, Items.RED_SAND, 4);
+        lysis(helper, Items.LIME_CONCRETE, Items.LIME_CONCRETE_POWDER, 1);
+        lysis(helper, Items.GLOWSTONE, Items.GLOWSTONE_DUST, 4);
+        lysis(helper, Items.QUARTZ_BLOCK, Items.QUARTZ, 4);
+        lysis(helper, Items.BONE_BLOCK, Items.BONE_MEAL, 9);
+        lysis(helper, Items.RED_WOOL, Items.STRING, 4);
+        helper.succeed();
+    }
+
+    private static void lysis(GameTestHelper helper, Item input, Item result, int count) {
+        process(helper, ProcessingMachine.LYSIS_MILL, List.of(new ItemStack(input)), result, count);
+    }
+
+    /** O que as receitas mandam para o cliente volta igual, com o item da tag já escolhido. */
+    @GameTest(template = TEMPLATE)
+    public static void processingRecipesSurviveTheNetwork(GameTestHelper helper) {
+        var registries = helper.getLevel().registryAccess();
+        for (RecipeHolder<?> holder : helper.getLevel().getRecipeManager().getRecipes()) {
+            if (holder.value() instanceof ProcessingRecipe recipe) {
+                RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), registries);
+                RecipeHolder.STREAM_CODEC.encode(buffer, holder);
+                ProcessingRecipe read = (ProcessingRecipe) RecipeHolder.STREAM_CODEC.decode(buffer).value();
+                helper.assertTrue(read.machine() == recipe.machine()
+                        && read.ingredients().size() == recipe.ingredients().size()
+                        && !read.result().stack().isEmpty()
+                        && ItemStack.matches(read.result().stack(), recipe.result().stack()), "" + holder.id());
+            }
+        }
+        helper.succeed();
+    }
+
     // ---------------------------------------------------------------- apoio
+
+    static List<Item> items(String commonTag) {
+        TagKey<Item> tag = ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", commonTag));
+        return StreamSupport.stream(BuiltInRegistries.ITEM.getTagOrEmpty(tag).spliterator(), false)
+                .map(Holder::value).toList();
+    }
 
     static ProcessingBlockEntity place(GameTestHelper helper, ProcessingMachine machine, SynapseTier tier) {
         helper.setBlock(CENTER, Blocks.AIR);

@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.function.Supplier;
 
 import dev.pedrocmpg.synapse.config.SynapseConfig;
+import dev.pedrocmpg.synapse.recipe.ProcessingRecipe;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -30,9 +31,20 @@ public record Operation(ResourceLocation id, List<SizedIngredient> inputs, Suppl
                 () -> recipe.getResultItem(registries), (int) Math.min(Integer.MAX_VALUE, energy), ticks);
     }
 
+    static Operation of(RecipeHolder<ProcessingRecipe> holder) {
+        ProcessingRecipe recipe = holder.value();
+        return new Operation(holder.id(), recipe.ingredients(), recipe.result()::stack,
+                SynapseConfig.processingEnergy(recipe.machine()), SynapseConfig.processingTicks(recipe.machine()));
+    }
+
     /** O slot que atende cada ingrediente, ou {@code null} se as pilhas não são exatamente esta receita. */
     @Nullable
     public int[] match(List<ItemStack> stacks) {
+        return match(inputs, stacks);
+    }
+
+    @Nullable
+    public static int[] match(List<SizedIngredient> inputs, List<ItemStack> stacks) {
         int[] slots = assign(inputs, stacks);
         if (slots == null) {
             return null;

@@ -72,6 +72,7 @@ public class ModRecipeProvider extends RecipeProvider {
         generators(output);
         processingMachines(output);
         dusts(output);
+        new ProcessingRecipes(output).build();
 
         // Só compactar e descompactar: o material bruto não funde, vai para a Resonance Chamber.
         for (SynapseOre ore : SynapseOre.values()) {
@@ -184,6 +185,8 @@ public class ModRecipeProvider extends RecipeProvider {
 
     /** O Sparking sai de materiais base e não pede liga: sem ele não há como fazer a primeira. */
     private void processingMachines(RecipeOutput output) {
+        sparkingMachine(output, ProcessingMachine.MITOSIS_CHAMBER, Blocks.PISTON);
+        sparkingMachine(output, ProcessingMachine.LYSIS_MILL, Blocks.GRINDSTONE);
         sparkingMachine(output, ProcessingMachine.CATALYST_FURNACE, Blocks.FURNACE);
     }
 

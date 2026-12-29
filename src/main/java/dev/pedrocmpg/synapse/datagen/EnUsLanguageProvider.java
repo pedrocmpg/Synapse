@@ -8,6 +8,7 @@ import dev.pedrocmpg.synapse.client.MachineSideTab;
 import dev.pedrocmpg.synapse.machine.side.RelativeSide;
 import dev.pedrocmpg.synapse.client.ReceptorScreen;
 import dev.pedrocmpg.synapse.client.ResonatorCoreScreen;
+import dev.pedrocmpg.synapse.client.jei.ProcessingCategory;
 import dev.pedrocmpg.synapse.client.jei.ResonanceCategory;
 import dev.pedrocmpg.synapse.conduit.Distribution;
 import dev.pedrocmpg.synapse.conduit.FaceMode;
@@ -17,6 +18,7 @@ import dev.pedrocmpg.synapse.machine.base.MachineBlock;
 import dev.pedrocmpg.synapse.machine.base.MachineScreen;
 import dev.pedrocmpg.synapse.machine.generator.GeneratorScreen;
 import dev.pedrocmpg.synapse.machine.generator.GeneratorType;
+import dev.pedrocmpg.synapse.machine.processing.ProcessingMachine;
 import dev.pedrocmpg.synapse.machine.processing.ProcessingScreen;
 import dev.pedrocmpg.synapse.machine.processing.ProcessingStatus;
 import dev.pedrocmpg.synapse.registry.ModBlocks;
@@ -74,6 +76,12 @@ public class EnUsLanguageProvider extends LanguageProvider {
         ModBlocks.PROCESSING.forEach((machine, byTier) -> byTier.forEach((tier, block) ->
                 add(block.get(), capitalize(tier.getSerializedName()) + " " + machine.displayName())));
         ModItems.DUSTS.forEach((dust, item) -> add(item.get(), dust.displayName()));
+        for (ProcessingMachine machine : ProcessingMachine.values()) {
+            if (machine.hasOwnRecipes()) {
+                add(ProcessingCategory.titleKey(machine), machine.displayName());
+            }
+        }
+        add(ProcessingCategory.COST_KEY, "%s FE, %s ticks");
         add(ProcessingScreen.statusKey(ProcessingStatus.IDLE), "Idle");
         add(ProcessingScreen.statusKey(ProcessingStatus.OUTPUT_FULL), "Output is full");
         add(ProcessingScreen.statusKey(ProcessingStatus.REDSTONE_OFF), "Stopped by redstone");

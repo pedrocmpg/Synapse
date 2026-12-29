@@ -1,10 +1,12 @@
 package dev.pedrocmpg.synapse.config;
 
+import dev.pedrocmpg.synapse.Synapse;
 import dev.pedrocmpg.synapse.machine.generator.GeneratorType;
 import dev.pedrocmpg.synapse.machine.processing.ProcessingMachine;
 import dev.pedrocmpg.synapse.tier.SynapseTier;
 
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 
 import net.neoforged.neoforge.common.ModConfigSpec;
@@ -183,13 +185,25 @@ public final class SynapseConfig {
     public static final ModConfigSpec.IntValue PROCESSING_MAX_INPUT = value("processing.maxInput",
             "Maximum energy a processing machine accepts per transfer (FE) at Sparking; higher tiers multiply it", 200);
 
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> PROCESSING_PREFERRED_MODS = BUILDER
+            .comment("Which mod's item to produce when a recipe result is a tag filled by several mods, in order")
+            .defineListAllowEmpty("processing.preferredMods", List.of(Synapse.MODID, "alltheores", "mekanism"),
+                    () -> "", entry -> entry instanceof String);
+
     private static final Map<ProcessingMachine, ModConfigSpec.IntValue> PROCESSING_ENERGY =
+            new EnumMap<>(ProcessingMachine.class);
+    /** Só das máquinas com receitas próprias: a de fornalha traz o tempo dela. */
+    private static final Map<ProcessingMachine, ModConfigSpec.IntValue> PROCESSING_TICKS =
             new EnumMap<>(ProcessingMachine.class);
 
     static {
         for (ProcessingMachine machine : ProcessingMachine.values()) {
             PROCESSING_ENERGY.put(machine, value("processing." + machine.id() + ".energy",
                     "Energy of one operation (FE) at Sparking", machine.defaultEnergy()));
+            if (machine.hasOwnRecipes()) {
+                PROCESSING_TICKS.put(machine, value("processing." + machine.id() + ".ticks",
+                        "Duration of one operation (ticks) at Sparking", machine.defaultTicks()));
+            }
         }
     }
 
@@ -214,6 +228,10 @@ public final class SynapseConfig {
 
     public static int processingEnergy(ProcessingMachine machine) {
         return PROCESSING_ENERGY.get(machine).get();
+    }
+
+    public static int processingTicks(ProcessingMachine machine) {
+        return PROCESSING_TICKS.get(machine).get();
     }
 
     public static int processingSpeed(SynapseTier tier) {

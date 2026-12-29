@@ -1,6 +1,11 @@
 package dev.pedrocmpg.synapse.registry;
 
+import java.util.EnumMap;
+import java.util.Map;
+
 import dev.pedrocmpg.synapse.Synapse;
+import dev.pedrocmpg.synapse.machine.processing.ProcessingMachine;
+import dev.pedrocmpg.synapse.recipe.ProcessingRecipe;
 import dev.pedrocmpg.synapse.recipe.ResonanceRecipe;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -20,6 +25,22 @@ public final class ModRecipes {
 
     public static final DeferredHolder<RecipeSerializer<?>, ResonanceRecipe.Serializer> RESONANCE_SERIALIZER =
             SERIALIZERS.register("resonance", ResonanceRecipe.Serializer::new);
+
+    /** Um tipo e um serializer por máquina de processamento com receitas próprias. */
+    public static final Map<ProcessingMachine, DeferredHolder<RecipeType<?>, RecipeType<ProcessingRecipe>>> PROCESSING =
+            new EnumMap<>(ProcessingMachine.class);
+    public static final Map<ProcessingMachine, DeferredHolder<RecipeSerializer<?>, ProcessingRecipe.Serializer>>
+            PROCESSING_SERIALIZERS = new EnumMap<>(ProcessingMachine.class);
+
+    static {
+        for (ProcessingMachine machine : ProcessingMachine.values()) {
+            if (machine.hasOwnRecipes()) {
+                PROCESSING.put(machine, TYPES.register(machine.id(), id -> RecipeType.simple(id)));
+                PROCESSING_SERIALIZERS.put(machine,
+                        SERIALIZERS.register(machine.id(), () -> new ProcessingRecipe.Serializer(machine)));
+            }
+        }
+    }
 
     private ModRecipes() {}
 }

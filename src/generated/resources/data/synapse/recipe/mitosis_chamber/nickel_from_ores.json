@@ -1,0 +1,29 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ores/nickel"
+      }
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:dusts/nickel"
+      }
+    }
+  ],
+  "type": "synapse:mitosis_chamber",
+  "ingredients": [
+    {
+      "count": 1,
+      "tag": "c:ores/nickel"
+    }
+  ],
+  "result": {
+    "count": 2,
+    "tag": "c:dusts/nickel"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ores/platinum"
+      }
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:dusts/platinum"
+      }
+    }
+  ],
+  "type": "synapse:mitosis_chamber",
+  "ingredients": [
+    {
+      "count": 1,
+      "tag": "c:ores/platinum"
+    }
+  ],
+  "result": {
+    "count": 2,
+    "tag": "c:dusts/platinum"
+  }
+}

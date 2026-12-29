@@ -1,0 +1,13 @@
+{
+  "type": "synapse:lysis_mill",
+  "ingredients": [
+    {
+      "count": 1,
+      "item": "minecraft:yellow_concrete"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "minecraft:yellow_concrete_powder"
+  }
+}

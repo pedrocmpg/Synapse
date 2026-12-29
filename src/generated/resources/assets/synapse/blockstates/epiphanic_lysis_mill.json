@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "facing=east,lit=false": {
+      "model": "synapse:block/epiphanic_lysis_mill"
+    },
+    "facing=east,lit=true": {
+      "model": "synapse:block/epiphanic_lysis_mill_on"
+    },
+    "facing=north,lit=false": {
+      "model": "synapse:block/epiphanic_lysis_mill"
+    },
+    "facing=north,lit=true": {
+      "model": "synapse:block/epiphanic_lysis_mill_on"
+    },
+    "facing=south,lit=false": {
+      "model": "synapse:block/epiphanic_lysis_mill"
+    },
+    "facing=south,lit=true": {
+      "model": "synapse:block/epiphanic_lysis_mill_on"
+    },
+    "facing=west,lit=false": {
+      "model": "synapse:block/epiphanic_lysis_mill"
+    },
+    "facing=west,lit=true": {
+      "model": "synapse:block/epiphanic_lysis_mill_on"
+    }
+  }
+}

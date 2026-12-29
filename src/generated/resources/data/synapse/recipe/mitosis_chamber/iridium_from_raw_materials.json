@@ -1,0 +1,29 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:raw_materials/iridium"
+      }
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:dusts/iridium"
+      }
+    }
+  ],
+  "type": "synapse:mitosis_chamber",
+  "ingredients": [
+    {
+      "count": 1,
+      "tag": "c:raw_materials/iridium"
+    }
+  ],
+  "result": {
+    "count": 2,
+    "tag": "c:dusts/iridium"
+  }
+}

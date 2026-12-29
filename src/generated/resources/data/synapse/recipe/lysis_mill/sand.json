@@ -1,0 +1,13 @@
+{
+  "type": "synapse:lysis_mill",
+  "ingredients": [
+    {
+      "count": 1,
+      "tag": "c:gravels"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "minecraft:sand"
+  }
+}

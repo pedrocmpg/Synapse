@@ -19,6 +19,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeManager;
 
 /** Integração opcional: só o JEI carrega esta classe, então o mod funciona sem ele. */
 @JeiPlugin
@@ -31,12 +32,20 @@ public class SynapseJeiPlugin implements IModPlugin {
     @Override
     public void registerCategories(IRecipeCategoryRegistration registration) {
         registration.addRecipeCategories(new ResonanceCategory(registration.getJeiHelpers().getGuiHelper()));
+        for (ProcessingMachine machine : ProcessingMachine.values()) {
+            if (machine.hasOwnRecipes()) {
+                registration.addRecipeCategories(
+                        new ProcessingCategory(machine, registration.getJeiHelpers().getGuiHelper()));
+            }
+        }
     }
 
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
-        registration.addRecipes(ResonanceCategory.TYPE,
-                Minecraft.getInstance().level.getRecipeManager().getAllRecipesFor(ModRecipes.RESONANCE.get()));
+        RecipeManager recipes = Minecraft.getInstance().level.getRecipeManager();
+        registration.addRecipes(ResonanceCategory.TYPE, recipes.getAllRecipesFor(ModRecipes.RESONANCE.get()));
+        ModRecipes.PROCESSING.forEach((machine, type) ->
+                registration.addRecipes(ProcessingCategory.type(machine), recipes.getAllRecipesFor(type.get())));
     }
 
     /** A aba de faces fica fora da GUI das máquinas: o JEI precisa desviar dela. */
@@ -53,7 +62,8 @@ public class SynapseJeiPlugin implements IModPlugin {
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.RESONATOR_CORE.get()), ResonanceCategory.TYPE);
-        ModBlocks.PROCESSING.get(ProcessingMachine.CATALYST_FURNACE).values().forEach(furnace ->
-                registration.addRecipeCatalyst(new ItemStack(furnace.get()), RecipeTypes.SMELTING));
+        ModBlocks.PROCESSING.forEach((machine, byTier) -> byTier.values().forEach(block ->
+                registration.addRecipeCatalyst(new ItemStack(block.get()),
+                        machine.hasOwnRecipes() ? ProcessingCategory.type(machine) : RecipeTypes.SMELTING)));
     }
 }

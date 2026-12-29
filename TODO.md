@@ -15,3 +15,6 @@
 - A `ConduitFaceScreen` e a `ReceptorScreen` também são desenhadas com retângulos, sem textura.
 - Item Axon: um baú duplo tem duas metades que o axon enxerga como inventários diferentes; uma face de input numa metade e uma de output na outra movem itens de uma metade para a outra. Não tratado.
 - A aba de faces das máquinas é desenhada com retângulos e usa a letra "S" como ícone; falta textura. Com a janela pequena (GUI scale alto) ela pode sair da tela pela esquerda.
+- Texturas `block/{mitosis_chamber,lysis_mill,catalyst_furnace,synthesis_matrix}_glow`, `block/alloy_block`, `item/dust` e `item/ingot` são provisórias, geradas por código. As máquinas de processamento reaproveitam a base do bloco de bruto e não têm frente própria; dusts, lingotes e blocos de liga só mudam de cor.
+- A `ProcessingScreen` também é desenhada com retângulos, sem textura.
+- Ionic Bronze ainda não entra em nenhuma receita: espera as máquinas de fluidos (Etapas 10 e 11).

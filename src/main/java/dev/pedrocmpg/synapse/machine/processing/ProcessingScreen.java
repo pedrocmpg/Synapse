@@ -19,6 +19,7 @@ public class ProcessingScreen extends MachineScreen<ProcessingMenu> {
         super(menu, inventory, title);
         imageWidth = menu.width();
         imageHeight = menu.height();
+        inventoryLabelX = menu.playerInventoryX();
         inventoryLabelY = imageHeight - 94;
     }
 

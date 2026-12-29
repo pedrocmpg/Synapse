@@ -53,7 +53,8 @@ dev.pedrocmpg.synapse
 ├── machine/
 │   ├── base/                # MachineBlock, MachineBlockEntity, MachineMenu, MachineScreen (genéricos)
 │   ├── generator/           # geradores
-│   └── processing/          # máquinas de processamento
+│   └── processing/          # máquinas de processamento (um bloco, menu e tela para todas; `ProcessingMachine` é a lista)
+├── material/                # ligas (`SynapseAlloy`) e dusts (`SynapseDust`)
 ├── conduit/                 # bundle, tipos, rede em grafo, conexões por face (energy/, item/ por tipo)
 ├── resonance/               # Resonance Chamber (multibloco)
 ├── worldgen/                # minérios
@@ -93,12 +94,12 @@ O que está aqui é decisão tomada, mas **só é implementado na etapa correspo
 
 ### Energy Axons por tier
 - Sparking, Pulsing, Surging, Cascading e Epiphanic (só criativo, capacidade ilimitada).
-- Upgrade: 8 axons do tier anterior + 1 Engram do novo tier = 8 axons do novo tier.
+- Upgrade: rende sempre 8. Pulsing: 8 axons Sparking + 1 Engram. Surging e Cascading: 6 axons do tier anterior + 2 Synaptic Copper + 1 Engram do novo tier. Vale também para os item axons.
 - **Curva própria** (config `conduit.energy.rates.<tier>`), por conexão, não o ×4 do tier: Sparking 1.000, Pulsing 10.000, Surging 100.000, Cascading 1.000.000 FE/t; Epiphanic ilimitado. O fim do jogo gera milhões de FE/t.
 
 ### Geradores com tier
 - Cada um tem tiers Sparking → Cascading + Epiphanic (só criativo). O **Simple Generator continua sem tier**.
-- Receita: Sparking com materiais base + Sparking Engram; os demais, o gerador anterior + 4 Engrams do novo tier.
+- Receita: Sparking com materiais base + Sparking Engram; os demais, o gerador anterior + 4 Engrams do novo tier + 4 Synaptic Copper.
 - O tier multiplica rendimento, limite por tick, buffer e saída por face. **Alcances, dano e número de alvos não escalam.** Os valores base ficam na config (`generators.*`).
 - **Sculk Transducer:** vibrações do sistema vanilla, raio do sculk sensor; FE conforme a frequência (1 a 15), com teto por tick; a mesma posição de origem rende cada vez menos por um tempo.
 - **Nerve Siphon:** dano leve periódico em mobs num raio, FE proporcional à vida máxima. Não afeta jogadores, bosses (`synapse:nerve_siphon_immune`: `c:bosses`, Warden, Elder Guardian), mobs domesticados ou com nametag. Mortes por ele dão loot e XP.
@@ -146,7 +147,7 @@ O que está aqui é decisão tomada, mas **só é implementado na etapa correspo
 | Cascading Engram | Raw Cortexite + Surging Engram | 2.500.000 | 600 ticks | Cascading |
 
 - **Primeira câmara:** pilares Sparking feitos de Raw Dendrite; Resonator Core de Raw Dendrite + ferro + redstone (tags `c:`).
-- **Trava de progressão:** do Pulsing em diante, os pilares de um tier são feitos com o Engram do tier anterior. Não dá para pular tier.
+- **Trava de progressão:** do Pulsing em diante, os pilares de um tier são feitos com 3 Engrams do tier anterior + 2 Neural Steel. Não dá para pular tier.
 
 ### Synaptic Wrench
 - A chave inglesa do mod se chama **Synaptic Wrench** e entra também na tag `c:tools/wrench`.
@@ -155,7 +156,7 @@ O que está aqui é decisão tomada, mas **só é implementado na etapa correspo
 - **Com a Synaptic Wrench ou com silk touch:** o bloco mantém a energia armazenada e as configurações (lados/modos), via data components.
   - A wrench manda o bloco direto para o inventário.
   - O silk touch dropa o bloco no chão.
-- **Sem nenhum dos dois:** um bloco com tier dropa **1 unidade do material principal da própria receita**, nunca algo mais valioso que o bloco (pilar Sparking → Raw Dendrite; pilar Pulsing → Sparking Engram; gerador → Engram do próprio tier). Fonte única: `datagen/MainMaterial`.
+- **Sem nenhum dos dois:** um bloco com tier dropa **1 unidade do material principal da própria receita**, nunca algo mais valioso que o bloco (pilar Sparking → Raw Dendrite; pilar Pulsing → Sparking Engram; gerador ou máquina de processamento → Engram do próprio tier). Fonte única: `datagen/MainMaterial`.
   - **Axons sempre dropam a si mesmos** (baratos e feitos em lote; dropar Engram seria exploit).
   - Blocos **sem tier** (Simple Generator, Resonator Core) dropam a si mesmos. Os Epiphanic, que não têm receita, também.
 - O inventário de itens **sempre** cai no chão, em todos os casos. Isso inclui os **Receptors** das faces de um item axon: eles nunca viajam com a configuração da wrench ou do silk touch.
@@ -179,7 +180,7 @@ O que está aqui é decisão tomada, mas **só é implementado na etapa correspo
 ### Item Axons (Etapa 6)
 - Tiers Sparking, Pulsing, Surging, Cascading e Epiphanic (só criativo, ilimitado). Mesmas regras dos energy axons: tiers diferentes não se conectam, colocar outro tier substitui e devolve o antigo, **sempre dropam a si mesmos**.
 - **Curva própria** (config `conduit.item.rates.<tier>`), em itens por segundo **por face de input** (e por face de output): 4 / 16 / 64 / 256. O crédito é contado em inteiros (1/20 de item por tick), então o ritmo é exato.
-- Receitas: Sparking = Raw Dendrite + ferro + funil (rende 8); os demais, 8 axons do tier anterior + 1 Engram do novo tier (rende 8).
+- Receitas: Sparking = Raw Dendrite + ferro + funil (rende 8); os demais, como os energy axons.
 - **Transporte instantâneo, sem buffer:** o item só sai da origem se um destino já o aceitou na simulação; a sobra volta à origem, e só em último caso cai no chão. O bundle **não expõe capability de itens**.
 - **Modos:** input **extrai** do inventário vizinho; output **entrega**; both faz as duas coisas, mas não troca itens com a própria face nem com outra face both (senão dois baús trocariam itens para sempre). O **automático só entrega** (nada é tirado sem a face estar em input ou both). Só entre faces do mesmo canal de cor.
 - **Distribuição** (por face de input): *Round-robin* (padrão, reparte igualmente, a sobra gira) ou *Nearest first* (enche o destino mais próximo, em axons de distância, antes do próximo). Vale entre destinos de mesma prioridade.
@@ -201,6 +202,7 @@ O que está aqui é decisão tomada, mas **só é implementado na etapa correspo
 | Engram Burner | output, desligado | input, desligado |
 | Simple Generator | output, desligado | both, input, output, desligado |
 | Resonator Core | input, desligado | both, input, output, desligado |
+| Máquinas de processamento | input, desligado (Epiphanic: sem energia) | both, input, output, desligado |
 
 - Simple Generator em **both** por padrão: entra combustível e a automação tira o que sobra dele (balde vazio); combustível nunca sai.
 - Face desligada não expõe capability (axons e funis soltam a conexão).
@@ -210,6 +212,50 @@ O que está aqui é decisão tomada, mas **só é implementado na etapa correspo
 - **GUI:** aba à esquerda (botão S) com o cubo aberto. Clique troca o modo; botão direito liga o auto-eject. Cores: azul input, laranja output, verde both, cinza desligado.
 - **No mundo:** só com a Synaptic Wrench na mão e **só na máquina apontada**; metade de cima de cada face = energia, metade de baixo = itens (máquina com um recurso só pinta a face inteira).
 - A configuração vai no item pela wrench e pelo silk touch (`machine_config`).
+
+### Máquinas de processamento (Etapa 8)
+- Tiers Sparking → Cascading + Epiphanic (só criativo). A lista é o enum `ProcessingMachine`.
+
+| Máquina | Função | FE | Ticks |
+| --- | --- | --- | --- |
+| Mitosis Chamber | 1 minério ou bruto → 2 dusts | 4.000 | 200 |
+| Lysis Mill | cobble → gravel → sand, blocos em pó | 2.000 | 100 |
+| Catalyst Furnace | receitas de fornalha (sem XP), inclusive dust → lingote | 4.000 | o da receita |
+| Synthesis Matrix | 2 ou 3 entradas → liga | 12.000 | 300 |
+
+- Os valores acima são por operação, no Sparking. **Curva própria** (config `processing.tiers.<tier>`), não o ×4:
+
+| Tier | Slots paralelos | Velocidade | FE por operação |
+| --- | --- | --- | --- |
+| Sparking | 1 | ×1 | 100% |
+| Pulsing | 3 | ×2 | 150% |
+| Surging | 5 | ×4 | 200% |
+| Cascading | 7 | ×8 | 300% |
+| Epiphanic | 9 | 1 tick por operação | grátis, sem buffer |
+
+- Buffer (40.000 FE) e entrada (200 FE por transferência) seguem o ×4 do tier. O número de slots é fixo no código, porque define o inventário.
+- Cada slot paralelo tem entradas, saída e progresso próprios. Ingredientes iguais são **repartidos em doses completas** entre os slots (`LaneBalancer`).
+- Receitas por `RecipeType` próprio (`synapse:<máquina>`) e datagen. O resultado pode ser um item ou uma **tag**; com vários mods na tag, vale `processing.preferredMods` (All The Ores antes do Mekanism).
+- Crafting: Sparking = 1 Sparking Engram + ferro + redstone + bloco central (pistão, rebolo, fornalha, alto-forno), **sem liga**. Os demais = máquina anterior + 2 Engrams do novo tier + 4 Neural Steel; a Catalyst Furnace Cascading usa 4 Cortical Alloy.
+
+#### Multiplicação de minério
+- **×2** hoje: minério ou bruto → 2 dusts → 2 lingotes. **Futuro (NÃO implementar antes):** ×3 com fluidos (Etapa 10) e ×4 com gás (Etapa 13).
+- Os minérios do Synapse **não se multiplicam**: só vão para a Resonance Chamber.
+- Dusts próprios só de **ferro, ouro e cobre**. Os demais metais usam receitas condicionais (`c:ores/x` ou `c:raw_materials/x`, e `c:dusts/x`) que produzem o dust de outro mod.
+
+### Ligas
+- Feitas **só na Synthesis Matrix**, nunca em crafting (na bancada, só 9 lingotes ↔ 1 bloco). Tags `c:ingots/<liga>` e `c:storage_blocks/<liga>`.
+
+| Liga | Mistura (rende 2) | Função |
+| --- | --- | --- |
+| Synaptic Copper | 2 cobre + 1 Raw Dendrite | condução: axons altos, geradores, partes elétricas |
+| Neural Steel | 2 ferro + 2 carvão mineral + 1 Raw Axonite | estrutura: máquinas, pilares, multiblocos |
+| Ionic Bronze | 3 cobre + 1 ouro (ou 1 estanho, se existir) + 1 Raw Myelite | fluidos e químicos (ainda sem uso) |
+| Cortical Alloy | 1 netherite scrap + 2 ouro + 1 Raw Cortexite | calor: Catalyst Furnace Cascading, futuros reator e cooling |
+
+- **Novas ligas só com decisão minha.** Uma liga nova é uma entrada em `SynapseAlloy` e a mistura em `datagen/ProcessingRecipes`.
+- **Nenhuma mistura pode ser parte de outra** (um GameTest confere): a menor começaria antes de o último ingrediente da maior chegar. Por isso o aço usa carvão **vegetal** e o bronze sai de **dusts**.
+- Compatibilidade condicional: bronze, aço, electrum, invar, constantan e brass, quando as tags existem.
 
 ### Estilo visual
 - Limpo/clean: carcaças em grafite ou branco fosco, detalhes em neon **emissivo** (brilham no escuro, via `neoforge_data`/`block_light` no modelo).
@@ -236,7 +282,6 @@ O que está aqui é decisão tomada, mas **só é implementado na etapa correspo
 - Falhas: sobrecarga e superaquecimento.
 - Máquina mineradora específica para o minério Tempest.
 - Reator de fissão multibloco (bem no futuro).
-- Nomes e lista das máquinas de processamento (nomes originais, a decidir junto).
 
 ## Convenções
 - Código e nomes em **inglês**; comentários e commits podem ser em português.
@@ -296,13 +341,13 @@ Java 21 obrigatório. Se o `java` do PATH não for o 21, definir `JAVA_HOME` (ex
 - [x] **Etapa 4:** **Resonance Chamber** + Engrams
 - [x] **Etapa 5:** geradores novos por tier (nomes originais, a decidir comigo; o Simple Generator continua **sem tier**, é o gerador inicial), aplicar tiers aos conduits (inclui o Epiphanic; tiers diferentes não se conectam, ver Design: Tiers) e completar a regra de drop (material principal da receita, ver Design: Regra de drop)
 - [x] **Etapa 6:** **item conduit**. **Antes dele:** colocar ou quebrar um conduit passa a recalcular só a rede afetada, não todas as redes da dimensão.
-- [ ] **Etapa 7:** configuração de lados e redstone control das máquinas (reaproveita a GUI por face da 2c)
-- [ ] **Etapa 8:** máquinas de processamento (lista e nomes a decidir junto)
+- [ ] **Etapa 7:** configuração de lados e redstone control das máquinas (reaproveita a GUI por face da 2c). Implementada na 0.7.0, **aguardando teste no jogo**.
+- [ ] **Etapa 8:** máquinas de processamento, dusts e ligas. Implementada na 0.8.0, **aguardando teste no jogo** (junto com a 7).
 - [ ] **Etapa 9:** upgrades (slots, velocidade/eficiência)
-- [ ] **Etapa 10:** **fluid conduit**
+- [ ] **Etapa 10:** **fluid conduit** + multiplicação de minério ×3
 - [ ] **Etapa 11:** **Ion Gradient Cell** (depois das máquinas de processamento e do fluid conduit)
 - [ ] **Etapa 12:** **automation conduit**
-- [ ] **Etapa 13:** **gas conduit** + capability de gás própria (precisa de algo no mod que produza ou consuma gás)
+- [ ] **Etapa 13:** **gas conduit** + capability de gás própria (precisa de algo no mod que produza ou consuma gás) + multiplicação de minério ×4
 - [ ] **Etapa 14:** **Action Potential Reactor** (multibloco de fim de jogo)
 - [ ] _Futuro (não iniciar):_ conduit system / rede de itens / storage / terminal estilo AE2, mineradora do Tempest, reator de fissão
 

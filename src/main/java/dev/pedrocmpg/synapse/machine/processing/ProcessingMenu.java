@@ -55,7 +55,7 @@ public class ProcessingMenu extends MachineMenu {
             int y = LANES_Y + row * SLOT + (machine.isOutput(slot) ? PROGRESS_HEIGHT : 0);
             addSlot(new LaneSlot(level, items, slot, LANES_X + slot / machine.slotsPerLane() * SLOT, y));
         }
-        addPlayerInventory(playerInventory, (width() - PLAYER_INVENTORY_WIDTH) / 2, height() - 82);
+        addPlayerInventory(playerInventory, playerInventoryX(), height() - 82);
     }
 
     private final class LaneSlot extends SlotItemHandler {
@@ -82,6 +82,11 @@ public class ProcessingMenu extends MachineMenu {
 
     int width() {
         return Math.max(STANDARD_WIDTH, LANES_X + ProcessingMachine.lanes(tier) * SLOT + 8);
+    }
+
+    /** Centralizado: com muitos slots paralelos a tela é mais larga que o inventário. */
+    int playerInventoryX() {
+        return (width() - PLAYER_INVENTORY_WIDTH) / 2;
     }
 
     int height() {

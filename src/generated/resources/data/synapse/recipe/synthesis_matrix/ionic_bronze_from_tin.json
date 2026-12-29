@@ -1,0 +1,30 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/tin"
+      }
+    }
+  ],
+  "type": "synapse:synthesis_matrix",
+  "ingredients": [
+    {
+      "count": 3,
+      "tag": "c:ingots/copper"
+    },
+    {
+      "count": 1,
+      "tag": "c:ingots/tin"
+    },
+    {
+      "count": 1,
+      "tag": "c:raw_materials/myelite"
+    }
+  ],
+  "result": {
+    "count": 2,
+    "id": "synapse:ionic_bronze_ingot"
+  }
+}

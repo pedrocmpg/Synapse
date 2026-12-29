@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/steel"
+      }
+    }
+  ],
+  "type": "synapse:synthesis_matrix",
+  "ingredients": [
+    {
+      "count": 1,
+      "tag": "c:ingots/iron"
+    },
+    {
+      "count": 2,
+      "item": "minecraft:charcoal"
+    }
+  ],
+  "result": {
+    "tag": "c:ingots/steel"
+  }
+}

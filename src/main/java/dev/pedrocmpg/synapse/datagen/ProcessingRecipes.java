@@ -5,10 +5,12 @@ import java.util.List;
 
 import dev.pedrocmpg.synapse.Synapse;
 import dev.pedrocmpg.synapse.machine.processing.ProcessingMachine;
+import dev.pedrocmpg.synapse.material.SynapseAlloy;
 import dev.pedrocmpg.synapse.material.SynapseDust;
 import dev.pedrocmpg.synapse.recipe.ProcessingRecipe;
 import dev.pedrocmpg.synapse.recipe.ProcessingResult;
 import dev.pedrocmpg.synapse.registry.ModItems;
+import dev.pedrocmpg.synapse.worldgen.SynapseOre;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.ResourceLocation;
@@ -40,6 +42,8 @@ final class ProcessingRecipes {
     void build() {
         mitosis();
         lysis();
+        alloys();
+        otherAlloys();
     }
 
     /** 1 minério ou 1 bruto → 2 dusts. Os minérios do Synapse ficam de fora: vão para a Resonance Chamber. */
@@ -60,6 +64,58 @@ final class ProcessingRecipes {
                         List.of(SizedIngredient.of(source, 1)), source, dust);
             }
         }
+    }
+
+    /**
+     * As ligas do mod. Nenhuma mistura da Synthesis Matrix pode ser parte de outra: a menor começaria antes de o
+     * último ingrediente da maior chegar pela automação (um GameTest confere).
+     */
+    private void alloys() {
+        alloy(SynapseAlloy.SYNAPTIC_COPPER, SizedIngredient.of(Tags.Items.INGOTS_COPPER, 2), raw(SynapseOre.DENDRITE));
+        // Só carvão mineral: o vegetal faz o aço comum.
+        alloy(SynapseAlloy.NEURAL_STEEL, SizedIngredient.of(Tags.Items.INGOTS_IRON, 2),
+                SizedIngredient.of(Items.COAL, 2), raw(SynapseOre.AXONITE));
+        alloy(SynapseAlloy.IONIC_BRONZE, SizedIngredient.of(Tags.Items.INGOTS_COPPER, 3),
+                SizedIngredient.of(Tags.Items.INGOTS_GOLD, 1), raw(SynapseOre.MYELITE));
+        alloy(SynapseAlloy.CORTICAL_ALLOY, SizedIngredient.of(Items.NETHERITE_SCRAP, 1),
+                SizedIngredient.of(Tags.Items.INGOTS_GOLD, 2), raw(SynapseOre.CORTEXITE));
+
+        TagKey<Item> tin = common("ingots/tin");
+        recipe(ProcessingMachine.SYNTHESIS_MATRIX, "ionic_bronze_from_tin",
+                ProcessingResult.of(new ItemStack(ModItems.ALLOY_INGOTS.get(SynapseAlloy.IONIC_BRONZE).get(), 2)),
+                List.of(SizedIngredient.of(Tags.Items.INGOTS_COPPER, 3), SizedIngredient.of(tin, 1),
+                        raw(SynapseOre.MYELITE)), tin);
+    }
+
+    /** Toda mistura rende 2 lingotes. */
+    private void alloy(SynapseAlloy alloy, SizedIngredient... ingredients) {
+        recipe(ProcessingMachine.SYNTHESIS_MATRIX, alloy.id(),
+                ProcessingResult.of(new ItemStack(ModItems.ALLOY_INGOTS.get(alloy).get(), 2)), List.of(ingredients));
+    }
+
+    private static SizedIngredient raw(SynapseOre ore) {
+        return SizedIngredient.of(ore.rawTag(), 1);
+    }
+
+    /** Ligas comuns de outros mods, só quando existem. */
+    private void otherAlloys() {
+        // De dusts: com lingotes, seria parte da Ionic Bronze de estanho.
+        otherAlloy("bronze", 4, SizedIngredient.of(SynapseDust.COPPER.tag(), 3), "dusts/tin");
+        otherAlloy("electrum", 2, SizedIngredient.of(Tags.Items.INGOTS_GOLD, 1), "ingots/silver");
+        otherAlloy("invar", 3, SizedIngredient.of(Tags.Items.INGOTS_IRON, 2), "ingots/nickel");
+        otherAlloy("constantan", 2, SizedIngredient.of(Tags.Items.INGOTS_COPPER, 1), "ingots/nickel");
+        otherAlloy("brass", 4, SizedIngredient.of(Tags.Items.INGOTS_COPPER, 3), "ingots/zinc");
+        TagKey<Item> steel = common("ingots/steel");
+        recipe(ProcessingMachine.SYNTHESIS_MATRIX, "steel", ProcessingResult.of(steel, 1),
+                List.of(SizedIngredient.of(Tags.Items.INGOTS_IRON, 1), SizedIngredient.of(Items.CHARCOAL, 2)), steel);
+    }
+
+    /** Um metal do vanilla com 1 de outro mod. */
+    private void otherAlloy(String alloy, int count, SizedIngredient base, String addition) {
+        TagKey<Item> added = common(addition);
+        TagKey<Item> ingot = common("ingots/" + alloy);
+        recipe(ProcessingMachine.SYNTHESIS_MATRIX, alloy, ProcessingResult.of(ingot, count),
+                List.of(base, SizedIngredient.of(added, 1)), added, ingot);
     }
 
     /** Cada bloco devolve no máximo o que custa fazer um. */

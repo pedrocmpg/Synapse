@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "tag": "c:ingots/neural_steel"
+    },
+    "E": {
+      "tag": "c:gems/pulsing_engram"
+    },
+    "M": {
+      "item": "synapse:sparking_synthesis_matrix"
+    }
+  },
+  "pattern": [
+    "AEA",
+    " M ",
+    "AEA"
+  ],
+  "result": {
+    "count": 1,
+    "id": "synapse:pulsing_synthesis_matrix"
+  }
+}

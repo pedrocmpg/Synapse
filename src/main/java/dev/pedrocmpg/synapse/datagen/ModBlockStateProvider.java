@@ -2,6 +2,7 @@ package dev.pedrocmpg.synapse.datagen;
 
 import dev.pedrocmpg.synapse.Synapse;
 import dev.pedrocmpg.synapse.machine.base.MachineBlock;
+import dev.pedrocmpg.synapse.material.SynapseAlloy;
 import dev.pedrocmpg.synapse.registry.ModBlocks;
 import dev.pedrocmpg.synapse.resonance.ResonancePylonBlock;
 import dev.pedrocmpg.synapse.tier.SynapseTier;
@@ -31,6 +32,7 @@ public class ModBlockStateProvider extends BlockStateProvider {
         ModBlocks.PROCESSING.forEach((machine, byTier) -> byTier.forEach((tier, block) ->
                 tieredMachine(machine.blockId(tier), machine.id(), tier, block.get())));
         ModBlocks.PYLONS.forEach((tier, pylon) -> pylon(tier, pylon.get()));
+        ModBlocks.ALLOY_BLOCKS.forEach((alloy, block) -> simpleBlock(block.get(), alloyBlock(alloy)));
         for (SynapseOre ore : SynapseOre.values()) {
             simpleBlock(ModBlocks.ORES.get(ore).get(), glowing(ore.oreId(), ore.tier(),
                     mcLoc("block/" + ore.host().sideTexture()), mcLoc("block/" + ore.host().endTexture()),
@@ -38,6 +40,17 @@ public class ModBlockStateProvider extends BlockStateProvider {
             simpleBlock(ModBlocks.RAW_BLOCKS.get(ore).get(), glowing(ore.rawBlockId(), ore.tier(),
                     modLoc("block/raw_block_base"), modLoc("block/raw_block_base"), modLoc("block/raw_block_glow")));
         }
+    }
+
+    /** Uma textura só, em tons de cinza, pintada com a cor da liga. */
+    private ModelFile alloyBlock(SynapseAlloy alloy) {
+        return models().withExistingParent(alloy.blockId(), mcLoc("block/block"))
+                .texture("all", modLoc("block/alloy_block"))
+                .texture("particle", "#all")
+                .element().from(0, 0, 0).to(16, 16, 16)
+                .allFaces((direction, face) -> face.cullface(direction).texture("#all"))
+                .color(alloy.argb())
+                .end();
     }
 
     private void resonatorCore() {

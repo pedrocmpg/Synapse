@@ -13,6 +13,7 @@ import dev.pedrocmpg.synapse.machine.generator.GeneratorType;
 import dev.pedrocmpg.synapse.machine.generator.SimpleGeneratorBlock;
 import dev.pedrocmpg.synapse.machine.processing.ProcessingBlock;
 import dev.pedrocmpg.synapse.machine.processing.ProcessingMachine;
+import dev.pedrocmpg.synapse.material.SynapseAlloy;
 import dev.pedrocmpg.synapse.resonance.ResonancePylonBlock;
 import dev.pedrocmpg.synapse.resonance.ResonatorCoreBlock;
 import dev.pedrocmpg.synapse.tier.SynapseTier;
@@ -126,6 +127,19 @@ public final class ModBlocks {
                                 .lightLevel(state -> state.getValue(MachineBlock.LIT) ? 13 : 0)));
             }
             PROCESSING.put(machine, byTier);
+        }
+    }
+
+    public static final Map<SynapseAlloy, DeferredBlock<Block>> ALLOY_BLOCKS = new EnumMap<>(SynapseAlloy.class);
+
+    static {
+        for (SynapseAlloy alloy : SynapseAlloy.values()) {
+            ALLOY_BLOCKS.put(alloy, BLOCKS.registerSimpleBlock(alloy.blockId(),
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .strength(5.0F, 6.0F)
+                            .sound(SoundType.METAL)
+                            .requiresCorrectToolForDrops()));
         }
     }
 

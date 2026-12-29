@@ -7,6 +7,7 @@ import dev.pedrocmpg.synapse.Synapse;
 import dev.pedrocmpg.synapse.conduit.ConduitKind;
 import dev.pedrocmpg.synapse.machine.generator.GeneratorType;
 import dev.pedrocmpg.synapse.machine.processing.ProcessingMachine;
+import dev.pedrocmpg.synapse.material.SynapseAlloy;
 import dev.pedrocmpg.synapse.material.SynapseDust;
 import dev.pedrocmpg.synapse.recipe.ResonanceRecipe;
 import dev.pedrocmpg.synapse.registry.ModItems;
@@ -72,6 +73,7 @@ public class ModRecipeProvider extends RecipeProvider {
         generators(output);
         processingMachines(output);
         dusts(output);
+        alloyBlocks(output);
         new ProcessingRecipes(output).build();
 
         // Só compactar e descompactar: o material bruto não funde, vai para a Resonance Chamber.
@@ -188,6 +190,47 @@ public class ModRecipeProvider extends RecipeProvider {
         sparkingMachine(output, ProcessingMachine.MITOSIS_CHAMBER, Blocks.PISTON);
         sparkingMachine(output, ProcessingMachine.LYSIS_MILL, Blocks.GRINDSTONE);
         sparkingMachine(output, ProcessingMachine.CATALYST_FURNACE, Blocks.FURNACE);
+        sparkingMachine(output, ProcessingMachine.SYNTHESIS_MATRIX, Blocks.BLAST_FURNACE);
+
+        // Os demais: a máquina anterior, 2 Engrams do novo tier e 4 lingotes de liga.
+        for (ProcessingMachine machine : ProcessingMachine.values()) {
+            for (SynapseTier tier : SynapseTier.CRAFTABLE) {
+                TagKey<Item> engram = MainMaterial.machine(tier).tag();
+                tier.previous().ifPresent(lower -> ShapedRecipeBuilder
+                        .shaped(RecipeCategory.MISC, ModItems.PROCESSING.get(machine).get(tier).get())
+                        .pattern("AEA")
+                        .pattern(" M ")
+                        .pattern("AEA")
+                        .define('A', casingAlloy(machine, tier).ingotTag())
+                        .define('E', engram)
+                        .define('M', ModItems.PROCESSING.get(machine).get(lower).get())
+                        .unlockedBy("has_engram", has(engram))
+                        .save(output));
+            }
+        }
+    }
+
+    /** Carcaças são de Neural Steel; a fornalha mais quente pede a liga térmica. */
+    private static SynapseAlloy casingAlloy(ProcessingMachine machine, SynapseTier tier) {
+        return machine == ProcessingMachine.CATALYST_FURNACE && tier == SynapseTier.CASCADING
+                ? SynapseAlloy.CORTICAL_ALLOY : SynapseAlloy.NEURAL_STEEL;
+    }
+
+    /** Só compactar e descompactar: a liga em si sai apenas da Synthesis Matrix. */
+    private void alloyBlocks(RecipeOutput output) {
+        for (SynapseAlloy alloy : SynapseAlloy.values()) {
+            ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ModItems.ALLOY_BLOCKS.get(alloy).get())
+                    .pattern("###")
+                    .pattern("###")
+                    .pattern("###")
+                    .define('#', alloy.ingotTag())
+                    .unlockedBy("has_ingot", has(alloy.ingotTag()))
+                    .save(output);
+            ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.ALLOY_INGOTS.get(alloy).get(), 9)
+                    .requires(alloy.storageItemTag())
+                    .unlockedBy("has_block", has(alloy.storageItemTag()))
+                    .save(output);
+        }
     }
 
     private void sparkingMachine(RecipeOutput output, ProcessingMachine machine, ItemLike core) {

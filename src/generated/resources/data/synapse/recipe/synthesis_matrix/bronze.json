@@ -1,0 +1,33 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:dusts/tin"
+      }
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/bronze"
+      }
+    }
+  ],
+  "type": "synapse:synthesis_matrix",
+  "ingredients": [
+    {
+      "count": 3,
+      "tag": "c:dusts/copper"
+    },
+    {
+      "count": 1,
+      "tag": "c:dusts/tin"
+    }
+  ],
+  "result": {
+    "count": 4,
+    "tag": "c:ingots/bronze"
+  }
+}

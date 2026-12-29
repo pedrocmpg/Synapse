@@ -1,5 +1,9 @@
 {
   "values": [
+    "synapse:synaptic_copper_block",
+    "synapse:neural_steel_block",
+    "synapse:ionic_bronze_block",
+    "synapse:cortical_alloy_block",
     "synapse:dendrite_ore",
     "synapse:raw_dendrite_block"
   ]

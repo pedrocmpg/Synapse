@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "tag": "c:ingots/neural_steel"
+    },
+    "E": {
+      "tag": "c:gems/pulsing_engram"
+    },
+    "M": {
+      "item": "synapse:sparking_catalyst_furnace"
+    }
+  },
+  "pattern": [
+    "AEA",
+    " M ",
+    "AEA"
+  ],
+  "result": {
+    "count": 1,
+    "id": "synapse:pulsing_catalyst_furnace"
+  }
+}

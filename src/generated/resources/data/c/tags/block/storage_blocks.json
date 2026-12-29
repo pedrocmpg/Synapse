@@ -1,5 +1,9 @@
 {
   "values": [
+    "#c:storage_blocks/synaptic_copper",
+    "#c:storage_blocks/neural_steel",
+    "#c:storage_blocks/ionic_bronze",
+    "#c:storage_blocks/cortical_alloy",
     "#c:storage_blocks/raw_dendrite",
     "#c:storage_blocks/raw_axonite",
     "#c:storage_blocks/raw_myelite",

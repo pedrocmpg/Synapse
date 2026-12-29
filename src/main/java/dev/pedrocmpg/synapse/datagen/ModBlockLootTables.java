@@ -30,6 +30,7 @@ public class ModBlockLootTables extends BlockLootSubProvider {
         ModBlocks.PYLONS.forEach((tier, pylon) -> tiered(pylon.get(), MainMaterial.pylon(tier).item()));
         ModBlocks.GENERATORS.values().forEach(byTier -> byTier.forEach(this::tieredMachine));
         ModBlocks.PROCESSING.values().forEach(byTier -> byTier.forEach(this::tieredMachine));
+        ModBlocks.ALLOY_BLOCKS.values().forEach(block -> dropSelf(block.get()));
         for (SynapseOre ore : SynapseOre.values()) {
             // Silk touch devolve o minério; sem ele, o material bruto, com Fortune.
             Block block = ModBlocks.ORES.get(ore).get();

@@ -36,6 +36,10 @@ public class ModItemModelProvider extends ItemModelProvider {
             engram(ore.tier());
         }
         ModItems.DUSTS.forEach((dust, item) -> tinted(dust.id(), "dust", dust.argb()));
+        ModItems.ALLOY_INGOTS.forEach((alloy, ingot) -> {
+            tinted(alloy.ingotId(), "ingot", alloy.argb());
+            withExistingParent(alloy.blockId(), modLoc("block/" + alloy.blockId()));
+        });
         String wrench = ModItems.SYNAPTIC_WRENCH.getId().getPath();
         withExistingParent(wrench, mcLoc("item/handheld")).texture("layer0", modLoc("item/" + wrench));
     }

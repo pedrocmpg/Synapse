@@ -19,7 +19,8 @@ public enum ProcessingMachine implements StringRepresentable {
     MITOSIS_CHAMBER("Mitosis Chamber", 1, 4_000, 200),
     LYSIS_MILL("Lysis Mill", 1, 2_000, 100),
     /** Sem receitas próprias: usa as de fornalha. */
-    CATALYST_FURNACE("Catalyst Furnace", 1, 4_000, 200);
+    CATALYST_FURNACE("Catalyst Furnace", 1, 4_000, 200),
+    SYNTHESIS_MATRIX("Synthesis Matrix", 3, 12_000, 300);
 
     public static final Codec<ProcessingMachine> CODEC = StringRepresentable.fromEnum(ProcessingMachine::values);
     /** O maior número de slots paralelos (o do Epiphanic). */

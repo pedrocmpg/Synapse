@@ -31,6 +31,8 @@ public final class ModCreativeTabs {
                         ModItems.PYLONS.values().forEach(pylon -> output.accept(pylon.get()));
                         ModItems.ENGRAMS.values().forEach(engram -> output.accept(engram.get()));
                         ModItems.DUSTS.values().forEach(dust -> output.accept(dust.get()));
+                        ModItems.ALLOY_INGOTS.values().forEach(ingot -> output.accept(ingot.get()));
+                        ModItems.ALLOY_BLOCKS.values().forEach(block -> output.accept(block.get()));
                         for (SynapseOre ore : SynapseOre.values()) {
                             output.accept(ModItems.ORES.get(ore).get());
                             output.accept(ModItems.RAW_MATERIALS.get(ore).get());

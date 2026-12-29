@@ -31,6 +31,12 @@ public class ModItemTagsProvider extends ItemTagsProvider {
             tag(dust.tag()).add(item.get());
             tag(Tags.Items.DUSTS).addTag(dust.tag());
         });
+        ModItems.ALLOY_INGOTS.forEach((alloy, ingot) -> {
+            tag(alloy.ingotTag()).add(ingot.get());
+            tag(Tags.Items.INGOTS).addTag(alloy.ingotTag());
+            copy(alloy.storageBlockTag(), alloy.storageItemTag());
+            tag(Tags.Items.STORAGE_BLOCKS).addTag(alloy.storageItemTag());
+        });
         for (SynapseOre ore : SynapseOre.values()) {
             tag(ore.rawTag()).add(ModItems.RAW_MATERIALS.get(ore).get());
             tag(Tags.Items.RAW_MATERIALS).addTag(ore.rawTag());

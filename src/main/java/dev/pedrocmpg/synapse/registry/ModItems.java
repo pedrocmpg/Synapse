@@ -10,6 +10,7 @@ import dev.pedrocmpg.synapse.conduit.item.ReceptorItem;
 import dev.pedrocmpg.synapse.item.SynapticWrenchItem;
 import dev.pedrocmpg.synapse.machine.generator.GeneratorType;
 import dev.pedrocmpg.synapse.machine.processing.ProcessingMachine;
+import dev.pedrocmpg.synapse.material.SynapseAlloy;
 import dev.pedrocmpg.synapse.material.SynapseDust;
 import dev.pedrocmpg.synapse.tier.SynapseTier;
 import dev.pedrocmpg.synapse.worldgen.SynapseOre;
@@ -89,6 +90,16 @@ public final class ModItems {
     static {
         for (SynapseDust dust : SynapseDust.values()) {
             DUSTS.put(dust, ITEMS.registerSimpleItem(dust.id()));
+        }
+    }
+
+    public static final Map<SynapseAlloy, DeferredItem<Item>> ALLOY_INGOTS = new EnumMap<>(SynapseAlloy.class);
+    public static final Map<SynapseAlloy, DeferredItem<BlockItem>> ALLOY_BLOCKS = new EnumMap<>(SynapseAlloy.class);
+
+    static {
+        for (SynapseAlloy alloy : SynapseAlloy.values()) {
+            ALLOY_INGOTS.put(alloy, ITEMS.registerSimpleItem(alloy.ingotId()));
+            ALLOY_BLOCKS.put(alloy, ITEMS.registerSimpleBlockItem(ModBlocks.ALLOY_BLOCKS.get(alloy)));
         }
     }
 

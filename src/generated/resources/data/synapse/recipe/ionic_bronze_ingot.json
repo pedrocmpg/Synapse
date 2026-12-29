@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "c:storage_blocks/ionic_bronze"
+    }
+  ],
+  "result": {
+    "count": 9,
+    "id": "synapse:ionic_bronze_ingot"
+  }
+}

@@ -1,15 +1,19 @@
 package dev.pedrocmpg.synapse.gametest;
 
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.StreamSupport;
 
 import dev.pedrocmpg.synapse.Synapse;
 import dev.pedrocmpg.synapse.machine.base.MachineBlock;
+import dev.pedrocmpg.synapse.machine.processing.Operation;
 import dev.pedrocmpg.synapse.machine.processing.ProcessingBlockEntity;
 import dev.pedrocmpg.synapse.machine.processing.ProcessingMachine;
 import dev.pedrocmpg.synapse.machine.processing.ProcessingStatus;
 import dev.pedrocmpg.synapse.machine.side.MachineResource;
 import dev.pedrocmpg.synapse.machine.side.RelativeSide;
+import dev.pedrocmpg.synapse.material.SynapseAlloy;
 import dev.pedrocmpg.synapse.material.SynapseDust;
 import dev.pedrocmpg.synapse.recipe.ProcessingRecipe;
 import dev.pedrocmpg.synapse.registry.ModBlocks;
@@ -317,6 +321,191 @@ public class ProcessingGameTests {
     private static void lysis(GameTestHelper helper, Item input, Item result, int count) {
         process(helper, ProcessingMachine.LYSIS_MILL, List.of(new ItemStack(input)), result, count);
     }
+
+    // ---------------------------------------------------------------- Synthesis Matrix
+
+    @GameTest(template = TEMPLATE)
+    public static void synthesisMakesTheAlloys(GameTestHelper helper) {
+        ItemStack gold = new ItemStack(Items.GOLD_INGOT);
+        alloy(helper, SynapseAlloy.SYNAPTIC_COPPER, new ItemStack(Items.COPPER_INGOT, 2), raw(SynapseOre.DENDRITE));
+        alloy(helper, SynapseAlloy.NEURAL_STEEL, new ItemStack(Items.IRON_INGOT, 2), new ItemStack(Items.COAL, 2),
+                raw(SynapseOre.AXONITE));
+        alloy(helper, SynapseAlloy.IONIC_BRONZE, new ItemStack(Items.COPPER_INGOT, 3), gold, raw(SynapseOre.MYELITE));
+        // A ordem das entradas não importa.
+        alloy(helper, SynapseAlloy.CORTICAL_ALLOY, raw(SynapseOre.CORTEXITE), gold.copyWithCount(2),
+                new ItemStack(Items.NETHERITE_SCRAP));
+        for (Item tin : items("ingots/tin")) {
+            alloy(helper, SynapseAlloy.IONIC_BRONZE, new ItemStack(Items.COPPER_INGOT, 3), new ItemStack(tin),
+                    raw(SynapseOre.MYELITE));
+        }
+        helper.succeed();
+    }
+
+    private static void alloy(GameTestHelper helper, SynapseAlloy alloy, ItemStack... inputs) {
+        process(helper, ProcessingMachine.SYNTHESIS_MATRIX, List.of(inputs), ModItems.ALLOY_INGOTS.get(alloy).get(), 2);
+    }
+
+    private static ItemStack raw(SynapseOre ore) {
+        return new ItemStack(ModItems.RAW_MATERIALS.get(ore).get());
+    }
+
+    /** As ligas de outros mods, e a de estanho, existem exatamente quando as tags têm itens. */
+    @GameTest(template = TEMPLATE)
+    public static void otherAlloysFollowTheTags(GameTestHelper helper) {
+        ItemStack copper = new ItemStack(Items.COPPER_INGOT);
+        ItemStack iron = new ItemStack(Items.IRON_INGOT);
+        conditional(helper, "bronze", 4, new ItemStack(ModItems.DUSTS.get(SynapseDust.COPPER).get(), 3), "dusts/tin");
+        conditional(helper, "electrum", 2, new ItemStack(Items.GOLD_INGOT), "ingots/silver");
+        conditional(helper, "invar", 3, iron.copyWithCount(2), "ingots/nickel");
+        conditional(helper, "constantan", 2, copper, "ingots/nickel");
+        conditional(helper, "brass", 4, copper.copyWithCount(3), "ingots/zinc");
+        helper.assertTrue(isLoaded(helper, "ionic_bronze_from_tin") == !items("ingots/tin").isEmpty(), "tin variant");
+        helper.assertTrue(isLoaded(helper, "steel") == !items("ingots/steel").isEmpty(), "steel");
+        if (isLoaded(helper, "steel")) {
+            process(helper, ProcessingMachine.SYNTHESIS_MATRIX, List.of(iron, new ItemStack(Items.CHARCOAL, 2)),
+                    preferred("ingots/steel"), 1);
+        }
+        helper.succeed();
+    }
+
+    private static void conditional(GameTestHelper helper, String alloy, int count, ItemStack base, String addition) {
+        List<Item> additions = items(addition);
+        boolean expected = !additions.isEmpty() && !items("ingots/" + alloy).isEmpty();
+        helper.assertTrue(isLoaded(helper, alloy) == expected, alloy + " should be loaded: " + expected);
+        if (expected) {
+            process(helper, ProcessingMachine.SYNTHESIS_MATRIX, List.of(base, new ItemStack(additions.getFirst())),
+                    preferred("ingots/" + alloy), count);
+        }
+    }
+
+    private static boolean isLoaded(GameTestHelper helper, String recipe) {
+        return helper.getLevel().getRecipeManager().byKey(ResourceLocation.fromNamespaceAndPath(Synapse.MODID,
+                "synthesis_matrix/" + recipe)).isPresent();
+    }
+
+    /** O item que a config padrão escolhe de uma tag. */
+    private static Item preferred(String commonTag) {
+        List<Item> all = items(commonTag);
+        return all.stream().filter(item -> BuiltInRegistries.ITEM.getKey(item).getNamespace().equals("alltheores"))
+                .findFirst().orElse(all.getFirst());
+    }
+
+    /** Nenhuma outra receita, de mod nenhum, produz uma liga: só desfazer o bloco dela. */
+    @GameTest(template = TEMPLATE)
+    public static void alloysComeOnlyFromTheMatrix(GameTestHelper helper) {
+        var registries = helper.getLevel().registryAccess();
+        for (SynapseAlloy alloy : SynapseAlloy.values()) {
+            Item ingot = ModItems.ALLOY_INGOTS.get(alloy).get();
+            Item block = ModItems.ALLOY_BLOCKS.get(alloy).get();
+            int mixes = 0;
+            for (RecipeHolder<?> holder : helper.getLevel().getRecipeManager().getRecipes()) {
+                ItemStack result = holder.value().getResultItem(registries);
+                if (result == null || !result.is(ingot) && !result.is(block)) {
+                    continue;
+                }
+                if (holder.value() instanceof ProcessingRecipe recipe
+                        && recipe.machine() == ProcessingMachine.SYNTHESIS_MATRIX) {
+                    mixes++;
+                    continue;
+                }
+                Item other = result.is(ingot) ? block : ingot;
+                helper.assertTrue(holder.value().getIngredients().stream()
+                        .allMatch(ingredient -> ingredient.isEmpty() || ingredient.test(new ItemStack(other))),
+                        holder.id() + " makes " + alloy);
+            }
+            helper.assertTrue(mixes > 0, "no recipe for " + alloy);
+            List<ItemStack> nine = Collections.nCopies(9, new ItemStack(ingot));
+            OreGameTests.assertCraft(helper, 3, nine, block, 1);
+            OreGameTests.assertCraft(helper, 1, List.of(new ItemStack(block)), ingot, 9);
+        }
+        helper.succeed();
+    }
+
+    /** Se uma mistura fosse parte de outra, começaria antes de o resto dos ingredientes chegar. */
+    @GameTest(template = TEMPLATE)
+    public static void noMixIsPartOfAnother(GameTestHelper helper) {
+        List<Operation> all = ProcessingMachine.SYNTHESIS_MATRIX.operations(helper.getLevel()).toList();
+        for (Operation small : all) {
+            for (Operation big : all) {
+                if (small == big) {
+                    continue;
+                }
+                for (ItemStack first : small.inputs().get(0).getItems()) {
+                    for (ItemStack second : small.inputs().get(1).getItems()) {
+                        for (ItemStack third : small.inputs().size() < 3 ? new ItemStack[] {ItemStack.EMPTY}
+                                : small.inputs().get(2).getItems()) {
+                            helper.assertTrue(!big.canContain(List.of(first, second, third)),
+                                    small.id() + " is part of " + big.id());
+                        }
+                    }
+                }
+            }
+        }
+        helper.succeed();
+    }
+
+    /** Um funil que manda pilhas inteiras: os slots dividem em doses completas e nada fica preso nem some. */
+    @GameTest(template = TEMPLATE)
+    public static void matrixLanesShareWholeMixes(GameTestHelper helper) {
+        ProcessingBlockEntity machine = place(helper, ProcessingMachine.SYNTHESIS_MATRIX, SynapseTier.PULSING);
+        IItemHandler items = helper.getLevel().getCapability(Capabilities.ItemHandler.BLOCK,
+                helper.absolutePos(CENTER), Direction.UP);
+        // Mais cobre do que cabe num slot, e ouro e bruto para 5 operações.
+        helper.assertTrue(insert(items, new ItemStack(Items.COPPER_INGOT, 64)).isEmpty()
+                && insert(items, new ItemStack(Items.COPPER_INGOT, 6)).isEmpty(), "copper refused");
+        tick(helper, machine, true);
+        helper.assertTrue(machine.status() == ProcessingStatus.IDLE, "started with copper only");
+        helper.assertTrue(insert(items, new ItemStack(Items.GOLD_INGOT, 5)).isEmpty(), "gold refused");
+        helper.assertTrue(insert(items, raw(SynapseOre.MYELITE).copyWithCount(5)).isEmpty(), "myelite refused");
+        // O segundo slot paralelo só tem cobre: aceita o que combina com ele, não o de outra liga nem mais cobre.
+        helper.assertTrue(!machine.getInventory().isItemValid(5, new ItemStack(Items.NETHERITE_SCRAP))
+                && !machine.getInventory().isItemValid(5, new ItemStack(Items.COPPER_INGOT))
+                && machine.getInventory().isItemValid(5, new ItemStack(Items.GOLD_INGOT)), "mixed another alloy");
+
+        // 3 e depois 2 operações: duas rodadas de 150 ticks.
+        for (int i = 0; i < 150; i++) {
+            tick(helper, machine, true);
+        }
+        Item ingot = ModItems.ALLOY_INGOTS.get(SynapseAlloy.IONIC_BRONZE).get();
+        helper.assertTrue(count(machine, ingot) == 6, "first round made " + count(machine, ingot));
+        for (int i = 0; i < 150; i++) {
+            tick(helper, machine, true);
+        }
+        helper.assertTrue(count(machine, ingot) == 10, "second round made " + count(machine, ingot));
+        helper.assertTrue(count(machine, Items.COPPER_INGOT) == 70 - 15 && count(machine, Items.GOLD_INGOT) == 0,
+                "left " + count(machine, Items.COPPER_INGOT) + " copper");
+        helper.succeed();
+    }
+
+    /** A máquina de cada tier: a anterior, 2 Engrams e 4 ligas; o Sparking, sem liga nenhuma. */
+    @GameTest(template = TEMPLATE)
+    public static void machineRecipesWork(GameTestHelper helper) {
+        ItemStack iron = new ItemStack(Items.IRON_INGOT);
+        Map<ProcessingMachine, Item> cores = Map.of(
+                ProcessingMachine.MITOSIS_CHAMBER, Items.PISTON, ProcessingMachine.LYSIS_MILL, Items.GRINDSTONE,
+                ProcessingMachine.CATALYST_FURNACE, Items.FURNACE,
+                ProcessingMachine.SYNTHESIS_MATRIX, Items.BLAST_FURNACE);
+        for (ProcessingMachine type : ProcessingMachine.values()) {
+            for (SynapseTier tier : SynapseTier.CRAFTABLE) {
+                ItemStack engram = new ItemStack(ModItems.ENGRAMS.get(tier).get());
+                Item result = ModItems.PROCESSING.get(type).get(tier).get();
+                if (tier.previous().isEmpty()) {
+                    OreGameTests.assertCraft(helper, 3, List.of(iron, engram, iron, iron,
+                            new ItemStack(cores.get(type)), iron, iron, new ItemStack(Items.REDSTONE), iron), result, 1);
+                    continue;
+                }
+                boolean hot = type == ProcessingMachine.CATALYST_FURNACE && tier == SynapseTier.CASCADING;
+                ItemStack alloy = new ItemStack(ModItems.ALLOY_INGOTS.get(
+                        hot ? SynapseAlloy.CORTICAL_ALLOY : SynapseAlloy.NEURAL_STEEL).get());
+                ItemStack lower = new ItemStack(ModItems.PROCESSING.get(type).get(tier.previous().get()).get());
+                OreGameTests.assertCraft(helper, 3, List.of(alloy, engram, alloy, ItemStack.EMPTY, lower,
+                        ItemStack.EMPTY, alloy, engram, alloy), result, 1);
+            }
+        }
+        helper.succeed();
+    }
+
+    // ---------------------------------------------------------------- rede
 
     /** O que as receitas mandam para o cliente volta igual, com o item da tag já escolhido. */
     @GameTest(template = TEMPLATE)

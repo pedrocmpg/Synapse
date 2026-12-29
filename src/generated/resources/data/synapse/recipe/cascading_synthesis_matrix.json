@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "tag": "c:ingots/neural_steel"
+    },
+    "E": {
+      "tag": "c:gems/cascading_engram"
+    },
+    "M": {
+      "item": "synapse:surging_synthesis_matrix"
+    }
+  },
+  "pattern": [
+    "AEA",
+    " M ",
+    "AEA"
+  ],
+  "result": {
+    "count": 1,
+    "id": "synapse:cascading_synthesis_matrix"
+  }
+}

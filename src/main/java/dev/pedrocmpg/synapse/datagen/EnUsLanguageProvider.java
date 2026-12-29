@@ -76,6 +76,10 @@ public class EnUsLanguageProvider extends LanguageProvider {
         ModBlocks.PROCESSING.forEach((machine, byTier) -> byTier.forEach((tier, block) ->
                 add(block.get(), capitalize(tier.getSerializedName()) + " " + machine.displayName())));
         ModItems.DUSTS.forEach((dust, item) -> add(item.get(), dust.displayName()));
+        ModItems.ALLOY_INGOTS.forEach((alloy, ingot) -> {
+            add(ingot.get(), alloy.displayName() + " Ingot");
+            add(ModBlocks.ALLOY_BLOCKS.get(alloy).get(), "Block of " + alloy.displayName());
+        });
         for (ProcessingMachine machine : ProcessingMachine.values()) {
             if (machine.hasOwnRecipes()) {
                 add(ProcessingCategory.titleKey(machine), machine.displayName());

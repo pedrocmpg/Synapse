@@ -118,38 +118,44 @@ final class ProcessingRecipes {
                 List.of(base, SizedIngredient.of(added, 1)), added, ingot);
     }
 
-    /** Cada bloco devolve no máximo o que custa fazer um. */
+    /**
+     * Cada bloco devolve no máximo o que custa fazer um. As que se desfazem na bancada, ou na água no caso do
+     * concreto, são reversíveis.
+     */
     private void lysis() {
-        lysis("gravel", Tags.Items.COBBLESTONES, Items.GRAVEL, 1);
-        lysis("sand", Tags.Items.GRAVELS, Items.SAND, 1);
-        lysis("sand_from_sandstone", Tags.Items.SANDSTONE_UNCOLORED_BLOCKS, Items.SAND, 4);
-        lysis("red_sand_from_sandstone", Tags.Items.SANDSTONE_RED_BLOCKS, Items.RED_SAND, 4);
-        lysis("string_from_wool", ItemTags.WOOL, Items.STRING, 4);
-        lysis("glowstone_dust", Items.GLOWSTONE, Items.GLOWSTONE_DUST, 4);
-        lysis("quartz", Items.QUARTZ_BLOCK, Items.QUARTZ, 4);
-        lysis("bone_meal", Items.BONE_BLOCK, Items.BONE_MEAL, 9);
+        lysis("gravel", SizedIngredient.of(Tags.Items.COBBLESTONES, 1), Items.GRAVEL, 1, false);
+        lysis("sand", SizedIngredient.of(Tags.Items.GRAVELS, 1), Items.SAND, 1, false);
+        lysis("sand_from_sandstone", SizedIngredient.of(Tags.Items.SANDSTONE_UNCOLORED_BLOCKS, 1), Items.SAND, 4, true);
+        lysis("red_sand_from_sandstone", SizedIngredient.of(Tags.Items.SANDSTONE_RED_BLOCKS, 1), Items.RED_SAND, 4,
+                true);
+        lysis("string_from_wool", SizedIngredient.of(ItemTags.WOOL, 1), Items.STRING, 4, true);
+        lysis("glowstone_dust", SizedIngredient.of(Items.GLOWSTONE, 1), Items.GLOWSTONE_DUST, 4, true);
+        lysis("quartz", SizedIngredient.of(Items.QUARTZ_BLOCK, 1), Items.QUARTZ, 4, true);
+        lysis("bone_meal", SizedIngredient.of(Items.BONE_BLOCK, 1), Items.BONE_MEAL, 9, true);
         for (DyeColor color : DyeColor.values()) {
             String powder = color.getSerializedName() + "_concrete_powder";
-            lysis(powder, vanilla(color.getSerializedName() + "_concrete"), vanilla(powder), 1);
+            lysis(powder, SizedIngredient.of(vanilla(color.getSerializedName() + "_concrete"), 1), vanilla(powder), 1,
+                    true);
         }
     }
 
-    private void lysis(String name, TagKey<Item> input, ItemLike result, int count) {
-        recipe(ProcessingMachine.LYSIS_MILL, name, ProcessingResult.of(new ItemStack(result, count)),
-                List.of(SizedIngredient.of(input, 1)));
+    private void lysis(String name, SizedIngredient input, ItemLike result, int count, boolean reversible) {
+        recipe(ProcessingMachine.LYSIS_MILL, name, ProcessingResult.of(new ItemStack(result, count)), List.of(input),
+                reversible);
     }
 
-    private void lysis(String name, ItemLike input, ItemLike result, int count) {
-        recipe(ProcessingMachine.LYSIS_MILL, name, ProcessingResult.of(new ItemStack(result, count)),
-                List.of(SizedIngredient.of(input, 1)));
+    @SafeVarargs
+    private void recipe(ProcessingMachine machine, String name, ProcessingResult result,
+            List<SizedIngredient> ingredients, TagKey<Item>... required) {
+        recipe(machine, name, result, ingredients, false, required);
     }
 
     /** A receita só carrega se todas as tags de {@code required} tiverem algum item. */
     @SafeVarargs
     private void recipe(ProcessingMachine machine, String name, ProcessingResult result,
-            List<SizedIngredient> ingredients, TagKey<Item>... required) {
+            List<SizedIngredient> ingredients, boolean reversible, TagKey<Item>... required) {
         output.accept(ResourceLocation.fromNamespaceAndPath(Synapse.MODID, machine.id() + "/" + name),
-                new ProcessingRecipe(machine, ingredients, result), null,
+                new ProcessingRecipe(machine, ingredients, result, reversible), null,
                 Arrays.stream(required).map(tag -> new NotCondition(new TagEmptyCondition(tag.location())))
                         .toArray(ICondition[]::new));
     }

@@ -4,12 +4,14 @@ import java.util.concurrent.CompletableFuture;
 
 import dev.pedrocmpg.synapse.Synapse;
 import dev.pedrocmpg.synapse.registry.ModItems;
+import dev.pedrocmpg.synapse.registry.ModTags;
 import dev.pedrocmpg.synapse.worldgen.SynapseOre;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.ItemTagsProvider;
 import net.minecraft.data.tags.TagsProvider;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
@@ -31,6 +33,10 @@ public class ModItemTagsProvider extends ItemTagsProvider {
             tag(dust.tag()).add(item.get());
             tag(Tags.Items.DUSTS).addTag(dust.tag());
         });
+        // Outros mods moem lingotes de volta em dust; o arenito liso volta a areia na Lysis Mill; a esponja se
+        // molha de novo na água.
+        tag(ModTags.REVERSIBLE_SMELTING).addTag(Tags.Items.DUSTS)
+                .add(Items.SMOOTH_SANDSTONE, Items.SMOOTH_RED_SANDSTONE, Items.SPONGE);
         ModItems.ALLOY_INGOTS.forEach((alloy, ingot) -> {
             tag(alloy.ingotTag()).add(ingot.get());
             tag(Tags.Items.INGOTS).addTag(alloy.ingotTag());

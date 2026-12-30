@@ -3,7 +3,9 @@ package dev.pedrocmpg.synapse.datagen;
 import java.util.Locale;
 
 import dev.pedrocmpg.synapse.Synapse;
+import dev.pedrocmpg.synapse.augment.AugmentItem;
 import dev.pedrocmpg.synapse.client.ConduitFaceScreen;
+import dev.pedrocmpg.synapse.client.MachineAugmentTab;
 import dev.pedrocmpg.synapse.client.MachineSideTab;
 import dev.pedrocmpg.synapse.machine.side.RelativeSide;
 import dev.pedrocmpg.synapse.client.ReceptorScreen;
@@ -49,6 +51,7 @@ public class EnUsLanguageProvider extends LanguageProvider {
         add(ModItems.ADVANCED_RECEPTOR.get(), "Advanced Receptor");
         generators();
         processing();
+        augments();
         add(ModItems.SYNAPTIC_WRENCH.get(), "Synaptic Wrench");
         add(MachineScreen.ENERGY_TOOLTIP_KEY, "%s / %s FE");
         add(MachineBlock.STORED_ENERGY_KEY, "Stored: %s FE");
@@ -91,6 +94,32 @@ public class EnUsLanguageProvider extends LanguageProvider {
         add(ProcessingScreen.statusKey(ProcessingStatus.REDSTONE_OFF), "Stopped by redstone");
         add(ProcessingScreen.statusKey(ProcessingStatus.NO_ENERGY), "Not enough energy");
         add(ProcessingScreen.statusKey(ProcessingStatus.WORKING), "Working");
+        add(ProcessingScreen.statusKey(ProcessingStatus.SHUTDOWN), "Shut down: recovering");
+    }
+
+    private void augments() {
+        ModItems.AUGMENTS.forEach((augment, item) -> {
+            add(item.get(), augment.displayName() + " Augment");
+            add(augment.descriptionKey(), augment.description());
+        });
+        add(AugmentItem.COUNT_KEY, "Effect of %s (max %s per slot):");
+        add(AugmentItem.CONFLICT_KEY, "Cannot be combined with %s");
+        add(MachineAugmentTab.TITLE_KEY, "Augments");
+        add(MachineAugmentTab.EMPTY_KEY, "Empty");
+        add(MachineAugmentTab.INACTIVE_KEY, "Inactive");
+        add(MachineAugmentTab.STRESS_KEY, "Stress: %s%%");
+        String effect = "augment.synapse.effect.";
+        add(effect + "speed", "Speed ×%s");
+        add(effect + "operation_energy", "FE cost ×%s");
+        add(effect + "capacity", "Buffer ×%s");
+        add(effect + "reuptake", "%s%% to save 1");
+        add(effect + "stress_time", "Limit in %s s");
+        add(effect + "resonance_energy", "FE cost ×%s");
+        add(effect + "radius", "Radius: %s");
+        add(effect + "no_damage", "No damage");
+        add(effect + "generation", "Output ×%s");
+        add(effect + "damage", "Damage ×%s");
+        add(effect + "xp_energy", "FE per XP ×%s");
     }
 
     private void resonance() {
@@ -109,6 +138,7 @@ public class EnUsLanguageProvider extends LanguageProvider {
         status(ChamberStatus.OUTPUT_FULL, "Output is full");
         status(ChamberStatus.NO_ENERGY, "Not enough energy");
         status(ChamberStatus.WORKING, "Resonating");
+        status(ChamberStatus.REDSTONE_OFF, "Stopped by redstone");
         add(ResonatorCoreScreen.TIER_KEY, "Chamber tier: %s");
         add(ResonatorCoreScreen.LIMITED_KEY, "Limited by: %s");
         add(ResonatorCoreScreen.MISSING_KEY, "%s column: %s missing");

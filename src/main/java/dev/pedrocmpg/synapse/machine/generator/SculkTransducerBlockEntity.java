@@ -1,5 +1,7 @@
 package dev.pedrocmpg.synapse.machine.generator;
 
+import dev.pedrocmpg.synapse.augment.Augment;
+import dev.pedrocmpg.synapse.augment.AugmentEffects;
 import dev.pedrocmpg.synapse.config.SynapseConfig;
 import dev.pedrocmpg.synapse.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
@@ -80,7 +82,8 @@ public class SculkTransducerBlockEntity extends GeneratorBlockEntity
 
         @Override
         public int getListenerRadius() {
-            return SynapseConfig.SCULK_RADIUS.get();
+            return AugmentEffects.echoRadius(SynapseConfig.SCULK_RADIUS.get(),
+                    augments().count(Augment.ECHO_AMPLIFIER));
         }
 
         @Override

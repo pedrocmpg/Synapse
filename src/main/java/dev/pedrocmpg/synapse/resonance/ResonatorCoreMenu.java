@@ -2,6 +2,7 @@ package dev.pedrocmpg.synapse.resonance;
 
 import java.util.stream.IntStream;
 
+import dev.pedrocmpg.synapse.augment.AugmentInventory;
 import dev.pedrocmpg.synapse.machine.base.MachineMenu;
 import dev.pedrocmpg.synapse.registry.ModBlocks;
 import dev.pedrocmpg.synapse.registry.ModMenus;
@@ -15,18 +16,19 @@ import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.items.SlotItemHandler;
+import org.jetbrains.annotations.Nullable;
 
 public class ResonatorCoreMenu extends MachineMenu {
     /** Construtor do cliente: o conteúdo real dos slots e dos dados chega do servidor. */
     public ResonatorCoreMenu(int containerId, Inventory playerInventory) {
-        this(containerId, playerInventory, new ItemStackHandler(ResonatorCoreBlockEntity.SLOT_COUNT),
+        this(containerId, playerInventory, new ItemStackHandler(ResonatorCoreBlockEntity.SLOT_COUNT), null,
                 new SimpleContainerData(ResonatorCoreBlockEntity.DATA_COUNT), ContainerLevelAccess.NULL);
     }
 
-    public ResonatorCoreMenu(int containerId, Inventory playerInventory, IItemHandler items, ContainerData data,
-            ContainerLevelAccess access) {
+    public ResonatorCoreMenu(int containerId, Inventory playerInventory, IItemHandler items,
+            @Nullable AugmentInventory augments, ContainerData data, ContainerLevelAccess access) {
         super(ModMenus.RESONATOR_CORE.get(), containerId, data, access, ModBlocks.RESONATOR_CORE.get(),
-                ResonatorCoreBlockEntity.SLOT_COUNT);
+                ResonatorCoreBlockEntity.SLOT_COUNT, augments);
         Level level = playerInventory.player.level();
         addInput(level, items, ResonatorCoreBlockEntity.BASE_SLOT, 44);
         addInput(level, items, ResonatorCoreBlockEntity.CATALYST_SLOT, 66);

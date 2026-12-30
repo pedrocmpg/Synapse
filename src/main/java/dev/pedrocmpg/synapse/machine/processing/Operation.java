@@ -6,6 +6,7 @@ import java.util.function.Supplier;
 
 import dev.pedrocmpg.synapse.config.SynapseConfig;
 import dev.pedrocmpg.synapse.recipe.ProcessingRecipe;
+import dev.pedrocmpg.synapse.registry.ModTags;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -17,9 +18,11 @@ import org.jetbrains.annotations.Nullable;
 /**
  * Uma receita vista por uma máquina de processamento, seja ela própria do mod ou de fornalha.
  * {@code energy} e {@code ticks} são os do tier Sparking; a máquina aplica o tier dela.
+ *
+ * @param reversible outra receita desfaz esta sem perda: o Reuptake a ignora, senão criaria itens
  */
 public record Operation(ResourceLocation id, List<SizedIngredient> inputs, Supplier<ItemStack> result, int energy,
-        int ticks) {
+        int ticks, boolean reversible) {
     /** O custo configurado vale para o tempo padrão de fornalha; receitas mais longas custam na proporção. */
     static Operation smelting(RecipeHolder<SmeltingRecipe> holder, HolderLookup.Provider registries) {
         SmeltingRecipe recipe = holder.value();
@@ -28,13 +31,17 @@ public record Operation(ResourceLocation id, List<SizedIngredient> inputs, Suppl
         long energy = (long) SynapseConfig.processingEnergy(machine) * ticks / machine.defaultTicks();
         return new Operation(holder.id(),
                 recipe.getIngredients().stream().map(ingredient -> new SizedIngredient(ingredient, 1)).toList(),
-                () -> recipe.getResultItem(registries), (int) Math.min(Integer.MAX_VALUE, energy), ticks);
+                () -> recipe.getResultItem(registries), (int) Math.min(Integer.MAX_VALUE, energy), ticks,
+                recipe.getResultItem(registries).is(ModTags.REVERSIBLE_SMELTING)
+                        || recipe.getIngredients().stream().flatMap(ingredient -> Arrays.stream(ingredient.getItems()))
+                                .anyMatch(stack -> stack.is(ModTags.REVERSIBLE_SMELTING)));
     }
 
     static Operation of(RecipeHolder<ProcessingRecipe> holder) {
         ProcessingRecipe recipe = holder.value();
         return new Operation(holder.id(), recipe.ingredients(), recipe.result()::stack,
-                SynapseConfig.processingEnergy(recipe.machine()), SynapseConfig.processingTicks(recipe.machine()));
+                SynapseConfig.processingEnergy(recipe.machine()), SynapseConfig.processingTicks(recipe.machine()),
+                recipe.reversible());
     }
 
     /** O slot que atende cada ingrediente, ou {@code null} se as pilhas não são exatamente esta receita. */

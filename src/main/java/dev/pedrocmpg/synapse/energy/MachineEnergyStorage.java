@@ -19,12 +19,20 @@ public class MachineEnergyStorage implements IEnergyStorage {
     }
 
     private final IntSupplier capacity;
+    private final IntSupplier installedCapacity;
     private final Access access;
     private final Runnable onChanged;
     private int energy;
 
-    public MachineEnergyStorage(IntSupplier capacity, Access access, Runnable onChanged) {
+    /**
+     * @param capacity          quanto cabe agora
+     * @param installedCapacity quanto caberia com todos os augments instalados ativos. Se a capacidade cair só
+     *                          por um tempo (a câmara perdeu um pilar), o excedente fica guardado.
+     */
+    public MachineEnergyStorage(IntSupplier capacity, IntSupplier installedCapacity, Access access,
+            Runnable onChanged) {
         this.capacity = capacity;
+        this.installedCapacity = installedCapacity;
         this.access = access;
         this.onChanged = onChanged;
     }
@@ -65,9 +73,14 @@ public class MachineEnergyStorage implements IEnergyStorage {
         return consumed;
     }
 
-    /** Usado ao carregar do NBT; o valor é limitado à capacidade atual (a config pode ter diminuído). */
+    /** Usado ao carregar do NBT; o valor é limitado à capacidade instalada (a config pode ter diminuído). */
     public void setEnergy(int value) {
-        energy = Math.max(0, Math.min(value, capacity.getAsInt()));
+        energy = Math.max(0, Math.min(value, installedCapacity.getAsInt()));
+    }
+
+    /** Toda a energia guardada, inclusive o excedente que não está ao alcance agora. É o que se salva. */
+    public int getTotalEnergy() {
+        return energy;
     }
 
     public int getFreeSpace() {

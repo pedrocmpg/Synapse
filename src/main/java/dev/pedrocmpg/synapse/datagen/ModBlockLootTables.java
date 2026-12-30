@@ -53,7 +53,8 @@ public class ModBlockLootTables extends BlockLootSubProvider {
         add(block, createSingleItemTable(block).apply(CopyComponentsFunction
                 .copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
                 .include(ModDataComponents.ENERGY.get())
-                        .include(ModDataComponents.MACHINE_CONFIG.get())
+                .include(ModDataComponents.MACHINE_CONFIG.get())
+                .include(ModDataComponents.AUGMENTS.get())
                 .when(hasSilkTouch())));
     }
 
@@ -67,6 +68,8 @@ public class ModBlockLootTables extends BlockLootSubProvider {
                         .copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
                         .include(ModDataComponents.ENERGY.get())
                         .include(ModDataComponents.MACHINE_CONFIG.get())
+                        .include(ModDataComponents.AUGMENTS.get())
+                        .include(ModDataComponents.STRESS.get())
                         .when(hasSilkTouch())));
     }
 

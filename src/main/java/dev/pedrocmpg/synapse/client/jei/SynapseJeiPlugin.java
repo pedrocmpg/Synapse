@@ -48,13 +48,13 @@ public class SynapseJeiPlugin implements IModPlugin {
                 registration.addRecipes(ProcessingCategory.type(machine), recipes.getAllRecipesFor(type.get())));
     }
 
-    /** A aba de faces fica fora da GUI das máquinas: o JEI precisa desviar dela. */
+    /** As abas ficam fora da GUI das máquinas: o JEI precisa desviar delas. */
     @Override
     public void registerGuiHandlers(IGuiHandlerRegistration registration) {
         registration.addGenericGuiContainerHandler(MachineScreen.class, new IGuiContainerHandler<MachineScreen<?>>() {
             @Override
             public List<Rect2i> getGuiExtraAreas(MachineScreen<?> screen) {
-                return screen.sideTabAreas();
+                return screen.tabAreas();
             }
         });
     }

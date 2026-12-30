@@ -22,7 +22,7 @@ public class SimpleGeneratorMenu extends MachineMenu {
     public SimpleGeneratorMenu(int containerId, Inventory playerInventory, IItemHandler fuel, ContainerData data,
             ContainerLevelAccess access) {
         super(ModMenus.SIMPLE_GENERATOR.get(), containerId, data, access, ModBlocks.SIMPLE_GENERATOR.get(),
-                SimpleGeneratorBlockEntity.SLOT_COUNT);
+                SimpleGeneratorBlockEntity.SLOT_COUNT, null);
         addSlot(new SlotItemHandler(fuel, SimpleGeneratorBlockEntity.FUEL_SLOT, 80, 53) {
             @Override
             public boolean mayPlace(ItemStack stack) {

@@ -6,6 +6,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import dev.pedrocmpg.synapse.augment.Augment;
+import dev.pedrocmpg.synapse.augment.AugmentEffects;
+import dev.pedrocmpg.synapse.augment.Stress;
 import dev.pedrocmpg.synapse.conduit.FaceMode;
 import dev.pedrocmpg.synapse.config.SynapseConfig;
 import dev.pedrocmpg.synapse.energy.MachineEnergyStorage;
@@ -13,11 +16,14 @@ import dev.pedrocmpg.synapse.machine.base.MachineBlock;
 import dev.pedrocmpg.synapse.machine.base.MachineBlockEntity;
 import dev.pedrocmpg.synapse.machine.side.MachineResource;
 import dev.pedrocmpg.synapse.registry.ModBlockEntities;
+import dev.pedrocmpg.synapse.registry.ModDataComponents;
 import dev.pedrocmpg.synapse.tier.SynapseTier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
@@ -47,6 +53,7 @@ public class ProcessingBlockEntity extends MachineBlockEntity {
     static final int EXTRA_PROGRESS = 1;
     /** Evita que o bloco pisque entre uma operação e outra. */
     private static final int LIT_COOLDOWN = 20;
+    private static final String STRESS_KEY = "stress";
 
     private static final class Lane {
         @Nullable
@@ -76,6 +83,7 @@ public class ProcessingBlockEntity extends MachineBlockEntity {
     private boolean inventoryDirty = true;
     private ProcessingStatus status = ProcessingStatus.IDLE;
     private int litTicks;
+    private Stress stress = Stress.NONE;
 
     public ProcessingBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.PROCESSING.get(), pos, state, block(state).machine().slotCount(block(state).tier()),
@@ -104,16 +112,25 @@ public class ProcessingBlockEntity extends MachineBlockEntity {
         return BASE_DATA_COUNT + EXTRA_PROGRESS + ProcessingMachine.lanes(tier);
     }
 
-    /** Quanto dura uma operação neste tier. */
-    public static int duration(Operation operation, SynapseTier tier) {
-        return tier == SynapseTier.EPIPHANIC ? 1
-                : Math.max(1, Math.ceilDiv(operation.ticks(), SynapseConfig.processingSpeed(tier)));
+    /** Quanto dura uma operação, com o tier e os augments. */
+    private int duration(Operation operation) {
+        if (tier == SynapseTier.EPIPHANIC) {
+            return 1;
+        }
+        double speed = SynapseConfig.processingSpeed(tier) * AugmentEffects.speed(augments().count(Augment.SPEED))
+                * AugmentEffects.hyperSpeed(augments().count(Augment.HYPEREXCITATION));
+        return Math.max(1, (int) Math.ceil(operation.ticks() / speed));
     }
 
-    /** Quanto custa uma operação neste tier. */
-    public static int energyCost(Operation operation, SynapseTier tier) {
-        return !usesEnergy(tier) ? 0 : (int) Math.min(Integer.MAX_VALUE,
-                (long) operation.energy() * SynapseConfig.processingEnergyPercent(tier) / 100);
+    /** Quanto custa uma operação, com o tier e os augments. */
+    private int energyCost(Operation operation) {
+        if (!usesEnergy(tier)) {
+            return 0;
+        }
+        double percent = SynapseConfig.processingEnergyPercent(tier)
+                * AugmentEffects.speedEnergy(augments().count(Augment.SPEED))
+                * AugmentEffects.efficiencyEnergy(augments().count(Augment.EFFICIENCY));
+        return (int) Math.min(Integer.MAX_VALUE, Math.round(operation.energy() * percent / 100));
     }
 
     /**
@@ -177,6 +194,25 @@ public class ProcessingBlockEntity extends MachineBlockEntity {
         return status;
     }
 
+    public Stress stress() {
+        return stress;
+    }
+
+    @Override
+    protected int stressPermille() {
+        // Para cima: enquanto houver estresse, a barra não some.
+        return (int) Math.ceil(stress.level() * 1000);
+    }
+
+    private void updateStress() {
+        Stress next = status == ProcessingStatus.WORKING ? stress.work(augments().count(Augment.HYPEREXCITATION))
+                : stress.rest();
+        if (!next.equals(stress)) {
+            stress = next;
+            setChanged();
+        }
+    }
+
     @Override
     public void serverTick(ServerLevel level, BlockPos pos, BlockState state) {
         checkRecipeReload(level);
@@ -189,16 +225,21 @@ public class ProcessingBlockEntity extends MachineBlockEntity {
             inventoryDirty = false;
         }
 
-        status = ProcessingStatus.IDLE;
-        for (int i = 0; i < lanes.size(); i++) {
+        status = stress.shutdown() ? ProcessingStatus.SHUTDOWN : ProcessingStatus.IDLE;
+        for (int i = 0; i < lanes.size() && !stress.shutdown(); i++) {
             if (lanes.get(i).operation != null) {
                 ProcessingStatus result = process(i, lanes.get(i));
                 status = result.compareTo(status) > 0 ? result : status;
             }
         }
 
-        litTicks = status == ProcessingStatus.WORKING ? LIT_COOLDOWN
-                : status == ProcessingStatus.REDSTONE_OFF ? 0 : Math.max(0, litTicks - 1);
+        updateStress();
+
+        litTicks = switch (status) {
+            case WORKING -> LIT_COOLDOWN;
+            case REDSTONE_OFF, SHUTDOWN -> 0;
+            default -> Math.max(0, litTicks - 1);
+        };
         if (litTicks > 0 != state.getValue(MachineBlock.LIT)) {
             level.setBlock(pos, state.setValue(MachineBlock.LIT, litTicks > 0), Block.UPDATE_ALL);
         }
@@ -239,8 +280,8 @@ public class ProcessingBlockEntity extends MachineBlockEntity {
             return ProcessingStatus.REDSTONE_OFF;
         }
 
-        int total = energyCost(operation, tier);
-        int duration = duration(operation, tier);
+        int total = energyCost(operation);
+        int duration = duration(operation);
         // A config pode baixar o custo no meio de uma operação.
         int missing = Math.max(0, total - lane.energyUsed);
         int consumed = getEnergyStorage().consume(Math.min(Math.ceilDiv(total, duration), missing));
@@ -262,15 +303,26 @@ public class ProcessingBlockEntity extends MachineBlockEntity {
         ItemStackHandler inventory = getInventory();
         int[] slots = lane.operation.match(inputs(index));
         if (slots != null) {
+            int spared = sparedIngredient(lane.operation);
             for (int i = 0; i < slots.length; i++) {
-                inventory.extractItem(index * machine.slotsPerLane() + slots[i], lane.operation.inputs().get(i).count(),
-                        false);
+                inventory.extractItem(index * machine.slotsPerLane() + slots[i],
+                        lane.operation.inputs().get(i).count() - (i == spared ? 1 : 0), false);
             }
             int stored = inventory.getStackInSlot(outputSlot(index)).getCount();
             // Direto no slot: o isItemValid recusa inserções na saída.
             inventory.setStackInSlot(outputSlot(index), result.copyWithCount(result.getCount() + stored));
         }
         lane.restart(lane.recipeId);
+    }
+
+    /** O ingrediente de que o Reuptake poupa uma unidade nesta operação, ou -1. */
+    private int sparedIngredient(Operation operation) {
+        int reuptake = augments().count(Augment.REUPTAKE);
+        if (reuptake == 0 || operation.reversible()
+                || level.getRandom().nextDouble() >= AugmentEffects.reuptakeChance(reuptake)) {
+            return -1;
+        }
+        return level.getRandom().nextInt(operation.inputs().size());
     }
 
     private int outputSlot(int lane) {
@@ -309,6 +361,31 @@ public class ProcessingBlockEntity extends MachineBlockEntity {
             saved.add(entry);
         }
         tag.put("lanes", saved);
+        if (!stress.equals(Stress.NONE)) {
+            Stress.CODEC.encodeStart(NbtOps.INSTANCE, stress).result()
+                    .ifPresent(encoded -> tag.put(STRESS_KEY, encoded));
+        }
+    }
+
+    // Tirar a máquina do lugar não zera o estresse.
+    @Override
+    protected void collectImplicitComponents(DataComponentMap.Builder components) {
+        super.collectImplicitComponents(components);
+        if (!stress.equals(Stress.NONE)) {
+            components.set(ModDataComponents.STRESS.get(), stress);
+        }
+    }
+
+    @Override
+    protected void applyImplicitComponents(DataComponentInput input) {
+        super.applyImplicitComponents(input);
+        stress = input.getOrDefault(ModDataComponents.STRESS.get(), Stress.NONE);
+    }
+
+    @Override
+    public void removeComponentsFromTag(CompoundTag tag) {
+        super.removeComponentsFromTag(tag);
+        tag.remove(STRESS_KEY);
     }
 
     @Override
@@ -322,13 +399,14 @@ public class ProcessingBlockEntity extends MachineBlockEntity {
             lane.energyUsed = entry.getInt("energyUsed");
             lane.ticksWorked = entry.getInt("ticksWorked");
         }
+        stress = Stress.CODEC.parse(NbtOps.INSTANCE, tag.getCompound(STRESS_KEY)).result().orElse(Stress.NONE);
         inventoryDirty = true;
     }
 
     @Override
     public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player) {
-        return new ProcessingMenu(containerId, playerInventory, machine, tier, getInventory(), getDataAccess(),
-                ContainerLevelAccess.create(level, worldPosition), getBlockState().getBlock());
+        return new ProcessingMenu(containerId, playerInventory, machine, tier, getInventory(), augments(),
+                getDataAccess(), ContainerLevelAccess.create(level, worldPosition), block(getBlockState()));
     }
 
     @Override

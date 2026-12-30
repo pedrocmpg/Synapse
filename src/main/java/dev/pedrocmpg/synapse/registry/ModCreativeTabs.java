@@ -26,6 +26,7 @@ public final class ModCreativeTabs {
                                 byTier.values().forEach(generator -> output.accept(generator.get())));
                         ModItems.PROCESSING.values().forEach(byTier ->
                                 byTier.values().forEach(machine -> output.accept(machine.get())));
+                        ModItems.AUGMENTS.values().forEach(augment -> output.accept(augment.get()));
                         output.accept(ModItems.SYNAPTIC_WRENCH.get());
                         output.accept(ModItems.RESONATOR_CORE.get());
                         ModItems.PYLONS.values().forEach(pylon -> output.accept(pylon.get()));

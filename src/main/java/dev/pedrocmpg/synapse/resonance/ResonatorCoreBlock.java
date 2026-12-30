@@ -1,7 +1,10 @@
 package dev.pedrocmpg.synapse.resonance;
 
+import java.util.Set;
+
 import com.mojang.serialization.MapCodec;
 
+import dev.pedrocmpg.synapse.augment.Augment;
 import dev.pedrocmpg.synapse.machine.base.MachineBlock;
 import dev.pedrocmpg.synapse.machine.base.MachineBlockEntity;
 import dev.pedrocmpg.synapse.registry.ModBlockEntities;
@@ -16,6 +19,17 @@ public class ResonatorCoreBlock extends MachineBlock {
 
     public ResonatorCoreBlock(Properties properties) {
         super(properties);
+    }
+
+    /** O Core não tem tier: quantos destes slots valem depende do tier da câmara. */
+    @Override
+    public int augmentSlots() {
+        return Augment.MAX_SLOTS;
+    }
+
+    @Override
+    public Set<Augment> supportedAugments() {
+        return Set.of(Augment.CAPACITY, Augment.COHERENCE);
     }
 
     @Override

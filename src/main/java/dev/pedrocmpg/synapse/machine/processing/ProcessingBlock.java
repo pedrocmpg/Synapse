@@ -1,8 +1,11 @@
 package dev.pedrocmpg.synapse.machine.processing;
 
+import java.util.Set;
+
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
+import dev.pedrocmpg.synapse.augment.Augment;
 import dev.pedrocmpg.synapse.machine.base.MachineBlock;
 import dev.pedrocmpg.synapse.machine.base.MachineBlockEntity;
 import dev.pedrocmpg.synapse.registry.ModBlockEntities;
@@ -34,6 +37,18 @@ public class ProcessingBlock extends MachineBlock {
 
     public SynapseTier tier() {
         return tier;
+    }
+
+    @Override
+    public int augmentSlots() {
+        return augmentSlots(tier);
+    }
+
+    /** O Epiphanic já é grátis e instantâneo: só poupar ingredientes muda alguma coisa. */
+    @Override
+    public Set<Augment> supportedAugments() {
+        return tier == SynapseTier.EPIPHANIC ? Set.of(Augment.REUPTAKE) : Set.of(Augment.SPEED, Augment.EFFICIENCY,
+                Augment.CAPACITY, Augment.REUPTAKE, Augment.HYPEREXCITATION);
     }
 
     @Override

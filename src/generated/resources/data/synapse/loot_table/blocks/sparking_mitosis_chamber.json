@@ -22,7 +22,9 @@
       "function": "minecraft:copy_components",
       "include": [
         "synapse:energy",
-        "synapse:machine_config"
+        "synapse:machine_config",
+        "synapse:augments",
+        "synapse:stress"
       ],
       "source": "block_entity"
     }

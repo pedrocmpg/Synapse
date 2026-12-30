@@ -4,6 +4,9 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.IntSupplier;
 
+import dev.pedrocmpg.synapse.augment.Augment;
+import dev.pedrocmpg.synapse.augment.AugmentEffects;
+import dev.pedrocmpg.synapse.augment.AugmentInventory;
 import dev.pedrocmpg.synapse.conduit.FaceMode;
 import dev.pedrocmpg.synapse.conduit.RedstoneMode;
 import dev.pedrocmpg.synapse.energy.MachineEnergyStorage;
@@ -29,6 +32,7 @@ import net.minecraft.world.Containers;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -58,12 +62,18 @@ public abstract class MachineBlockEntity extends BlockEntity implements MenuProv
     public static final int DATA_REDSTONE = DATA_FACES + 6;
     /** Um bit por {@link MachineResource} que a máquina configura, e mais um se ela tem auto-eject. */
     public static final int DATA_RESOURCES = DATA_REDSTONE + 1;
+    /** Slots de augment que valem agora. */
+    public static final int DATA_AUGMENT_SLOTS = DATA_RESOURCES + 1;
+    /** Estresse, em milésimos do limite. */
+    public static final int DATA_STRESS = DATA_AUGMENT_SLOTS + 1;
     /** Primeiro índice livre para os dados específicos de cada máquina. */
-    public static final int BASE_DATA_COUNT = DATA_RESOURCES + 1;
+    public static final int BASE_DATA_COUNT = DATA_STRESS + 1;
     private static final String CONFIG_KEY = "config";
+    private static final String AUGMENTS_KEY = "augments";
 
     private final MachineEnergyStorage energy;
     private final ItemStackHandler inventory;
+    private final AugmentInventory augments;
     private final IItemHandler automationInventory;
     private final ContainerData dataAccess;
     private MachineConfig config = MachineConfig.DEFAULT;
@@ -76,7 +86,13 @@ public abstract class MachineBlockEntity extends BlockEntity implements MenuProv
     protected MachineBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, int slotCount,
             IntSupplier capacity, MachineEnergyStorage.Access energyAccess) {
         super(type, pos, state);
-        this.energy = new MachineEnergyStorage(capacity, energyAccess, this::setChanged);
+        MachineBlock block = (MachineBlock) state.getBlock();
+        this.augments = new AugmentInventory(block.augmentSlots(), block.supportedAugments(),
+                this::activeAugmentSlots, this::augmentsChanged);
+        this.energy = new MachineEnergyStorage(
+                () -> withCapacityAugment(capacity.getAsInt(), augments.count(Augment.CAPACITY)),
+                () -> withCapacityAugment(capacity.getAsInt(), augments.installed(Augment.CAPACITY)),
+                energyAccess, this::setChanged);
         this.inventory = new ItemStackHandler(slotCount) {
             @Override
             public boolean isItemValid(int slot, ItemStack stack) {
@@ -102,6 +118,8 @@ public abstract class MachineBlockEntity extends BlockEntity implements MenuProv
                     case DATA_CAPACITY_HIGH -> energyCapacity >>> 16;
                     case DATA_REDSTONE -> config.redstone().ordinal();
                     case DATA_RESOURCES -> resourceMask();
+                    case DATA_AUGMENT_SLOTS -> augments.activeSlots();
+                    case DATA_STRESS -> stressPermille();
                     default -> index < DATA_REDSTONE ? packFace(RelativeSide.values()[index - DATA_FACES])
                             : getExtraData(index - BASE_DATA_COUNT);
                 };
@@ -136,6 +154,30 @@ public abstract class MachineBlockEntity extends BlockEntity implements MenuProv
 
     /** Chamado sempre que o conteúdo de um slot muda. */
     protected void inventoryChanged() {}
+
+    private static int withCapacityAugment(int base, int count) {
+        return count == 0 ? base : (int) Math.min(Integer.MAX_VALUE, base * AugmentEffects.capacity(count));
+    }
+
+    /** Quantos slots de augment valem agora; os outros guardam o que têm, sem efeito. */
+    protected int activeAugmentSlots() {
+        return ((MachineBlock) getBlockState().getBlock()).augmentSlots();
+    }
+
+    public AugmentInventory augments() {
+        return augments;
+    }
+
+    private void augmentsChanged() {
+        // Sem o Capacity, a energia que não cabe mais se perde.
+        energy.setEnergy(energy.getTotalEnergy());
+        setChanged();
+    }
+
+    /** O estresse mostrado na GUI, em milésimos do limite. */
+    protected int stressPermille() {
+        return 0;
+    }
 
     /**
      * Os modos que as faces aceitam para um recurso; o primeiro é o padrão. Vazio: a máquina não tem o recurso.
@@ -353,17 +395,22 @@ public abstract class MachineBlockEntity extends BlockEntity implements MenuProv
     @Override
     protected void collectImplicitComponents(DataComponentMap.Builder components) {
         super.collectImplicitComponents(components);
-        if (energy.getEnergyStored() > 0) {
-            components.set(ModDataComponents.ENERGY.get(), energy.getEnergyStored());
+        if (energy.getTotalEnergy() > 0) {
+            components.set(ModDataComponents.ENERGY.get(), energy.getTotalEnergy());
         }
         if (!config.equals(MachineConfig.DEFAULT)) {
             components.set(ModDataComponents.MACHINE_CONFIG.get(), config);
+        }
+        if (!augments.stacks().isEmpty()) {
+            components.set(ModDataComponents.AUGMENTS.get(), augments.contents());
         }
     }
 
     @Override
     protected void applyImplicitComponents(DataComponentInput input) {
         super.applyImplicitComponents(input);
+        // Antes da energia: o Capacity define quanto cabe.
+        augments.load(input.getOrDefault(ModDataComponents.AUGMENTS.get(), ItemContainerContents.EMPTY));
         energy.setEnergy(input.getOrDefault(ModDataComponents.ENERGY.get(), 0));
         setConfig(input.getOrDefault(ModDataComponents.MACHINE_CONFIG.get(), MachineConfig.DEFAULT));
     }
@@ -373,6 +420,7 @@ public abstract class MachineBlockEntity extends BlockEntity implements MenuProv
     public void removeComponentsFromTag(CompoundTag tag) {
         tag.remove("energy");
         tag.remove(CONFIG_KEY);
+        tag.remove(AUGMENTS_KEY);
     }
 
     // O cliente só precisa da configuração (cores das faces); o resto chega pelo menu.
@@ -419,7 +467,8 @@ public abstract class MachineBlockEntity extends BlockEntity implements MenuProv
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.put("inventory", inventory.serializeNBT(registries));
-        tag.putInt("energy", energy.getEnergyStored());
+        tag.put(AUGMENTS_KEY, augments.serializeNBT(registries));
+        tag.putInt("energy", energy.getTotalEnergy());
         if (!config.equals(MachineConfig.DEFAULT)) {
             saveConfig(tag);
         }
@@ -429,6 +478,9 @@ public abstract class MachineBlockEntity extends BlockEntity implements MenuProv
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         inventory.deserializeNBT(registries, tag.getCompound("inventory"));
+        if (tag.contains(AUGMENTS_KEY)) {
+            augments.deserializeNBT(registries, tag.getCompound(AUGMENTS_KEY));
+        }
         energy.setEnergy(tag.getInt("energy"));
         loadConfig(tag);
     }

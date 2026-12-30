@@ -1,5 +1,7 @@
 package dev.pedrocmpg.synapse.machine.generator;
 
+import dev.pedrocmpg.synapse.augment.AugmentInventory;
+import dev.pedrocmpg.synapse.machine.base.MachineBlock;
 import dev.pedrocmpg.synapse.machine.base.MachineMenu;
 import dev.pedrocmpg.synapse.registry.ModBlocks;
 import dev.pedrocmpg.synapse.registry.ModMenus;
@@ -10,10 +12,10 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.items.SlotItemHandler;
+import org.jetbrains.annotations.Nullable;
 
 /** Menu dos geradores com tier. Só o Engram Burner tem slot (o dos frascos). */
 public class GeneratorMenu extends MachineMenu {
@@ -21,19 +23,18 @@ public class GeneratorMenu extends MachineMenu {
 
     /** Construtor do cliente. */
     public GeneratorMenu(int containerId, Inventory playerInventory, RegistryFriendlyByteBuf buffer) {
-        this(containerId, playerInventory, buffer.readEnum(GeneratorType.class));
+        this(containerId, playerInventory, buffer.readEnum(GeneratorType.class), buffer.readEnum(SynapseTier.class));
     }
 
-    private GeneratorMenu(int containerId, Inventory playerInventory, GeneratorType type) {
-        // O bloco só é usado no servidor, para conferir se o jogador ainda está perto.
-        this(containerId, playerInventory, type, new ItemStackHandler(slotCount(type)),
+    private GeneratorMenu(int containerId, Inventory playerInventory, GeneratorType type, SynapseTier tier) {
+        this(containerId, playerInventory, type, new ItemStackHandler(slotCount(type)), null,
                 new SimpleContainerData(GeneratorBlockEntity.DATA_COUNT), ContainerLevelAccess.NULL,
-                ModBlocks.GENERATORS.get(type).get(SynapseTier.SPARKING).get());
+                ModBlocks.GENERATORS.get(type).get(tier).get());
     }
 
     GeneratorMenu(int containerId, Inventory playerInventory, GeneratorType type, IItemHandler items,
-            ContainerData data, ContainerLevelAccess access, Block block) {
-        super(ModMenus.GENERATOR.get(), containerId, data, access, block, slotCount(type));
+            @Nullable AugmentInventory augments, ContainerData data, ContainerLevelAccess access, MachineBlock block) {
+        super(ModMenus.GENERATOR.get(), containerId, data, access, block, slotCount(type), augments);
         this.type = type;
         if (type == GeneratorType.ENGRAM_BURNER) {
             addSlot(new SlotItemHandler(items, EngramBurnerBlockEntity.BOTTLE_SLOT, 80, 53) {

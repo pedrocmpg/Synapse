@@ -1,7 +1,9 @@
 package dev.pedrocmpg.synapse.machine.base;
 
+import java.util.ArrayList;
 import java.util.List;
 
+import dev.pedrocmpg.synapse.client.MachineAugmentTab;
 import dev.pedrocmpg.synapse.client.MachineSideTab;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -30,6 +32,7 @@ public abstract class MachineScreen<T extends MachineMenu> extends AbstractConta
     private static final int ENERGY_HEIGHT = 52;
 
     private MachineSideTab sides;
+    private MachineAugmentTab augments;
 
     protected MachineScreen(T menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -38,9 +41,14 @@ public abstract class MachineScreen<T extends MachineMenu> extends AbstractConta
         inventoryLabelY = imageHeight - 94;
     }
 
-    /** As áreas da aba de faces, fora do retângulo da GUI. */
-    public List<Rect2i> sideTabAreas() {
-        return sides == null ? List.of() : sides.areas();
+    /** As áreas das abas, fora do retângulo da GUI. */
+    public List<Rect2i> tabAreas() {
+        if (sides == null) {
+            return List.of();
+        }
+        List<Rect2i> areas = new ArrayList<>(sides.areas());
+        areas.addAll(augments.areas());
+        return areas;
     }
 
     @Override
@@ -48,6 +56,9 @@ public abstract class MachineScreen<T extends MachineMenu> extends AbstractConta
         super.init();
         sides = new MachineSideTab(menu, leftPos, topPos);
         sides.init(this::addRenderableWidget);
+        // Ao redimensionar a janela a tela é refeita: a aba continua como estava.
+        augments = new MachineAugmentTab(menu, leftPos, topPos, augments != null && augments.isOpen());
+        augments.init(this::addRenderableWidget);
     }
 
     @Override
@@ -58,7 +69,8 @@ public abstract class MachineScreen<T extends MachineMenu> extends AbstractConta
 
     @Override
     protected boolean hasClickedOutside(double mouseX, double mouseY, int guiLeft, int guiTop, int button) {
-        return !sides.contains(mouseX, mouseY) && super.hasClickedOutside(mouseX, mouseY, guiLeft, guiTop, button);
+        return !sides.contains(mouseX, mouseY) && !augments.contains(mouseX, mouseY)
+                && super.hasClickedOutside(mouseX, mouseY, guiLeft, guiTop, button);
     }
 
     @Override
@@ -78,7 +90,11 @@ public abstract class MachineScreen<T extends MachineMenu> extends AbstractConta
         graphics.fill(left, top, left + imageWidth, top + imageHeight, DARK);
         graphics.fill(left, top, left + imageWidth - 1, top + imageHeight - 1, LIGHT);
         graphics.fill(left + 1, top + 1, left + imageWidth - 1, top + imageHeight - 1, PANEL);
+        augments.render(graphics, font);
         for (Slot slot : menu.slots) {
+            if (!slot.isActive()) {
+                continue;
+            }
             graphics.fill(left + slot.x - 1, top + slot.y - 1, left + slot.x + 17, top + slot.y + 17, DARK);
             graphics.fill(left + slot.x, top + slot.y, left + slot.x + 17, top + slot.y + 17, LIGHT);
             graphics.fill(left + slot.x, top + slot.y, left + slot.x + 16, top + slot.y + 16, SLOT);

@@ -6,5 +6,7 @@ public enum ProcessingStatus {
     OUTPUT_FULL,
     REDSTONE_OFF,
     NO_ENERGY,
-    WORKING
+    WORKING,
+    /** Desligada pelo Hyperexcitation, até se recuperar. */
+    SHUTDOWN
 }

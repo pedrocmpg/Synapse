@@ -223,6 +223,50 @@ public final class SynapseConfig {
         return PROCESSING_TIERS.get(tier).energyPercent().get();
     }
 
+    // Augments: o efeito de um slot cheio (8 unidades), em %. Ver AugmentEffects.
+    public static final ModConfigSpec.IntValue SPEED_BONUS = percent("speed.speedBonus",
+            "Speed: extra processing speed", 200, 10_000);
+    public static final ModConfigSpec.IntValue SPEED_ENERGY = percent("speed.energyPenalty",
+            "Speed: extra energy per operation", 100, 10_000);
+    public static final ModConfigSpec.IntValue EFFICIENCY_SAVING = percent("efficiency.energySaving",
+            "Efficiency: energy saved per operation", 80, 95);
+    public static final ModConfigSpec.IntValue CAPACITY_BONUS = percent("capacity.bonus",
+            "Capacity: extra energy buffer", 700, 10_000);
+    public static final ModConfigSpec.IntValue REUPTAKE_CHANCE = percent("reuptake.chance",
+            "Reuptake: chance of not consuming one unit of an ingredient. Reversible recipes ignore it.", 25, 90);
+    public static final ModConfigSpec.IntValue HYPER_SPEED_BONUS = percent("hyperexcitation.speedBonus",
+            "Hyperexcitation: extra processing speed", 400, 10_000);
+    public static final ModConfigSpec.IntValue HYPER_STRESS_TICKS = BUILDER
+            .comment("Hyperexcitation: ticks of work until a full slot shuts the machine down.",
+                    "Fewer units take proportionally longer.")
+            .defineInRange("augments.hyperexcitation.stressTicks", 600, 1, 1_000_000);
+    public static final ModConfigSpec.IntValue HYPER_SHUTDOWN_TICKS = BUILDER
+            .comment("Hyperexcitation: how long the shutdown lasts (ticks)")
+            .defineInRange("augments.hyperexcitation.shutdownTicks", 1200, 1, 1_000_000);
+    public static final ModConfigSpec.IntValue HYPER_REST_TICKS = BUILDER
+            .comment("Hyperexcitation: ticks an idle machine takes to lose all of its stress")
+            .defineInRange("augments.hyperexcitation.restTicks", 600, 1, 1_000_000);
+    public static final ModConfigSpec.IntValue COHERENCE_SAVING = percent("coherence.energySaving",
+            "Coherence: energy saved per resonance", 60, 95);
+    public static final ModConfigSpec.IntValue ECHO_RADIUS_BONUS = BUILDER
+            .comment("Echo Amplifier: extra listening radius of a full slot (blocks). The total never passes 16.")
+            .defineInRange("augments.echo_amplifier.radiusBonus", 8, 0, 16);
+    public static final ModConfigSpec.IntValue PAINLESS_MIN_YIELD = percent("painless.minYield",
+            "Painless: generation kept, before the gain of each unit", 20, 100);
+    public static final ModConfigSpec.IntValue PAINLESS_MAX_YIELD = percent("painless.maxYield",
+            "Painless: generation kept", 60, 100);
+    public static final ModConfigSpec.IntValue FRENZY_DAMAGE = percent("frenzy.damageBonus",
+            "Frenzy: extra damage", 300, 10_000);
+    public static final ModConfigSpec.IntValue FRENZY_ENERGY = percent("frenzy.energyBonus",
+            "Frenzy: extra generation", 150, 10_000);
+    public static final ModConfigSpec.IntValue MEMORY_BONUS = percent("memory_compression.energyBonus",
+            "Memory Compression: extra energy per experience point", 100, 10_000);
+
+    private static ModConfigSpec.IntValue percent(String path, String comment, int defaultValue, int max) {
+        return BUILDER.comment(comment + " (% with a full slot of 8)")
+                .defineInRange("augments." + path, defaultValue, 0, max);
+    }
+
     private static ModConfigSpec.IntValue value(String path, String comment, int defaultValue) {
         return BUILDER.comment(comment).defineInRange(path, defaultValue, 1, 1_000_000);
     }

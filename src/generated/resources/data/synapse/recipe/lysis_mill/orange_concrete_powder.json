@@ -9,5 +9,6 @@
   "result": {
     "count": 1,
     "id": "minecraft:orange_concrete_powder"
-  }
+  },
+  "reversible": true
 }

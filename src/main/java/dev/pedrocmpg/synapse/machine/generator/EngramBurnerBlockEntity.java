@@ -2,6 +2,8 @@ package dev.pedrocmpg.synapse.machine.generator;
 
 import java.util.List;
 
+import dev.pedrocmpg.synapse.augment.Augment;
+import dev.pedrocmpg.synapse.augment.AugmentEffects;
 import dev.pedrocmpg.synapse.conduit.FaceMode;
 import dev.pedrocmpg.synapse.config.SynapseConfig;
 import dev.pedrocmpg.synapse.machine.side.MachineResource;
@@ -80,7 +82,12 @@ public class EngramBurnerBlockEntity extends GeneratorBlockEntity {
     }
 
     public void burnExperience(long points) {
-        addPending(points * tier().scaleSpeed(SynapseConfig.BURNER_ENERGY_PER_XP.get()));
+        addPending((long) (points * energyPerPoint()));
+    }
+
+    private double energyPerPoint() {
+        return tier().scaleSpeed(SynapseConfig.BURNER_ENERGY_PER_XP.get())
+                * AugmentEffects.memoryYield(augments().count(Augment.MEMORY_COMPRESSION));
     }
 
     private boolean wantsExperience() {
@@ -95,7 +102,6 @@ public class EngramBurnerBlockEntity extends GeneratorBlockEntity {
     /** Pontos de experiência ainda por queimar. */
     @Override
     protected int info() {
-        return (int) Math.min(Short.MAX_VALUE,
-                pending() / tier().scaleSpeed(SynapseConfig.BURNER_ENERGY_PER_XP.get()));
+        return (int) Math.min(Short.MAX_VALUE, pending() / energyPerPoint());
     }
 }

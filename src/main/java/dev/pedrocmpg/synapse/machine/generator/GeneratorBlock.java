@@ -1,8 +1,12 @@
 package dev.pedrocmpg.synapse.machine.generator;
 
+import java.util.EnumSet;
+import java.util.Set;
+
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
+import dev.pedrocmpg.synapse.augment.Augment;
 import dev.pedrocmpg.synapse.machine.base.MachineBlock;
 import dev.pedrocmpg.synapse.machine.base.MachineBlockEntity;
 import dev.pedrocmpg.synapse.registry.ModBlockEntities;
@@ -34,6 +38,25 @@ public class GeneratorBlock extends MachineBlock {
 
     public SynapseTier tier() {
         return tier;
+    }
+
+    @Override
+    public int augmentSlots() {
+        return augmentSlots(tier);
+    }
+
+    /** No Epiphanic o buffer já é ilimitado. */
+    @Override
+    public Set<Augment> supportedAugments() {
+        EnumSet<Augment> supported = switch (generatorType) {
+            case SCULK_TRANSDUCER -> EnumSet.of(Augment.ECHO_AMPLIFIER);
+            case NERVE_SIPHON -> EnumSet.of(Augment.PAINLESS, Augment.FRENZY);
+            case ENGRAM_BURNER -> EnumSet.of(Augment.MEMORY_COMPRESSION);
+        };
+        if (tier != SynapseTier.EPIPHANIC) {
+            supported.add(Augment.CAPACITY);
+        }
+        return supported;
     }
 
     @Override

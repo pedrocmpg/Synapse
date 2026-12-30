@@ -2,6 +2,7 @@ package dev.pedrocmpg.synapse.recipe;
 
 import java.util.List;
 
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
@@ -24,9 +25,11 @@ import net.neoforged.neoforge.common.crafting.SizedIngredient;
 /**
  * Receita de uma máquina de processamento: os ingredientes, em qualquer ordem, e o resultado. FE e tempo saem
  * da config, pela máquina. Cada máquina tem o próprio {@code RecipeType} e serializer.
+ *
+ * @param reversible outra receita desfaz esta sem perda (bloco e pó, por exemplo): o Reuptake a ignora
  */
-public record ProcessingRecipe(ProcessingMachine machine, List<SizedIngredient> ingredients, ProcessingResult result)
-        implements Recipe<ProcessingInput> {
+public record ProcessingRecipe(ProcessingMachine machine, List<SizedIngredient> ingredients, ProcessingResult result,
+        boolean reversible) implements Recipe<ProcessingInput> {
     @Override
     public boolean matches(ProcessingInput input, Level level) {
         return Operation.match(ingredients, input.stacks()) != null;
@@ -78,12 +81,16 @@ public record ProcessingRecipe(ProcessingMachine machine, List<SizedIngredient> 
             codec = RecordCodecBuilder.mapCodec(instance -> instance.group(
                     SizedIngredient.FLAT_CODEC.listOf(1, machine.inputs()).fieldOf("ingredients")
                             .forGetter(ProcessingRecipe::ingredients),
-                    ProcessingResult.CODEC.fieldOf("result").forGetter(ProcessingRecipe::result)
-            ).apply(instance, (ingredients, result) -> new ProcessingRecipe(machine, ingredients, result)));
+                    ProcessingResult.CODEC.fieldOf("result").forGetter(ProcessingRecipe::result),
+                    Codec.BOOL.optionalFieldOf("reversible", false).forGetter(ProcessingRecipe::reversible)
+            ).apply(instance, (ingredients, result, reversible) ->
+                    new ProcessingRecipe(machine, ingredients, result, reversible)));
             streamCodec = StreamCodec.composite(
                     SizedIngredient.STREAM_CODEC.apply(ByteBufCodecs.list()), ProcessingRecipe::ingredients,
                     ProcessingResult.STREAM_CODEC, ProcessingRecipe::result,
-                    (ingredients, result) -> new ProcessingRecipe(machine, ingredients, result));
+                    ByteBufCodecs.BOOL, ProcessingRecipe::reversible,
+                    (ingredients, result, reversible) ->
+                            new ProcessingRecipe(machine, ingredients, result, reversible));
         }
 
         @Override

@@ -1,0 +1,18 @@
+{
+  "parent": "minecraft:item/generated",
+  "loader": "neoforge:item_layers",
+  "neoforge_data": {
+    "layers": {
+      "1": {
+        "block_light": 15,
+        "color": "ff4db6ac",
+        "sky_light": 15
+      }
+    }
+  },
+  "render_types": {},
+  "textures": {
+    "layer0": "synapse:item/augment_base",
+    "layer1": "synapse:item/augment_echo_amplifier"
+  }
+}

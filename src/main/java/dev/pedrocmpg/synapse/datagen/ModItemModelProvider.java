@@ -40,6 +40,8 @@ public class ModItemModelProvider extends ItemModelProvider {
             tinted(alloy.ingotId(), "ingot", alloy.argb());
             withExistingParent(alloy.blockId(), modLoc("block/" + alloy.blockId()));
         });
+        ModItems.AUGMENTS.forEach((augment, item) -> glowingItem(item.getId().getPath(), "augment_base",
+                "augment_" + augment.getSerializedName(), augment.argb()));
         String wrench = ModItems.SYNAPTIC_WRENCH.getId().getPath();
         withExistingParent(wrench, mcLoc("item/handheld")).texture("layer0", modLoc("item/" + wrench));
     }
@@ -63,11 +65,15 @@ public class ModItemModelProvider extends ItemModelProvider {
 
     /** Item em duas camadas: a base e, por cima, o brilho emissivo na cor do tier. */
     private void glowingItem(String name, String texture, SynapseTier tier) {
+        glowingItem(name, texture + "_base", texture + "_glow", tier.argb());
+    }
+
+    private void glowingItem(String name, String base, String glow, int argb) {
         withExistingParent(name, mcLoc("item/generated"))
-                .texture("layer0", modLoc("item/" + texture + "_base"))
-                .texture("layer1", modLoc("item/" + texture + "_glow"))
+                .texture("layer0", modLoc("item/" + base))
+                .texture("layer1", modLoc("item/" + glow))
                 .customLoader(ItemLayerModelBuilder::begin)
-                .color(tier.argb(), 1)
+                .color(argb, 1)
                 .emissive(15, 15, 1);
     }
 

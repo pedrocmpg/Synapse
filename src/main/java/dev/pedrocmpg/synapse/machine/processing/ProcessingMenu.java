@@ -1,5 +1,7 @@
 package dev.pedrocmpg.synapse.machine.processing;
 
+import dev.pedrocmpg.synapse.augment.AugmentInventory;
+import dev.pedrocmpg.synapse.machine.base.MachineBlock;
 import dev.pedrocmpg.synapse.machine.base.MachineMenu;
 import dev.pedrocmpg.synapse.registry.ModBlocks;
 import dev.pedrocmpg.synapse.registry.ModMenus;
@@ -12,10 +14,10 @@ import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.items.SlotItemHandler;
+import org.jetbrains.annotations.Nullable;
 
 /** Menu das máquinas de processamento: uma coluna por slot paralelo, com as entradas em cima e a saída embaixo. */
 public class ProcessingMenu extends MachineMenu {
@@ -24,7 +26,6 @@ public class ProcessingMenu extends MachineMenu {
     static final int SLOT = 18;
     /** Altura da barra de progresso entre as entradas e a saída, com as margens. */
     static final int PROGRESS_HEIGHT = 14;
-    private static final int STANDARD_WIDTH = 176;
     private static final int PLAYER_INVENTORY_WIDTH = 160;
 
     private final ProcessingMachine machine;
@@ -38,14 +39,15 @@ public class ProcessingMenu extends MachineMenu {
     }
 
     private ProcessingMenu(int containerId, Inventory playerInventory, ProcessingMachine machine, SynapseTier tier) {
-        this(containerId, playerInventory, machine, tier, new ItemStackHandler(machine.slotCount(tier)),
+        this(containerId, playerInventory, machine, tier, new ItemStackHandler(machine.slotCount(tier)), null,
                 new SimpleContainerData(ProcessingBlockEntity.dataCount(tier)), ContainerLevelAccess.NULL,
                 ModBlocks.PROCESSING.get(machine).get(tier).get());
     }
 
     ProcessingMenu(int containerId, Inventory playerInventory, ProcessingMachine machine, SynapseTier tier,
-            IItemHandlerModifiable items, ContainerData data, ContainerLevelAccess access, Block block) {
-        super(ModMenus.PROCESSING.get(), containerId, data, access, block, machine.slotCount(tier));
+            IItemHandlerModifiable items, @Nullable AugmentInventory augments, ContainerData data,
+            ContainerLevelAccess access, MachineBlock block) {
+        super(ModMenus.PROCESSING.get(), containerId, data, access, block, machine.slotCount(tier), augments);
         this.machine = machine;
         this.tier = tier;
         this.machineSlots = machine.slotCount(tier);
@@ -80,8 +82,9 @@ public class ProcessingMenu extends MachineMenu {
         }
     }
 
-    int width() {
-        return Math.max(STANDARD_WIDTH, LANES_X + ProcessingMachine.lanes(tier) * SLOT + 8);
+    @Override
+    public int width() {
+        return Math.max(super.width(), LANES_X + ProcessingMachine.lanes(tier) * SLOT + 8);
     }
 
     /** Centralizado: com muitos slots paralelos a tela é mais larga que o inventário. */

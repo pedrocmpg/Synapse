@@ -3,6 +3,8 @@ package dev.pedrocmpg.synapse.resonance;
 import java.util.List;
 import java.util.Optional;
 
+import dev.pedrocmpg.synapse.augment.Augment;
+import dev.pedrocmpg.synapse.augment.AugmentEffects;
 import dev.pedrocmpg.synapse.conduit.FaceMode;
 import dev.pedrocmpg.synapse.config.SynapseConfig;
 import dev.pedrocmpg.synapse.energy.MachineEnergyStorage;
@@ -100,6 +102,12 @@ public class ResonatorCoreBlockEntity extends MachineBlockEntity {
         return slot == OUTPUT_SLOT;
     }
 
+    @Override
+    protected int activeAugmentSlots() {
+        SynapseTier tier = structure.tier();
+        return tier == null ? 0 : MachineBlock.augmentSlots(tier);
+    }
+
     public void structureChanged() {
         structureDirty = true;
     }
@@ -178,9 +186,10 @@ public class ResonatorCoreBlockEntity extends MachineBlockEntity {
             return ChamberStatus.REDSTONE_OFF;
         }
 
-        int total = recipe.energy();
+        int total = (int) Math.ceil(recipe.energy()
+                * AugmentEffects.coherenceEnergy(augments().count(Augment.COHERENCE)));
         int perTick = (int) Math.ceilDiv((long) total, recipe.minTicks());
-        int consumed = getEnergyStorage().consume(Math.min(perTick, total - energyUsed));
+        int consumed = getEnergyStorage().consume(Math.min(perTick, Math.max(0, total - energyUsed)));
         if (consumed == 0 && energyUsed < total) {
             return ChamberStatus.NO_ENERGY;
         }
@@ -266,7 +275,7 @@ public class ResonatorCoreBlockEntity extends MachineBlockEntity {
 
     @Override
     public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player) {
-        return new ResonatorCoreMenu(containerId, playerInventory, getInventory(), getDataAccess(),
+        return new ResonatorCoreMenu(containerId, playerInventory, getInventory(), augments(), getDataAccess(),
                 ContainerLevelAccess.create(level, worldPosition));
     }
 }

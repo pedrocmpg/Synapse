@@ -4,6 +4,8 @@ import java.util.EnumMap;
 import java.util.Map;
 
 import dev.pedrocmpg.synapse.Synapse;
+import dev.pedrocmpg.synapse.augment.Augment;
+import dev.pedrocmpg.synapse.augment.AugmentItem;
 import dev.pedrocmpg.synapse.conduit.ConduitItem;
 import dev.pedrocmpg.synapse.conduit.ConduitKind;
 import dev.pedrocmpg.synapse.conduit.item.ReceptorItem;
@@ -82,6 +84,16 @@ public final class ModItems {
             ModBlocks.PROCESSING.get(machine).forEach((tier, block) ->
                     byTier.put(tier, ITEMS.registerSimpleBlockItem(block)));
             PROCESSING.put(machine, byTier);
+        }
+    }
+
+    /** Ainda sem receita: só no criativo. */
+    public static final Map<Augment, DeferredItem<AugmentItem>> AUGMENTS = new EnumMap<>(Augment.class);
+
+    static {
+        for (Augment augment : Augment.values()) {
+            AUGMENTS.put(augment, ITEMS.registerItem(augment.getSerializedName() + "_augment",
+                    properties -> new AugmentItem(augment, properties)));
         }
     }
 

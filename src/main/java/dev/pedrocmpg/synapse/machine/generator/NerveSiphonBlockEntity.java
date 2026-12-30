@@ -2,6 +2,8 @@ package dev.pedrocmpg.synapse.machine.generator;
 
 import java.util.List;
 
+import dev.pedrocmpg.synapse.augment.Augment;
+import dev.pedrocmpg.synapse.augment.AugmentEffects;
 import dev.pedrocmpg.synapse.config.SynapseConfig;
 import dev.pedrocmpg.synapse.registry.ModBlockEntities;
 import dev.pedrocmpg.synapse.registry.ModDamageTypes;
@@ -44,11 +46,20 @@ public class NerveSiphonBlockEntity extends GeneratorBlockEntity {
         List<Mob> targets = level.getEntitiesOfClass(Mob.class, area, NerveSiphonBlockEntity::isTarget);
         DamageSource source = new DamageSource(level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE)
                 .getHolderOrThrow(ModDamageTypes.NERVE_SIPHON));
-        float damage = SynapseConfig.SIPHON_DAMAGE.get().floatValue();
-        int energyPerHealth = tier().scaleSpeed(SynapseConfig.SIPHON_ENERGY_PER_HEALTH.get());
+        int frenzy = augments().count(Augment.FRENZY);
+        int painless = augments().count(Augment.PAINLESS);
+        float damage = (float) (SynapseConfig.SIPHON_DAMAGE.get() * AugmentEffects.frenzyDamage(frenzy));
+        double energyPerHealth = tier().scaleSpeed(SynapseConfig.SIPHON_ENERGY_PER_HEALTH.get())
+                * AugmentEffects.frenzyYield(frenzy) * AugmentEffects.painlessYield(painless);
         for (Mob mob : targets) {
             if (draining >= SynapseConfig.SIPHON_MAX_TARGETS.get()) {
                 break;
+            }
+            if (painless > 0) {
+                if (!mob.isInvulnerableTo(source)) {
+                    drain(mob, energyPerHealth);
+                }
+                continue;
             }
             if (damage >= mob.getHealth() + mob.getAbsorptionAmount()) {
                 // No golpe fatal a morte conta como de jogador, para cair o loot completo e a XP. O jogador
@@ -56,10 +67,14 @@ public class NerveSiphonBlockEntity extends GeneratorBlockEntity {
                 mob.setLastHurtByPlayer(FakePlayerFactory.getMinecraft(level));
             }
             if (mob.hurt(source, damage)) {
-                draining++;
-                addPending((long) (mob.getMaxHealth() * (double) energyPerHealth));
+                drain(mob, energyPerHealth);
             }
         }
+    }
+
+    private void drain(Mob mob, double energyPerHealth) {
+        draining++;
+        addPending((long) (mob.getMaxHealth() * energyPerHealth));
     }
 
     private static boolean isTarget(Mob mob) {

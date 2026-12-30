@@ -169,12 +169,13 @@ public abstract class GeneratorBlockEntity extends MachineBlockEntity {
 
     @Override
     public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player) {
-        return new GeneratorMenu(containerId, playerInventory, type, getInventory(), getDataAccess(),
-                ContainerLevelAccess.create(level, worldPosition), getBlockState().getBlock());
+        return new GeneratorMenu(containerId, playerInventory, type, getInventory(), augments(), getDataAccess(),
+                ContainerLevelAccess.create(level, worldPosition), block(getBlockState()));
     }
 
     @Override
     public void writeClientSideData(AbstractContainerMenu menu, RegistryFriendlyByteBuf buffer) {
         buffer.writeEnum(type);
+        buffer.writeEnum(tier);
     }
 }

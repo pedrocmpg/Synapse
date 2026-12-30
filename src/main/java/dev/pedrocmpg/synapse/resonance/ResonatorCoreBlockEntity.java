@@ -4,8 +4,8 @@ import java.util.List;
 import java.util.Optional;
 
 import dev.pedrocmpg.synapse.conduit.FaceMode;
-
 import dev.pedrocmpg.synapse.config.SynapseConfig;
+import dev.pedrocmpg.synapse.energy.MachineEnergyStorage;
 import dev.pedrocmpg.synapse.machine.base.MachineBlock;
 import dev.pedrocmpg.synapse.machine.base.MachineBlockEntity;
 import dev.pedrocmpg.synapse.machine.side.MachineResource;
@@ -71,7 +71,7 @@ public class ResonatorCoreBlockEntity extends MachineBlockEntity {
 
     public ResonatorCoreBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.RESONATOR_CORE.get(), pos, state, SLOT_COUNT,
-                SynapseConfig.RESONATOR_CAPACITY, SynapseConfig.RESONATOR_MAX_INPUT, () -> 0);
+                SynapseConfig.RESONATOR_CAPACITY, MachineEnergyStorage.Access.RECEIVES);
     }
 
     /** Também usado pelo menu, para que cliente e servidor concordem sobre o que cabe em cada slot. */

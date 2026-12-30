@@ -1,5 +1,8 @@
 package dev.pedrocmpg.synapse.energy;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import java.util.function.Function;
 
 import net.minecraft.core.BlockPos;
@@ -31,26 +34,36 @@ public final class EnergyTransfer {
     }
 
     /**
-     * Oferece a cada vizinho a energia da face voltada para ele ({@code null}: face desligada). O limite por
-     * face vem do próprio buffer.
+     * Reparte toda a energia do buffer entre os vizinhos que a aceitam.
+     *
+     * @param faces a energia da face voltada para cada direção; {@code null} é uma face desligada
      */
     public int push(Function<Direction, IEnergyStorage> faces) {
-        int total = 0;
+        List<Target> targets = new ArrayList<>();
         for (int i = 0; i < directions.length; i++) {
             IEnergyStorage source = faces.apply(directions[i]);
             IEnergyStorage target = neighbours[i].getCapability();
             if (source == null || target == null || !target.canReceive()) {
                 continue;
             }
-            int offered = source.extractEnergy(Integer.MAX_VALUE, true);
-            if (offered <= 0) {
-                continue;
+            int demand = target.receiveEnergy(source.extractEnergy(Integer.MAX_VALUE, true), true);
+            if (demand > 0) {
+                targets.add(new Target(source, target, demand));
             }
-            int accepted = target.receiveEnergy(offered, false);
+        }
+        // Dos que querem menos para os que querem mais: a sobra de uns passa para os seguintes.
+        targets.sort(Comparator.comparingInt(Target::demand));
+        int total = 0;
+        for (int i = 0; i < targets.size(); i++) {
+            Target target = targets.get(i);
+            int share = Math.ceilDiv(target.from().extractEnergy(Integer.MAX_VALUE, true), targets.size() - i);
+            int accepted = target.to().receiveEnergy(share, false);
             if (accepted > 0) {
-                total += source.extractEnergy(accepted, false);
+                total += target.from().extractEnergy(accepted, false);
             }
         }
         return total;
     }
+
+    private record Target(IEnergyStorage from, IEnergyStorage to, int demand) {}
 }

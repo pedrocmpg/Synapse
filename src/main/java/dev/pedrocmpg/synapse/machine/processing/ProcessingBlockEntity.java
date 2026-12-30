@@ -8,6 +8,7 @@ import java.util.Objects;
 
 import dev.pedrocmpg.synapse.conduit.FaceMode;
 import dev.pedrocmpg.synapse.config.SynapseConfig;
+import dev.pedrocmpg.synapse.energy.MachineEnergyStorage;
 import dev.pedrocmpg.synapse.machine.base.MachineBlock;
 import dev.pedrocmpg.synapse.machine.base.MachineBlockEntity;
 import dev.pedrocmpg.synapse.machine.side.MachineResource;
@@ -80,9 +81,8 @@ public class ProcessingBlockEntity extends MachineBlockEntity {
         super(ModBlockEntities.PROCESSING.get(), pos, state, block(state).machine().slotCount(block(state).tier()),
                 () -> usesEnergy(block(state).tier())
                         ? block(state).tier().scaleCapacity(SynapseConfig.PROCESSING_CAPACITY.get()) : 0,
-                () -> usesEnergy(block(state).tier())
-                        ? block(state).tier().scaleSpeed(SynapseConfig.PROCESSING_MAX_INPUT.get()) : 0,
-                () -> 0);
+                usesEnergy(block(state).tier()) ? MachineEnergyStorage.Access.RECEIVES
+                        : MachineEnergyStorage.Access.NONE);
         this.machine = block(state).machine();
         this.tier = block(state).tier();
         this.balancer = new LaneBalancer(machine, getInventory());

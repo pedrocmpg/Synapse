@@ -100,7 +100,7 @@ O que está aqui é decisão tomada, mas **só é implementado na etapa correspo
 ### Geradores com tier
 - Cada um tem tiers Sparking → Cascading + Epiphanic (só criativo). O **Simple Generator continua sem tier**.
 - Receita: Sparking com materiais base + Sparking Engram; os demais, o gerador anterior + 4 Engrams do novo tier + 4 Synaptic Copper.
-- O tier multiplica rendimento, limite por tick, buffer e saída por face. **Alcances, dano e número de alvos não escalam.** Os valores base ficam na config (`generators.*`).
+- O tier multiplica rendimento, limite de geração por tick e buffer. **Alcances, dano e número de alvos não escalam.** Os valores base ficam na config (`generators.*`).
 - **Sculk Transducer:** vibrações do sistema vanilla, raio do sculk sensor; FE conforme a frequência (1 a 15), com teto por tick; a mesma posição de origem rende cada vez menos por um tempo.
 - **Nerve Siphon:** dano leve periódico em mobs num raio, FE proporcional à vida máxima. Não afeta jogadores, bosses (`synapse:nerve_siphon_immune`: `c:bosses`, Warden, Elder Guardian), mobs domesticados ou com nametag. Mortes por ele dão loot e XP.
 - **Engram Burner:** frascos de XP e orbs próximas; deixado pronto para XP líquido (tag `c:`) quando existirem os fluid conduits.
@@ -206,8 +206,8 @@ O que está aqui é decisão tomada, mas **só é implementado na etapa correspo
 
 - Simple Generator em **both** por padrão: entra combustível e a automação tira o que sobra dele (balde vazio); combustível nunca sai.
 - Face desligada não expõe capability (axons e funis soltam a conexão).
-- **Extração de energia:** no máximo a saída por face, por tick, somando o que o gerador empurra e o que o vizinho puxa.
-- **Auto-eject** por face (só onde o modo de itens entrega): a máquina empurra os resultados, até `machines.autoEjectPerTick` (padrão 4) itens por tick por face.
+- **Sem limite próprio de transferência:** quem limita é **só o axon**. As máquinas aceitam energia até encher o buffer; os geradores empurram até esvaziá-lo, repartindo igualmente entre os vizinhos que aceitam. O teto de **geração** por tick (Sculk Transducer, Engram Burner) continua.
+- **Auto-eject** por face (só onde o modo de itens entrega): a máquina empurra tudo o que estiver pronto, sem limite por tick. Um item axon não aceita itens empurrados: ele puxa pela face em input, na velocidade dele.
 - **Redstone** por máquina: sempre, com sinal, sem sinal, nunca. Trava **só a geração ou o processamento**, sem perder progresso nem combustível; a energia guardada continua saindo.
 - **GUI:** aba à esquerda (botão S) com o cubo aberto. Clique troca o modo; botão direito liga o auto-eject. Cores: azul input, laranja output, verde both, cinza desligado.
 - **No mundo:** só com a Synaptic Wrench na mão e **só na máquina apontada**; metade de cima de cada face = energia, metade de baixo = itens (máquina com um recurso só pinta a face inteira).
@@ -233,7 +233,7 @@ O que está aqui é decisão tomada, mas **só é implementado na etapa correspo
 | Cascading | 7 | ×8 | 300% |
 | Epiphanic | 9 | 1 tick por operação | grátis, sem buffer |
 
-- Buffer (40.000 FE) e entrada (200 FE por transferência) seguem o ×4 do tier. O número de slots é fixo no código, porque define o inventário.
+- O buffer (40.000 FE) segue o ×4 do tier. O número de slots é fixo no código, porque define o inventário.
 - Cada slot paralelo tem entradas, saída e progresso próprios. Ingredientes iguais são **repartidos em doses completas** entre os slots (`LaneBalancer`).
 - Receitas por `RecipeType` próprio (`synapse:<máquina>`) e datagen. O resultado pode ser um item ou uma **tag**; com vários mods na tag, vale `processing.preferredMods` (All The Ores antes do Mekanism).
 - Crafting: Sparking = 1 Sparking Engram + ferro + redstone + bloco central (pistão, rebolo, fornalha, alto-forno), **sem liga**. Os demais = máquina anterior + 2 Engrams do novo tier + 4 Neural Steel; a Catalyst Furnace Cascading usa 4 Cortical Alloy.

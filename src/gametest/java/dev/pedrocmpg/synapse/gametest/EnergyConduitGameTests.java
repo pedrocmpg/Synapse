@@ -35,7 +35,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Bundle e Sparking Energy Axon, usando blocos do Mekanism como consumidores e fontes (só pelo ID de
- * registro). Aqui o limite é o do gerador (200 FE/t por face), menor que o do axon; a curva dos axons
+ * registro). O limite é sempre o do axon Sparking (1.000 FE/t por conexão); a curva dos axons
  * fica em {@code TierGameTests}.
  */
 @GameTestHolder(Synapse.MODID)
@@ -64,8 +64,8 @@ public class EnergyConduitGameTests {
             int spent = before[1] - generator.getEnergyStorage().getEnergyStored();
             helper.assertTrue(stored(helper, cube, Direction.WEST) > 0, "cube received nothing");
             helper.assertTrue(stored(helper, smelter, Direction.NORTH) > 0, "smelter received nothing");
-            helper.assertTrue(gained <= 2000 && spent <= 2000,
-                    "more than the generator limit (200 FE/t): gained " + gained + ", spent " + spent);
+            helper.assertTrue(gained <= 10_000 && spent <= 10_000,
+                    "more than the axon limit (1000 FE/t): gained " + gained + ", spent " + spent);
             helper.setBlock(new BlockPos(3, 1, 1), Blocks.AIR);
         });
         helper.runAtTickTime(25, () -> before[0] = stored(helper, cube, Direction.WEST));
@@ -80,36 +80,40 @@ public class EnergyConduitGameTests {
     }
 
     /**
-     * O gerador empurra e a rede puxa pela mesma face: juntos, não passam do limite dele por face. Faces
-     * diferentes têm cada uma o seu limite.
+     * O gerador não tem limite próprio. Pelo axon, o empurrado e o puxado juntos passam na velocidade dele; um
+     * vizinho encostado leva o buffer inteiro num tick.
      */
     @GameTest(template = TEMPLATE, timeoutTicks = 100)
-    public static void generatorBudgetIsPerFaceAndPerTick(GameTestHelper helper) {
+    public static void onlyTheAxonLimitsTheGenerator(GameTestHelper helper) {
         BlockPos pos = new BlockPos(4, 1, 2);
         SimpleGeneratorBlockEntity generator = fullGenerator(helper, pos);
         placeAxon(helper, pos.east());
         IEnergyStorage east = TestEnergyBlocks.bigSink(helper, pos.east(2));
-        IEnergyStorage west = TestEnergyBlocks.bigSink(helper, pos.west());
 
-        int[] before = new int[3];
+        int[] before = new int[2];
         helper.runAtTickTime(10, () -> {
             before[0] = generator.getEnergyStorage().getEnergyStored();
             before[1] = east.getEnergyStored();
-            before[2] = west.getEnergyStored();
         });
         helper.runAtTickTime(30, () -> {
-            int limit = SynapseConfig.GENERATOR_MAX_OUTPUT.get();
-            int spent = before[0] - generator.getEnergyStorage().getEnergyStored();
-            helper.assertTrue(east.getEnergyStored() - before[1] == 20 * limit,
+            int expected = 20 * SynapseConfig.energyAxonRate(SynapseTier.SPARKING);
+            helper.assertTrue(east.getEnergyStored() - before[1] == expected,
                     "through the axon: " + (east.getEnergyStored() - before[1]));
-            helper.assertTrue(west.getEnergyStored() - before[2] == 20 * limit,
-                    "pushed: " + (west.getEnergyStored() - before[2]));
-            helper.assertTrue(spent == 40 * limit, "spent " + spent);
+            helper.assertTrue(before[0] - generator.getEnergyStorage().getEnergyStored() == expected, "spent");
+
+            generator.getEnergyStorage().setEnergy(Integer.MAX_VALUE);
+            before[0] = generator.getEnergyStorage().getEnergyStored();
+            before[1] = east.getEnergyStored();
+            IEnergyStorage west = TestEnergyBlocks.bigSink(helper, pos.west());
+            generator.serverTick(helper.getLevel(), generator.getBlockPos(), generator.getBlockState());
+            helper.assertTrue(generator.getEnergyStorage().getEnergyStored() == 0
+                    && west.getEnergyStored() + east.getEnergyStored() - before[1] == before[0]
+                    && west.getEnergyStored() >= before[0] / 2, "pushed only " + west.getEnergyStored());
             helper.succeed();
         });
     }
 
-    /** Uma fonte e três cubos: divisão igual. Depois, duas fontes e um cubo: as duas saídas somam. */
+    /** Uma fonte e três cubos: divisão igual. Depois, duas fontes e dois cubos: as duas entradas somam. */
     @GameTest(template = TEMPLATE, timeoutTicks = 200)
     public static void splitsEvenlyAndLimitsEachConnection(GameTestHelper helper) {
         fullGenerator(helper, new BlockPos(1, 1, 5));
@@ -134,17 +138,21 @@ public class EnergyConduitGameTests {
                 gained[i] = stored(helper, cubes[i], Direction.WEST) - before[i];
             }
             helper.assertTrue(Math.abs(gained[0] - gained[1]) <= 100 && Math.abs(gained[1] - gained[2]) <= 100
-                            && gained[0] > 500 && gained[0] + gained[1] + gained[2] <= 2000,
+                            && gained[0] > 2500 && gained[0] + gained[1] + gained[2] <= 10_000,
                     "uneven split: " + gained[0] + " " + gained[1] + " " + gained[2]);
-            helper.setBlock(cubes[1], Blocks.AIR);
             helper.setBlock(cubes[2], Blocks.AIR);
             fullGenerator(helper, new BlockPos(3, 1, 4));
         });
-        helper.runAtTickTime(25, () -> before[0] = stored(helper, cubes[0], Direction.WEST));
+        helper.runAtTickTime(25, () -> {
+            before[0] = stored(helper, cubes[0], Direction.WEST);
+            before[1] = stored(helper, cubes[1], Direction.WEST);
+        });
         helper.runAtTickTime(35, () -> {
-            int gained = stored(helper, cubes[0], Direction.WEST) - before[0];
-            // Dois geradores, 200 FE/t cada, por axons diferentes.
-            helper.assertTrue(gained > 3000 && gained <= 4000, "expected up to 400 FE/t, got in 10 ticks: " + gained);
+            int first = stored(helper, cubes[0], Direction.WEST) - before[0];
+            int second = stored(helper, cubes[1], Direction.WEST) - before[1];
+            // Dois geradores por axons diferentes: 1000 FE/t de cada um, e no máximo isso por saída.
+            helper.assertTrue(first + second > 18_000 && first <= 10_000 && second <= 10_000,
+                    "expected up to 2000 FE/t, got in 10 ticks: " + first + " " + second);
             helper.succeed();
         });
     }

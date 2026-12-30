@@ -6,7 +6,6 @@ import java.util.function.IntSupplier;
 
 import dev.pedrocmpg.synapse.conduit.FaceMode;
 import dev.pedrocmpg.synapse.conduit.RedstoneMode;
-import dev.pedrocmpg.synapse.config.SynapseConfig;
 import dev.pedrocmpg.synapse.energy.MachineEnergyStorage;
 import dev.pedrocmpg.synapse.item.WrenchRemovable;
 import dev.pedrocmpg.synapse.machine.side.MachineConfig;
@@ -75,10 +74,9 @@ public abstract class MachineBlockEntity extends BlockEntity implements MenuProv
             new BlockCapabilityCache[Direction.values().length];
 
     protected MachineBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, int slotCount,
-            IntSupplier capacity, IntSupplier maxReceive, IntSupplier maxExtract) {
+            IntSupplier capacity, MachineEnergyStorage.Access energyAccess) {
         super(type, pos, state);
-        this.energy = new MachineEnergyStorage(capacity, maxReceive, maxExtract, this::setChanged,
-                () -> level == null ? 0 : level.getGameTime());
+        this.energy = new MachineEnergyStorage(capacity, energyAccess, this::setChanged);
         this.inventory = new ItemStackHandler(slotCount) {
             @Override
             public boolean isItemValid(int slot, ItemStack stack) {
@@ -167,7 +165,7 @@ public abstract class MachineBlockEntity extends BlockEntity implements MenuProv
         if (side == null) {
             return energy;
         }
-        return mode(MachineResource.ENERGY, relative(side)) == FaceMode.DISABLED ? null : energy.side(side);
+        return mode(MachineResource.ENERGY, relative(side)) == FaceMode.DISABLED ? null : energy;
     }
 
     /** O inventário visto por um vizinho, conforme o modo da face. Sem face, sem restrição de modo. */
@@ -273,10 +271,9 @@ public abstract class MachineBlockEntity extends BlockEntity implements MenuProv
         }
     }
 
-    /** Empurra os resultados para o vizinho de uma face, até o limite de itens por tick. */
+    /** Empurra para o vizinho de uma face tudo o que está pronto e cabe nele. */
     private void eject(ServerLevel level, BlockPos pos, Direction direction) {
-        int budget = SynapseConfig.AUTO_EJECT_PER_TICK.get();
-        for (int slot = 0; slot < inventory.getSlots() && budget > 0; slot++) {
+        for (int slot = 0; slot < inventory.getSlots(); slot++) {
             ItemStack stored = inventory.getStackInSlot(slot);
             if (stored.isEmpty() || !canAutomationExtract(slot, stored)) {
                 continue;
@@ -285,14 +282,13 @@ public abstract class MachineBlockEntity extends BlockEntity implements MenuProv
             if (target == null) {
                 return;
             }
-            ItemStack offer = stored.copyWithCount(Math.min(budget, stored.getCount()));
-            int fits = offer.getCount() - ItemHandlerHelper.insertItemStacked(target, offer, true).getCount();
+            int fits = stored.getCount()
+                    - ItemHandlerHelper.insertItemStacked(target, stored.copy(), true).getCount();
             if (fits <= 0) {
                 continue;
             }
             ItemStack taken = inventory.extractItem(slot, fits, false);
             ItemStack left = ItemHandlerHelper.insertItemStacked(target, taken, false);
-            budget -= taken.getCount() - left.getCount();
             if (!left.isEmpty()) {
                 // Direto no slot: o isItemValid recusa inserções em slots de saída.
                 ItemStack rest = inventory.getStackInSlot(slot);

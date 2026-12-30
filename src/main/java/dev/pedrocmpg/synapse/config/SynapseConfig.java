@@ -27,10 +27,6 @@ public final class SynapseConfig {
                     "The generator only burns when this whole amount fits, so keep it at or below the capacity.")
             .defineInRange("simpleGenerator.energyPerTick", 40, 1, 1_000_000);
 
-    public static final ModConfigSpec.IntValue GENERATOR_MAX_OUTPUT = BUILDER
-            .comment("Maximum energy pushed to each neighbouring block per tick (FE/t)")
-            .defineInRange("simpleGenerator.maxOutput", 200, 1, 1_000_000);
-
     public static final ModConfigSpec.IntValue CONDUIT_MAX_PER_BUNDLE = BUILDER
             .comment("Maximum number of different conduits in a single bundle")
             .defineInRange("conduit.maxPerBundle", 4, 1, 6);
@@ -84,11 +80,6 @@ public final class SynapseConfig {
             .comment("Energy buffer of the Resonator Core (FE)")
             .defineInRange("resonanceChamber.capacity", 100_000, 1, Integer.MAX_VALUE);
 
-    public static final ModConfigSpec.IntValue RESONATOR_MAX_INPUT = BUILDER
-            .comment("Maximum energy the Resonator Core accepts per transfer (FE).",
-                    "Keep it above energy / ticks of the biggest recipe.")
-            .defineInRange("resonanceChamber.maxInput", 10_000, 1, Integer.MAX_VALUE);
-
     /** Custo e tempo mínimo das receitas da câmara, pelo tier delas. */
     private record ResonanceValues(ModConfigSpec.IntValue energy, ModConfigSpec.IntValue ticks) {}
 
@@ -122,18 +113,14 @@ public final class SynapseConfig {
         return RESONANCE.get(tier).ticks().get();
     }
 
-    /** Buffer e saída por face de cada gerador com tier; os valores são os do Sparking. */
-    private record GeneratorValues(ModConfigSpec.IntValue capacity, ModConfigSpec.IntValue maxOutput) {}
-
-    private static final Map<GeneratorType, GeneratorValues> GENERATORS = new EnumMap<>(GeneratorType.class);
+    /** Buffer de cada gerador com tier, no Sparking. */
+    private static final Map<GeneratorType, ModConfigSpec.IntValue> GENERATOR_CAPACITIES =
+            new EnumMap<>(GeneratorType.class);
 
     static {
         for (GeneratorType type : GeneratorType.values()) {
-            String path = "generators." + type.id() + ".";
-            GENERATORS.put(type, new GeneratorValues(
-                    value(path + "capacity", "Energy buffer (FE) at Sparking; higher tiers multiply it", 100_000),
-                    value(path + "maxOutput", "Energy pushed per face per tick (FE/t) at Sparking; higher tiers multiply it",
-                            200)));
+            GENERATOR_CAPACITIES.put(type, value("generators." + type.id() + ".capacity",
+                    "Energy buffer (FE) at Sparking; higher tiers multiply it", 100_000));
         }
     }
 
@@ -176,14 +163,8 @@ public final class SynapseConfig {
             .comment("Radius in blocks from which experience orbs are collected (not scaled by tier)")
             .defineInRange("generators.engram_burner.orbRadius", 4, 1, 16);
 
-    public static final ModConfigSpec.IntValue AUTO_EJECT_PER_TICK = BUILDER
-            .comment("Items a machine pushes per tick through each face with auto-eject on")
-            .defineInRange("machines.autoEjectPerTick", 4, 1, 64);
-
     public static final ModConfigSpec.IntValue PROCESSING_CAPACITY = value("processing.capacity",
             "Energy buffer of the processing machines (FE) at Sparking; higher tiers multiply it", 40_000);
-    public static final ModConfigSpec.IntValue PROCESSING_MAX_INPUT = value("processing.maxInput",
-            "Maximum energy a processing machine accepts per transfer (FE) at Sparking; higher tiers multiply it", 200);
 
     public static final ModConfigSpec.ConfigValue<List<? extends String>> PROCESSING_PREFERRED_MODS = BUILDER
             .comment("Which mod's item to produce when a recipe result is a tag filled by several mods, in order")
@@ -247,11 +228,7 @@ public final class SynapseConfig {
     }
 
     public static int generatorCapacity(GeneratorType type) {
-        return GENERATORS.get(type).capacity().get();
-    }
-
-    public static int generatorMaxOutput(GeneratorType type) {
-        return GENERATORS.get(type).maxOutput().get();
+        return GENERATOR_CAPACITIES.get(type).get();
     }
 
     // Precisa ficar depois de todas as definições.

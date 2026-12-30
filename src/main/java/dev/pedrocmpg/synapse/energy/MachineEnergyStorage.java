@@ -1,84 +1,51 @@
 package dev.pedrocmpg.synapse.energy;
 
-import java.util.Arrays;
 import java.util.function.IntSupplier;
-import java.util.function.LongSupplier;
 
-import net.minecraft.core.Direction;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 
 /**
- * Buffer de FE de uma máquina. Capacidade e taxas vêm de suppliers para refletir a config em runtime.
- * {@link #generate(int)} e {@link #consume(int)} são o acesso interno da máquina (ignoram as taxas externas).
- * O que sai para os vizinhos passa por {@link #side}, que tem um orçamento por face e por tick.
+ * Buffer de FE de uma máquina. A capacidade vem de um supplier para refletir a config em runtime. Não há limite
+ * de transferência: quem limita é o axon. {@link #generate(int)} e {@link #consume(int)} são o acesso interno da
+ * máquina, que ignora se ela recebe ou fornece energia aos vizinhos.
  */
 public class MachineEnergyStorage implements IEnergyStorage {
+    /** O que os vizinhos podem fazer com o buffer. */
+    public enum Access {
+        RECEIVES,
+        PROVIDES,
+        /** A máquina não usa energia. */
+        NONE
+    }
+
     private final IntSupplier capacity;
-    private final IntSupplier maxReceive;
-    private final IntSupplier maxExtract;
+    private final Access access;
     private final Runnable onChanged;
-    private final LongSupplier gameTime;
-    private final int[] extractedThisTick = new int[Direction.values().length];
-    private final IEnergyStorage[] sides = new IEnergyStorage[Direction.values().length];
-    private long countedTick = Long.MIN_VALUE;
     private int energy;
 
-    public MachineEnergyStorage(IntSupplier capacity, IntSupplier maxReceive, IntSupplier maxExtract, Runnable onChanged,
-            LongSupplier gameTime) {
+    public MachineEnergyStorage(IntSupplier capacity, Access access, Runnable onChanged) {
         this.capacity = capacity;
-        this.maxReceive = maxReceive;
-        this.maxExtract = maxExtract;
+        this.access = access;
         this.onChanged = onChanged;
-        this.gameTime = gameTime;
-        for (Direction side : Direction.values()) {
-            sides[side.ordinal()] = new Side(side);
-        }
-    }
-
-    /**
-     * A visão de uma face, a que os vizinhos enxergam. Por ela saem no máximo {@code maxExtract} por tick,
-     * somando o que a máquina empurra e o que o vizinho puxa.
-     */
-    public IEnergyStorage side(Direction side) {
-        return sides[side.ordinal()];
-    }
-
-    private int budgetLeft(Direction side) {
-        long now = gameTime.getAsLong();
-        if (now != countedTick) {
-            countedTick = now;
-            Arrays.fill(extractedThisTick, 0);
-        }
-        return Math.max(0, maxExtract.getAsInt() - extractedThisTick[side.ordinal()]);
     }
 
     @Override
     public int receiveEnergy(int toReceive, boolean simulate) {
-        if (!canReceive() || toReceive <= 0) {
+        if (!canReceive()) {
             return 0;
         }
-        int accepted = Math.min(getFreeSpace(), Math.min(maxReceive.getAsInt(), toReceive));
-        if (!simulate && accepted > 0) {
-            energy += accepted;
-            onChanged.run();
-        }
-        return accepted;
+        return simulate ? Math.min(getFreeSpace(), Math.max(toReceive, 0)) : generate(toReceive);
     }
 
     @Override
     public int extractEnergy(int toExtract, boolean simulate) {
-        if (!canExtract() || toExtract <= 0) {
+        if (!canExtract()) {
             return 0;
         }
-        int extracted = Math.min(energy, Math.min(maxExtract.getAsInt(), toExtract));
-        if (!simulate && extracted > 0) {
-            energy -= extracted;
-            onChanged.run();
-        }
-        return extracted;
+        return simulate ? Math.min(getEnergyStored(), Math.max(toExtract, 0)) : consume(toExtract);
     }
 
-    /** Adiciona energia produzida pela própria máquina. Retorna quanto coube no buffer. */
+    /** Adiciona energia ao buffer. Retorna quanto coube. */
     public int generate(int amount) {
         int accepted = Math.min(getFreeSpace(), Math.max(amount, 0));
         if (accepted > 0) {
@@ -88,9 +55,9 @@ public class MachineEnergyStorage implements IEnergyStorage {
         return accepted;
     }
 
-    /** Remove energia consumida pela própria máquina. Retorna quanto foi realmente removido. */
+    /** Remove energia do buffer. Retorna quanto foi realmente removido. */
     public int consume(int amount) {
-        int consumed = Math.min(energy, Math.max(amount, 0));
+        int consumed = Math.min(getEnergyStored(), Math.max(amount, 0));
         if (consumed > 0) {
             energy -= consumed;
             onChanged.run();
@@ -119,53 +86,11 @@ public class MachineEnergyStorage implements IEnergyStorage {
 
     @Override
     public boolean canExtract() {
-        return maxExtract.getAsInt() > 0;
+        return access == Access.PROVIDES;
     }
 
     @Override
     public boolean canReceive() {
-        return maxReceive.getAsInt() > 0;
-    }
-
-    private final class Side implements IEnergyStorage {
-        private final Direction side;
-
-        private Side(Direction side) {
-            this.side = side;
-        }
-
-        @Override
-        public int receiveEnergy(int toReceive, boolean simulate) {
-            return MachineEnergyStorage.this.receiveEnergy(toReceive, simulate);
-        }
-
-        @Override
-        public int extractEnergy(int toExtract, boolean simulate) {
-            int extracted = MachineEnergyStorage.this.extractEnergy(Math.min(toExtract, budgetLeft(side)), simulate);
-            if (!simulate) {
-                extractedThisTick[side.ordinal()] += extracted;
-            }
-            return extracted;
-        }
-
-        @Override
-        public int getEnergyStored() {
-            return MachineEnergyStorage.this.getEnergyStored();
-        }
-
-        @Override
-        public int getMaxEnergyStored() {
-            return MachineEnergyStorage.this.getMaxEnergyStored();
-        }
-
-        @Override
-        public boolean canExtract() {
-            return MachineEnergyStorage.this.canExtract();
-        }
-
-        @Override
-        public boolean canReceive() {
-            return MachineEnergyStorage.this.canReceive();
-        }
+        return access == Access.RECEIVES;
     }
 }

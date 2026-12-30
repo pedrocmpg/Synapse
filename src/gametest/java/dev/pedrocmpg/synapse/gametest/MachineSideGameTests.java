@@ -6,7 +6,6 @@ import dev.pedrocmpg.synapse.Synapse;
 import dev.pedrocmpg.synapse.conduit.FaceMode;
 import dev.pedrocmpg.synapse.conduit.RedstoneMode;
 import dev.pedrocmpg.synapse.conduit.bundle.ConduitBundleBlockEntity;
-import dev.pedrocmpg.synapse.config.SynapseConfig;
 import dev.pedrocmpg.synapse.machine.base.MachineBlock;
 import dev.pedrocmpg.synapse.machine.base.MachineBlockEntity;
 import dev.pedrocmpg.synapse.machine.base.MachineMenu;
@@ -185,6 +184,7 @@ public class MachineSideGameTests {
             generator.cycleMode(MachineResource.ENERGY, RelativeSide.LEFT);
         });
         helper.runAtTickTime(15, () -> {
+            generator.getEnergyStorage().setEnergy(Integer.MAX_VALUE);
             before[0] = beyond.getEnergyStored();
             before[1] = west.getEnergyStored();
         });
@@ -192,6 +192,7 @@ public class MachineSideGameTests {
             helper.assertTrue(beyond.getEnergyStored() == before[0], "energy through a disabled face");
             helper.assertTrue(west.getEnergyStored() > before[1], "the other face stopped");
             helper.assertTrue(!bundle.layout().segments().getFirst().connects(Direction.WEST), "arm still there");
+            generator.getEnergyStorage().setEnergy(Integer.MAX_VALUE);
             generator.cycleMode(MachineResource.ENERGY, RelativeSide.LEFT);
         });
         helper.runAtTickTime(40, () -> {
@@ -202,9 +203,9 @@ public class MachineSideGameTests {
 
     // ---------------------------------------------------------------- auto-eject
 
-    /** Só pela face ligada e que entrega, no ritmo da config; combustível não sai, o balde vazio sim. */
+    /** Só pela face ligada e que entrega, e tudo de uma vez; combustível não sai, o balde vazio sim. */
     @GameTest(template = TEMPLATE, timeoutTicks = 100)
-    public static void autoEjectPushesResultsAtTheConfiguredRate(GameTestHelper helper) {
+    public static void autoEjectPushesEverythingReady(GameTestHelper helper) {
         ResonatorCoreBlockEntity core = place(helper, CENTER, ModBlocks.RESONATOR_CORE.get());
         core.getInventory().setStackInSlot(ResonatorCoreBlockEntity.OUTPUT_SLOT, new ItemStack(Items.DIAMOND, 64));
         Container left = chest(helper, CENTER.east());
@@ -217,27 +218,24 @@ public class MachineSideGameTests {
         simple.getInventory().setStackInSlot(SimpleGeneratorBlockEntity.FUEL_SLOT, new ItemStack(Items.COAL, 5));
         simple.toggleAutoEject(RelativeSide.LEFT);
 
-        int rate = SynapseConfig.AUTO_EJECT_PER_TICK.get();
-        int[] before = new int[1];
         helper.runAtTickTime(5, () -> {
             helper.assertTrue(count(left) == 0 && count(right) == 0, "ejected without auto-eject");
             helper.assertTrue(count(buckets) == 0, "fuel ejected");
             simple.getInventory().setStackInSlot(SimpleGeneratorBlockEntity.FUEL_SLOT, new ItemStack(Items.BUCKET));
             core.toggleAutoEject(RelativeSide.LEFT);
         });
-        helper.runAtTickTime(7, () -> before[0] = count(left));
-        helper.runAtTickTime(12, () -> {
-            helper.assertTrue(count(left) - before[0] == 5 * rate, "ejected " + (count(left) - before[0]));
+        helper.runAtTickTime(7, () -> {
+            helper.assertTrue(count(left) == 64, "ejected " + count(left));
             helper.assertTrue(count(right) == 0, "ejected through the wrong face");
-            helper.assertTrue(count(left) + core.getInventory()
-                    .getStackInSlot(ResonatorCoreBlockEntity.OUTPUT_SLOT).getCount() == 64, "items lost");
+            helper.assertTrue(core.getInventory().getStackInSlot(ResonatorCoreBlockEntity.OUTPUT_SLOT).isEmpty(),
+                    "items duplicated");
             helper.assertTrue(count(buckets) == 1, "empty bucket not ejected");
             // Numa face de input o auto-eject não faz nada.
             core.cycleMode(MachineResource.ITEMS, RelativeSide.LEFT);
-            before[0] = count(left);
+            core.getInventory().setStackInSlot(ResonatorCoreBlockEntity.OUTPUT_SLOT, new ItemStack(Items.DIAMOND, 8));
         });
         helper.runAtTickTime(20, () -> {
-            helper.assertTrue(count(left) == before[0], "an input face ejected");
+            helper.assertTrue(count(left) == 64, "an input face ejected");
             helper.succeed();
         });
     }

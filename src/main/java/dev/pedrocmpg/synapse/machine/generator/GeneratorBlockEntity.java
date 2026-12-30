@@ -5,6 +5,7 @@ import java.util.List;
 import dev.pedrocmpg.synapse.conduit.FaceMode;
 import dev.pedrocmpg.synapse.config.SynapseConfig;
 import dev.pedrocmpg.synapse.energy.EnergyTransfer;
+import dev.pedrocmpg.synapse.energy.MachineEnergyStorage;
 import dev.pedrocmpg.synapse.machine.base.MachineBlock;
 import dev.pedrocmpg.synapse.machine.base.MachineBlockEntity;
 import dev.pedrocmpg.synapse.machine.side.MachineResource;
@@ -25,7 +26,7 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * Base dos geradores com tier. Cada um descobre a energia que tem a gerar ({@link #work}) e a entrega a
  * {@link #addPending}; daqui ela vai para o buffer, respeitando o limite por tick, e dele para os vizinhos.
- * O tier multiplica buffer, saída, limite e rendimento; alcances e dano não mudam.
+ * O tier multiplica buffer, limite e rendimento; alcances e dano não mudam.
  */
 public abstract class GeneratorBlockEntity extends MachineBlockEntity {
     public static final int DATA_RATE_LOW = BASE_DATA_COUNT;
@@ -51,8 +52,7 @@ public abstract class GeneratorBlockEntity extends MachineBlockEntity {
             int slotCount) {
         super(blockEntityType, pos, state, slotCount,
                 () -> block(state).tier().scaleCapacity(SynapseConfig.generatorCapacity(block(state).generatorType())),
-                () -> 0,
-                () -> block(state).tier().scaleSpeed(SynapseConfig.generatorMaxOutput(block(state).generatorType())));
+                MachineEnergyStorage.Access.PROVIDES);
         this.type = block(state).generatorType();
         this.tier = block(state).tier();
     }

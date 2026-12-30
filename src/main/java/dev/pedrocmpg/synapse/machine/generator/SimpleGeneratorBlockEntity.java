@@ -6,6 +6,7 @@ import dev.pedrocmpg.synapse.conduit.FaceMode;
 import dev.pedrocmpg.synapse.config.SynapseConfig;
 import dev.pedrocmpg.synapse.machine.side.MachineResource;
 import dev.pedrocmpg.synapse.energy.EnergyTransfer;
+import dev.pedrocmpg.synapse.energy.MachineEnergyStorage;
 import dev.pedrocmpg.synapse.machine.base.MachineBlock;
 import dev.pedrocmpg.synapse.machine.base.MachineBlockEntity;
 import dev.pedrocmpg.synapse.registry.ModBlockEntities;
@@ -40,7 +41,7 @@ public class SimpleGeneratorBlockEntity extends MachineBlockEntity {
 
     public SimpleGeneratorBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.SIMPLE_GENERATOR.get(), pos, state, SLOT_COUNT,
-                SynapseConfig.GENERATOR_CAPACITY, () -> 0, SynapseConfig.GENERATOR_MAX_OUTPUT);
+                SynapseConfig.GENERATOR_CAPACITY, MachineEnergyStorage.Access.PROVIDES);
     }
 
     /** Também usado pelo menu, para que cliente e servidor concordem sobre o que cabe no slot. */

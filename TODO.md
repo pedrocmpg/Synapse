@@ -17,4 +17,6 @@
 - A aba de faces das máquinas é desenhada com retângulos e usa a letra "S" como ícone; falta textura. Com a janela pequena (GUI scale alto) ela pode sair da tela pela esquerda.
 - Texturas `block/{mitosis_chamber,lysis_mill,catalyst_furnace,synthesis_matrix}_glow`, `block/alloy_block`, `item/dust` e `item/ingot` são provisórias, geradas por código. As máquinas de processamento reaproveitam a base do bloco de bruto e não têm frente própria; dusts, lingotes e blocos de liga só mudam de cor.
 - A `ProcessingScreen` também é desenhada com retângulos, sem textura.
+- Texturas `item/augment_base` e `item/augment_*` são provisórias, geradas por código. A aba de augments usa a letra "A" como ícone e retângulos, sem textura; com a janela pequena ela pode sair da tela pela direita.
+- Augments ainda sem receita: decidir.
 - Ionic Bronze ainda não entra em nenhuma receita: espera as máquinas de fluidos (Etapas 13 e 14).

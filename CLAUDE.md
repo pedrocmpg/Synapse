@@ -54,6 +54,7 @@ dev.pedrocmpg.synapse
 │   ├── base/                # MachineBlock, MachineBlockEntity, MachineMenu, MachineScreen (genéricos)
 │   ├── generator/           # geradores
 │   └── processing/          # máquinas de processamento (um bloco, menu e tela para todas; `ProcessingMachine` é a lista)
+├── augment/                 # augments: tipos (`Augment`), contas (`AugmentEffects`), inventário e estresse
 ├── material/                # ligas (`SynapseAlloy`) e dusts (`SynapseDust`)
 ├── conduit/                 # bundle, tipos, rede em grafo, conexões por face (energy/, item/ por tipo)
 ├── resonance/               # Resonance Chamber (multibloco)
@@ -159,6 +160,7 @@ O que está aqui é decisão tomada, mas **só é implementado na etapa correspo
 - **Sem nenhum dos dois:** um bloco com tier dropa **1 unidade do material principal da própria receita**, nunca algo mais valioso que o bloco (pilar Sparking → Raw Dendrite; pilar Pulsing → Sparking Engram; gerador ou máquina de processamento → Engram do próprio tier). Fonte única: `datagen/MainMaterial`.
   - **Axons sempre dropam a si mesmos** (baratos e feitos em lote; dropar Engram seria exploit).
   - Blocos **sem tier** (Simple Generator, Resonator Core) dropam a si mesmos. Os Epiphanic, que não têm receita, também.
+- Os **augments** viajam com a máquina (wrench e silk touch), assim como o estresse; sem ferramenta, caem como item.
 - O inventário de itens **sempre** cai no chão, em todos os casos. Isso inclui os **Receptors** das faces de um item axon: eles nunca viajam com a configuração da wrench ou do silk touch.
 
 ### Conduits (estilo Ender IO)
@@ -238,6 +240,11 @@ O que está aqui é decisão tomada, mas **só é implementado na etapa correspo
 - Receitas por `RecipeType` próprio (`synapse:<máquina>`) e datagen. O resultado pode ser um item ou uma **tag**; com vários mods na tag, vale `processing.preferredMods` (All The Ores antes do Mekanism).
 - Crafting: Sparking = 1 Sparking Engram + ferro + redstone + bloco central (pistão, rebolo, fornalha, alto-forno), **sem liga**. Os demais = máquina anterior + 2 Engrams do novo tier + 4 Neural Steel; a Catalyst Furnace Cascading usa 4 Cortical Alloy.
 
+#### Reuptake e receitas reversíveis
+- Uma receita que outra desfaz sem perda (bloco ↔ pó, arenito, lã) é marcada `reversible` no JSON, e o **Reuptake a ignora**; senão a ida e a volta criariam itens.
+- As de fornalha não têm esse campo: valem as da tag de item `synapse:reversible_smelting` (ingrediente ou resultado). Inclui `c:dusts`, porque outros mods moem lingotes de volta em dust.
+- O GameTest `ReuptakeCycleGameTests` procura ciclos A → B → A lucrativos em todas as receitas carregadas. **Se uma receita nova o fizer falhar, marcar a receita**, não afrouxar o teste. Ele não enxerga receitas de outros mods que não usam a interface do vanilla (ex.: as máquinas do Mekanism).
+
 #### Multiplicação de minério
 - **×2** hoje: minério ou bruto → 2 dusts → 2 lingotes. **Futuro (NÃO implementar antes):** ×3 com fluidos (Etapa 13) e ×4 com gás (Etapa 17).
 - Os minérios do Synapse **não se multiplicam**: só vão para a Resonance Chamber.
@@ -256,6 +263,34 @@ O que está aqui é decisão tomada, mas **só é implementado na etapa correspo
 - **Novas ligas só com decisão minha.** Uma liga nova é uma entrada em `SynapseAlloy` e a mistura em `datagen/ProcessingRecipes`.
 - **Nenhuma mistura pode ser parte de outra** (um GameTest confere): a menor começaria antes de o último ingrediente da maior chegar. Por isso o aço usa carvão **vegetal** e o bronze sai de **dusts**.
 - Compatibilidade condicional: bronze, aço, electrum, invar, constantan e brass, quando as tags existem.
+
+### Augments (Etapa 9)
+- Itens em slots dedicados: Sparking 1, Pulsing 2, Surging 3, Cascading 4, Epiphanic 4. Blocos sem tier: nenhum. Exceção: no **Resonator Core** os slots ativos seguem o tier efetivo da câmara (nenhum se incompleta); o excedente fica inativo, sem ser ejetado, e a energia extra do Capacity fica guardada.
+- **Um slot por tipo**, até 8 unidades, com retorno decrescente: 24 / 43 / 59 / 71 / 81 / 89 / 95 / 100% do efeito máximo. Um augment só entra onde funciona. **Painless e Frenzy** não convivem.
+- Máximos em config (`augments.*`). Efeito de 1 → 8 unidades:
+
+| Augment | Efeito | Onde |
+| --- | --- | --- |
+| Speed | velocidade ×1,5 → ×3; FE por operação ×1,24 → ×2 | processamento |
+| Efficiency | FE por operação -19% → -80% (multiplica com o Speed) | processamento |
+| Capacity | buffer ×2,7 → ×8; ao retirar, a energia que não cabe se perde | tudo que tem energia e tier, e o Core |
+| Reuptake | 6% → 25% de chance de poupar 1 unidade de um ingrediente | processamento |
+| Hyperexcitation | velocidade ×2 → ×5, sem FE extra; acumula estresse | processamento |
+| Coherence | FE da receita -14% → -60%; tempo mínimo igual | Resonator Core |
+| Echo Amplifier | raio 8 → 10 a 16 (teto do vanilla) | Sculk Transducer |
+| Painless | sem dano; gera 30% → 60% | Nerve Siphon |
+| Frenzy | dano ×1,7 → ×4; energia ×1,4 → ×2,5 | Nerve Siphon |
+| Memory Compression | FE por XP +24% → +100%; não muda o teto de FE/t | Engram Burner |
+
+- **Reuptake a 25%** é de propósito: o minério ×2 rende ×2,67 e não passa do futuro ×3.
+- **Estresse:** trabalhando sem parar, chega ao limite em 125 s → 30 s; a máquina desliga por 60 s, sem perder progresso. Parada antes disso, zera em 30 s. Tirar o augment ou a máquina não zera o estresse.
+- **Epiphanic:** as máquinas de processamento só aceitam Reuptake; os geradores não aceitam Capacity.
+- Invisíveis à automação. **Sem receitas por enquanto** (só criativo e JEI): vou decidir depois.
+- GUI: aba à direita (botão A), com o efeito atual de cada slot e a barra de estresse. O tooltip do item mostra o efeito pela quantidade na pilha.
+- Onde cada um funciona: `MachineBlock.supportedAugments`.
+- **Futuros (NÃO implementar antes da etapa):**
+  - Phagocyte (Etapa 11): Silk Touch, Fortune I/II/III e **Lysosome** (blocos indesejados são digeridos e viram um pouco de energia).
+  - Plasticidade (Etapa 12): **Long-Term Memory** (lembra a aceleração de até 3 receitas) e **Neurogenic** (aprende mais rápido).
 
 ### Estilo visual
 - Limpo/clean: carcaças em grafite ou branco fosco, detalhes em neon **emissivo** (brilham no escuro, via `neoforge_data`/`block_light` no modelo).
@@ -387,7 +422,8 @@ Java 21 obrigatório. Se o `java` do PATH não for o 21, definir `JAVA_HOME` (ex
 - [x] **Etapa 6:** **item conduit**. **Antes dele:** colocar ou quebrar um conduit passa a recalcular só a rede afetada, não todas as redes da dimensão.
 - [ ] **Etapa 7:** configuração de lados e redstone control das máquinas (reaproveita a GUI por face da 2c). Implementada na 0.7.0, **aguardando teste no jogo**.
 - [ ] **Etapa 8:** máquinas de processamento, dusts e ligas. Implementada na 0.8.0, **aguardando teste no jogo** (junto com a 7).
-- [ ] **Etapa 9:** upgrades (slots, velocidade, eficiência, capacidade)
+- [ ] **Etapa 9:** augments e remoção dos limites próprios de transferência das máquinas. Implementada na 0.9.0, **aguardando teste no jogo** (junto com a 7 e a 8).
+- [ ] **Etapa 9.5:** fundação visual: paleta fixa, templates de textura de carcaça com o neon em camada separada por tier e tema de GUI padronizado, aplicados ao que já existe. Só depois do teste conjunto das Etapas 7, 8 e 9.
 - [ ] **Etapa 10:** **Synaptic Vesicle** (baterias)
 - [ ] **Etapa 11:** **Phagocyte** (com upgrades de Silk Touch e Fortune)
 - [ ] **Etapa 12:** plasticidade sináptica
@@ -404,6 +440,7 @@ Java 21 obrigatório. Se o `java` do PATH não for o 21, definir `JAVA_HOME` (ex
 - [ ] **Etapa 23:** **Abyssal Phagocyte** + tier Tempest jogável (Engram, pilares, axons e máquinas Tempest)
 - [ ] **Etapa 24:** Neural Exosuit
 - [ ] **Etapa 25:** ferramentas movidas a FE
+- [ ] **Polimento visual completo** (antes da fase AE2)
 - [ ] **Fase AE2 (não iniciar):** servidor de estilo real (HD, SSD, RAM, CPU, GPU, cooling) e rede system
 - [ ] _Futuro (não iniciar):_ The Mindscape e boss
 

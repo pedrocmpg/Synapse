@@ -363,6 +363,21 @@ O que está aqui é decisão tomada, mas **só é implementado na etapa correspo
 - Rede system consumindo FE por nó.
 - Falhas: sobrecarga e superaquecimento.
 
+### Thalamus (central de augments, fase AE2)
+- Multibloco central ao qual as máquinas se conectam pela rede **system** (axon System). A rede system é **uma só**, com "serviços" diferentes plugados nela (armazenamento/terminal estilo AE2, Thalamus etc.), sem cabos separados para cada coisa.
+- Os bônus gerais vêm de multiblocos "regiões do cérebro" ligados ao Thalamus, um por tipo:
+
+| Região | Bônus |
+| --- | --- |
+| Motor Cortex | velocidade |
+| Hippocampus | capacidade |
+| Prefrontal Cortex | eficiência |
+
+- Cada região é feita de um tipo de bloco próprio, e itens específicos colocados dentro definem a força do bônus. Estrutura maior e itens melhores = bônus maior para **todas** as máquinas conectadas.
+- **Equilíbrio:** consumo de energia proporcional ao número de máquinas conectadas e/ou limite de conexões, que outro multibloco, o **Corpus Callosum**, aumenta.
+- **Augments locais:** quando o Thalamus existir, os de Speed, Efficiency e Capacity deixam de existir (o bônus geral vem só do Thalamus, para não acumular as duas fontes). Os específicos continuam locais: Reuptake, Hyperexcitation, Coherence, Echo Amplifier, Painless, Frenzy, Memory Compression, Silk Touch, Fortune, Lysosome, Long-Term Memory e Neurogenic.
+- **Migração:** o plano da fase AE2 deve prever os mundos existentes (ex.: augments locais removidos viram um item de reembolso).
+
 ## Convenções
 - Código e nomes em **inglês**; comentários e commits podem ser em português.
 - IDs de registro em `snake_case` (`simple_generator`, `energy_conduit`).

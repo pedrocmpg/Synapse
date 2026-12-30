@@ -161,6 +161,7 @@ O que está aqui é decisão tomada, mas **só é implementado na etapa correspo
   - **Axons sempre dropam a si mesmos** (baratos e feitos em lote; dropar Engram seria exploit).
   - Blocos **sem tier** (Simple Generator, Resonator Core) dropam a si mesmos. Os Epiphanic, que não têm receita, também.
 - Os **augments** viajam com a máquina (wrench e silk touch), assim como o estresse; sem ferramenta, caem como item.
+- **Upgrade de tier na bancada não perde nada:** o resultado herda todos os data components da máquina usada (energia, augments, estresse, lados/redstone, nome). Toda receita de upgrade de máquina ou gerador usa `synapse:machine_upgrade` (`MachineUpgradeRecipe`). O Resonator Core não tem upgrade.
 - O inventário de itens **sempre** cai no chão, em todos os casos. Isso inclui os **Receptors** das faces de um item axon: eles nunca viajam com a configuração da wrench ou do silk touch.
 
 ### Conduits (estilo Ender IO)

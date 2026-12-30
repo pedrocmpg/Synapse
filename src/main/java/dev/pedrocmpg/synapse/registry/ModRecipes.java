@@ -5,6 +5,7 @@ import java.util.Map;
 
 import dev.pedrocmpg.synapse.Synapse;
 import dev.pedrocmpg.synapse.machine.processing.ProcessingMachine;
+import dev.pedrocmpg.synapse.recipe.MachineUpgradeRecipe;
 import dev.pedrocmpg.synapse.recipe.ProcessingRecipe;
 import dev.pedrocmpg.synapse.recipe.ResonanceRecipe;
 import net.minecraft.core.registries.Registries;
@@ -25,6 +26,10 @@ public final class ModRecipes {
 
     public static final DeferredHolder<RecipeSerializer<?>, ResonanceRecipe.Serializer> RESONANCE_SERIALIZER =
             SERIALIZERS.register("resonance", ResonanceRecipe.Serializer::new);
+
+    /** Receita da bancada: usa o {@code RecipeType} de crafting do vanilla. */
+    public static final DeferredHolder<RecipeSerializer<?>, MachineUpgradeRecipe.Serializer>
+            MACHINE_UPGRADE_SERIALIZER = SERIALIZERS.register("machine_upgrade", MachineUpgradeRecipe.Serializer::new);
 
     /** Um tipo e um serializer por máquina de processamento com receitas próprias. */
     public static final Map<ProcessingMachine, DeferredHolder<RecipeType<?>, RecipeType<ProcessingRecipe>>> PROCESSING =

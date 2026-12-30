@@ -9,10 +9,13 @@ import dev.pedrocmpg.synapse.machine.generator.GeneratorType;
 import dev.pedrocmpg.synapse.machine.processing.ProcessingMachine;
 import dev.pedrocmpg.synapse.material.SynapseAlloy;
 import dev.pedrocmpg.synapse.material.SynapseDust;
+import dev.pedrocmpg.synapse.recipe.MachineUpgradeRecipe;
 import dev.pedrocmpg.synapse.recipe.ResonanceRecipe;
 import dev.pedrocmpg.synapse.registry.ModItems;
 import dev.pedrocmpg.synapse.tier.SynapseTier;
 import dev.pedrocmpg.synapse.worldgen.SynapseOre;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeCategory;
@@ -27,9 +30,13 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.common.conditions.ICondition;
+import org.jetbrains.annotations.Nullable;
 
 public class ModRecipeProvider extends RecipeProvider {
     public ModRecipeProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
@@ -176,9 +183,25 @@ public class ModRecipeProvider extends RecipeProvider {
                         .define('G', ModItems.GENERATORS.get(type).get(lower).get())
                         .define('E', MainMaterial.machine(tier).tag())
                         .unlockedBy("has_engram", has(MainMaterial.machine(tier).tag()))
-                        .save(output));
+                        .save(upgrades(output)));
             }
         }
+    }
+
+    /** Grava as receitas com forma como upgrade: o resultado herda o que a máquina do tier anterior guarda. */
+    private static RecipeOutput upgrades(RecipeOutput output) {
+        return new RecipeOutput() {
+            @Override
+            public Advancement.Builder advancement() {
+                return output.advancement();
+            }
+
+            @Override
+            public void accept(ResourceLocation id, Recipe<?> recipe, @Nullable AdvancementHolder advancement,
+                    ICondition... conditions) {
+                output.accept(id, new MachineUpgradeRecipe((ShapedRecipe) recipe), advancement, conditions);
+            }
+        };
     }
 
     /** A parte comum das receitas Sparking: Engram, ferro e redstone. */
@@ -215,7 +238,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         .define('E', engram)
                         .define('M', ModItems.PROCESSING.get(machine).get(lower).get())
                         .unlockedBy("has_engram", has(engram))
-                        .save(output));
+                        .save(upgrades(output)));
             }
         }
     }
